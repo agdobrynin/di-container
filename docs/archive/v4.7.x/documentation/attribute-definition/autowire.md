@@ -33,7 +33,7 @@ title: Атрибут Autowire
 - `$tags` – тег с метаданными.
 - `$setups` – внедрение зависимостей через сеттер-метод [^SetterMethodMutable] [^SetterMethodImmutable].
 - `$resetter` – [значение для сброса состояния объекта](../object-resetters/index.md).
-- `$isLazy` – объявить «ленивый объект». 
+- `$isLazy` – объявить «ленивый объект».<Badge type="tip" text="require PHP >=8.4"/>
 
 > [!TIP]
 > Изучите разделы документации:
