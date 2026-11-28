@@ -135,10 +135,10 @@ export default defineVersionedConfig({
       // @ts-ignore
       markdown: {
         container: {
-          noteLabel: 'Замечание',
-          tipLabel: 'Подсказка',
-          importantLabel: 'Важно',
-          warningLabel: 'Предупреждение'
+          noteLabel: 'ЗАМЕЧАНИЕ',
+          tipLabel: 'ПОДСКАЗКА',
+          importantLabel: 'ВАЖНО',
+          warningLabel: 'ПРЕДУПРЕЖДЕНИЕ'
         },
         codeCopyButton: {
           tooltipText: 'Копировать код',
