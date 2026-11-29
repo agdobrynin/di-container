@@ -31,6 +31,8 @@ use Kaspi\DiContainer\DTO\AutowirePriorityBoundConfiguration;
 use Kaspi\DiContainer\DTO\PriorityBoundArguments;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
+use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionCallableInterface;
+use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionLinkInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionParameterRuntimeInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ArgumentBuilderExceptionInterface;
 use Kaspi\DiContainer\Traits\BindArgumentsTrait;
@@ -256,13 +258,11 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
 
         $args = $ba->build();
 
-        self::assertEquals(
-            [
-                0 => diGet(QuuxInterface::class),
-                1 => diCallable(Baz::class.'::doMake'),
-            ],
-            $args,
-        );
+        self::assertInstanceOf(DiDefinitionLinkInterface::class, $args[0]);
+        self::assertEquals(QuuxInterface::class, $args[0]->getDefinition());
+
+        self::assertInstanceOf(DiDefinitionCallableInterface::class, $args[1]);
+        self::assertEquals('Tests\DiDefinition\BuildArguments\Fixtures\Baz::doMake', $args[1]->getDefinition());
     }
 
     public function testCallableVariadicParameters(): void
@@ -283,14 +283,14 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
 
         $args = $ba->build();
 
-        self::assertEquals(
-            [
-                0 => diGet(QuuxInterface::class),
-                1 => diCallable(Baz::class.'::doMake'),
-                2 => diCallable('log'),
-            ],
-            $args,
-        );
+        self::assertInstanceOf(DiDefinitionLinkInterface::class, $args[0]);
+        self::assertEquals(QuuxInterface::class, $args[0]->getDefinition());
+
+        self::assertInstanceOf(DiDefinitionCallableInterface::class, $args[1]);
+        self::assertEquals('Tests\DiDefinition\BuildArguments\Fixtures\Baz::doMake', $args[1]->getDefinition());
+
+        self::assertInstanceOf(DiDefinitionCallableInterface::class, $args[2]);
+        self::assertEquals('log', $args[2]->getDefinition());
     }
 
     public function testTaggedAsRegularParameters(): void
