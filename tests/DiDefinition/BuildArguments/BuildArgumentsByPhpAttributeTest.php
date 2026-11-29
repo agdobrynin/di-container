@@ -31,6 +31,7 @@ use Kaspi\DiContainer\DTO\AutowirePriorityBoundConfiguration;
 use Kaspi\DiContainer\DTO\PriorityBoundArguments;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
+use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionAutowireInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionCallableInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionLinkInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionParameterRuntimeInterface;
@@ -245,7 +246,13 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
     {
         $fn = static fn (
             QuuxInterface $quux,
-            #[InjectByCallable(Baz::class.'::doMake')]
+            #[InjectByCallable(
+                Baz::class.'::doMake',
+                arguments: [
+                    new Autowire(Quux::class, arguments: ['foo_bar_baz']),
+                    new InjectByCallable('\uniqid', arguments: ['bat_bar_foo', true]),
+                ]
+            )]
             callable $doCallable,
         ) => ($doCallable)($quux);
 
@@ -261,8 +268,24 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
         self::assertInstanceOf(DiDefinitionLinkInterface::class, $args[0]);
         self::assertEquals(QuuxInterface::class, $args[0]->getDefinition());
 
-        self::assertInstanceOf(DiDefinitionCallableInterface::class, $args[1]);
-        self::assertEquals('Tests\DiDefinition\BuildArguments\Fixtures\Baz::doMake', $args[1]->getDefinition());
+        /** @var DiDefinitionCallableInterface $argCallable */
+        $argCallable = $args[1];
+        self::assertInstanceOf(DiDefinitionCallableInterface::class, $argCallable);
+        self::assertEquals('Tests\DiDefinition\BuildArguments\Fixtures\Baz::doMake', $argCallable->getDefinition());
+
+        $argsInternal = $argCallable->exposeArgumentBuilder($this->mockContainer)->build();
+
+        /** @var DiDefinitionAutowireInterface $argInternalQux */
+        $argInternalQux = $argsInternal[0];
+        self::assertInstanceOf(DiDefinitionAutowireInterface::class, $argInternalQux);
+        self::assertEquals(Quux::class, $argInternalQux->getDefinition()->getName());
+        self::assertEquals(['foo_bar_baz'], $argInternalQux->exposeArgumentBuilder($this->mockContainer)->build());
+
+        /** @var DiDefinitionCallableInterface $argInternalTwo */
+        $argInternalTwo = $argsInternal[1];
+        self::assertInstanceOf(DiDefinitionCallableInterface::class, $argInternalTwo);
+        // call PHP function `\uniqid()` with parameter `$prefix='bat_bar_foo'`, see configuration
+        self::assertStringStartsWith('bat_bar_foo', $argInternalTwo->resolve($this->mockContainer));
     }
 
     public function testCallableVariadicParameters(): void
