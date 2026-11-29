@@ -452,7 +452,11 @@ final class ArgumentBuilder implements ArgumentBuilderInterface
         }
 
         if (InjectByCallable::class === $value::class) {
-            return new DiDefinitionCallable($value->getCallable());
+            $definitionCallable = new DiDefinitionCallable($value->getCallable());
+            $definitionCallable->bindArguments(...$value->arguments);
+            $definitionCallable->freeze();
+
+            return $definitionCallable;
         }
 
         if (ProxyClosure::class === $value::class) {
