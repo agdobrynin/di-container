@@ -139,7 +139,7 @@ int(20)
 ```
 
 
-### PHP class constructor arguments { #arguments }
+### Arguments for a PHP class constructor { #arguments }
 
 The `$arguments` parameter of the `\Kaspi\DiContainer\Attributes\Autowire` attribute passes arguments to the constructor of a PHP class.
 
