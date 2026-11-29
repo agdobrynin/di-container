@@ -14,13 +14,17 @@ title: Атрибут InjectByCallable
 
 ```php
 \Kaspi\DiContainer\Attributes\InjectByCallable::__construct(
-    callable $callable
+    callable $callable,
+    array $arguments = [],
 )
 ```
 Параметры:
 - `$callable` – вызываемый тип.
+- `$arguments` – аргументы для параметров вызываемого типа.
 
-Параметры в вызываемом типе могут быть внедрены контейнером автоматически на основании конфигурации контейнера.
+<!--@include: _include/arguments.md-->
+
+<!--@include: _include/to_arguments.md-->
 
 ### Пример внедрения через вызываемый тип { #example }
 
@@ -125,44 +129,22 @@ declare(strict_types=1);
 namespace App\Services;
 
 use Kaspi\DiContainer\Attributes\InjectByCallable;//[!code ++]
+use Kaspi\DiContainer\Attributes\Parameter;//[!code ++]
 use App\Helpers\Configurator;//[!code ++]
 
 class Foo
 {
     public function __construct(
-        #[InjectByCallable([Configurator::class, 'doConfigBar'])]//[!code ++]
+        #[InjectByCallable(//[!code ++]
+            [Configurator::class, 'doConfigBar'],//[!code ++]
+            arguments: [//[!code ++]
+                new Parameter('params.lorem'),//[!code ++]
+            ],//[!code ++]
+        )]//[!code ++]
         public readonly Bar $bar,
         #[InjectByCallable('App\calculate_str')]//[!code ++]
         public readonly string $calcStr,
     ) {}
-}
-```
-
-```php [Configurator.php]
-<?php
-declare(strict_types=1);
-
-// file: /app/src/Helpers/Configurator.php // [!code highlight]
-
-namespace App\Helpers;
-
-use Kaspi\DiContainer\Attributes\Parameter;//[!code ++]
-use App\Services\Bar;
-
-final class Configurator
-{
-    // …
-    
-    public static function doConfigBar(
-        #[Parameter('params.lorem')]//[!code ++]
-        string $inputStr
-    ): Bar {
-        $bar = new Bar($inputStr);
-
-        // …
-        
-        return $bar;   
-    }  
 }
 ```
 
