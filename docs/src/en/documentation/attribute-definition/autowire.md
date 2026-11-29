@@ -34,7 +34,7 @@ Parameters:
 - `$tags` – tag with metadata.
 - `$setups` – dependency injection via a setter method[^SetterMethodMutable] [^SetterMethodImmutable].
 - `$resetter` – [value for resetting an object's state](../object-resetters/index.md).
-- `$isLazy` – declare a "lazy object".<Badge type="tip" text="require PHP >=8.4"/>
+- `$isLazy` – declare a "lazy object".<Badge type="tip" text="requires PHP >=8.4"/>
 
 > [!TIP]
 > Read the documentation section on [injecting "lazy" objects via the container](../lazy-injection/index.md).
