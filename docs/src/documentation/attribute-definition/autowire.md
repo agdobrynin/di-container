@@ -168,7 +168,7 @@ PHP-классы:
 Необходимо объявить PHP-класс `\App\Services\FooService` с разными идентификаторами контейнера и аргументами.
 
 ::: code-group
-<<< @/_code/attribute-definition/autowire/FooServiceAttr.php [FooService.php]
+<<< @/_code/attribute-definition/autowire/FooServiceArgWithAttr.php [FooService.php]
 :::
 
 ::: code-group

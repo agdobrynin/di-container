@@ -168,7 +168,7 @@ PHP classes:
 It is necessary to declare the PHP class `\App\Services\FooService` with different container identifiers and arguments.
 
 ::: code-group
-<<< @/_code/attribute-definition/autowire/FooServiceAttr.php [FooService.php]
+<<< @/_code/attribute-definition/autowire/FooServiceArgWithAttr.php [FooService.php]
 :::
 
 ::: code-group
