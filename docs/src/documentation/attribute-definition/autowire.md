@@ -139,7 +139,7 @@ int(20)
 ```
 
 
-### Аргументы конструктора PHP-класса { #arguments }
+### Аргументы для конструктора PHP-класса { #arguments }
 
 Параметр `$arguments` атрибута `\Kaspi\DiContainer\Attributes\Autowire` передает аргументы конструктору PHP-класса.
 
