@@ -338,7 +338,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use Kaspi\DiContainer\Attributes\Setup;//[!code ++]
-use Kaspi\DiContainer\DiDefinition\DiDefinitionGet as DiGet;//[!code ++]
+use Kaspi\DiContainer\Attributes\Inject;//[!code ++]
 use App\Rules\{RuleA, RuleB};
 use App\Interfaces\RuleInterface;
 
@@ -350,10 +350,10 @@ class Rules
     // …
     
     #[Setup(//[!code ++]
-        new DiGet(RuleB::class)//[!code ++]
+        new Inject(RuleB::class)//[!code ++]
     )]//[!code ++]
     #[Setup(//[!code ++]
-        new DiGet(RuleA::class)//[!code ++]
+        new Inject(RuleA::class)//[!code ++]
     )]//[!code ++]
     public function addRule(RuleInterface $inputRule): void
     {

@@ -131,11 +131,11 @@ declare(strict_types=1);
 namespace App\Services;
 
 use Psr\Log\LoggerInterface;
-use Kaspi\DiContainer\Attributes\Autowire;//[!code ++]
 use Monolog\Logger;//[!code ++]
-use Kaspi\DiContainer\DiDefinition\DiDefinitionParameter as Parameter;//[!code ++]
+use Kaspi\DiContainer\Attributes\Autowire;//[!code ++]
+use Kaspi\DiContainer\Attributes\Parameter;//[!code ++]
 use Kaspi\DiContainer\Attributes\Setup;//[!code ++]
-use Kaspi\DiContainer\DiDefinition\DiDefinitionGet as DiGet;//[!code ++]
+use Kaspi\DiContainer\Attributes\Inject;//[!code ++]
 
 final class Bar
 {
@@ -146,7 +146,7 @@ final class Bar
             setups: [//[!code ++]
                 'pushHandler' => new Setup(//[!code ++]
                     // получить по идентификатору контейнера объект PHP-класса[!code warning]
-                    new DiGet('baz_logger.handler')//[!code ++]
+                    new Inject('baz_logger.handler')//[!code ++]
                 ),//[!code ++]
             ],//[!code ++]
         )]//[!code ++]
