@@ -511,7 +511,7 @@ final class ArgumentBuilder implements ArgumentBuilderInterface
                 );
             }
 
-            $diRuntime = new DiDefinitionRuntime($containerIdentifier, $value->message);
+            $diRuntime = new DiDefinitionRuntime($containerIdentifier, $value->message, $value->classDefinition);
             $diRuntime->freeze();
 
             return $diRuntime;
