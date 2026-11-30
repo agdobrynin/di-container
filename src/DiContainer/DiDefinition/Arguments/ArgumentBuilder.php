@@ -7,6 +7,7 @@ namespace Kaspi\DiContainer\DiDefinition\Arguments;
 use Kaspi\DiContainer\AttributeReader;
 use Kaspi\DiContainer\Attributes\Autowire;
 use Kaspi\DiContainer\Attributes\DiFactory;
+use Kaspi\DiContainer\Attributes\DiRuntime;
 use Kaspi\DiContainer\Attributes\Inject;
 use Kaspi\DiContainer\Attributes\InjectByCallable;
 use Kaspi\DiContainer\Attributes\Parameter;
@@ -20,6 +21,7 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionGet;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionParameter;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionParameterRuntime;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionProxyClosure;
+use Kaspi\DiContainer\DiDefinition\DiDefinitionRuntime;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DTO\AutowirePriorityBoundConfiguration;
 use Kaspi\DiContainer\DTO\PriorityBoundArguments;
@@ -494,6 +496,25 @@ final class ArgumentBuilder implements ArgumentBuilderInterface
             }
 
             return $parameterRuntime;
+        }
+
+        if (DiRuntime::class === $value::class) {
+            $containerIdentifier = $value->containerIdentifier;
+
+            if (null !== $reflectionParameter && '' === $value->containerIdentifier) {
+                $containerIdentifier = $paramType ??= Helper::getParameterTypeHint($reflectionParameter, $this->container);
+            }
+
+            if ('' === $containerIdentifier) {
+                throw $this->invalidTailArgument(
+                    sprintf('The $containerIdentifier parameter for attribute %s must be a non-empty string, or it must be applied to a parameter with type hint.', DiRuntime::class)
+                );
+            }
+
+            $diRuntime = new DiDefinitionRuntime($containerIdentifier, $value->message);
+            $diRuntime->freeze();
+
+            return $diRuntime;
         }
 
         return $value;
