@@ -501,13 +501,19 @@ final class ArgumentBuilder implements ArgumentBuilderInterface
         if (DiRuntime::class === $value::class) {
             $containerIdentifier = $value->containerIdentifier;
 
-            if (null !== $reflectionParameter && '' === $value->containerIdentifier) {
+            if ('' === $containerIdentifier) {
+                if (null === $reflectionParameter) {
+                    throw $this->invalidTailArgument(
+                        sprintf('The $containerIdentifier parameter for attribute %s must be a non-empty string, or FQCN.', DiRuntime::class)
+                    );
+                }
+
                 $containerIdentifier = $paramType ??= Helper::getParameterTypeHint($reflectionParameter, $this->container);
             }
 
-            if ('' === $containerIdentifier) {
-                throw $this->invalidTailArgument(
-                    sprintf('The $containerIdentifier parameter for attribute %s must be a non-empty string, or it must be applied to a parameter with type hint.', DiRuntime::class)
+            if (!$this->container->has($containerIdentifier)) {
+                throw new ArgumentBuilderException(
+                    sprintf('Cannot build arguments for %s. The $containerIdentifier parameter for attribute %s must point to a declared container definition. Reason: No entry was found for %s container identifier.', Helper::functionName($this->functionOrMethod), DiRuntime::class, var_export($containerIdentifier, true))
                 );
             }
 
