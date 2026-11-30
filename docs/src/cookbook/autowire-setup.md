@@ -301,7 +301,7 @@ var_dump($baz->getQux());
 
 Для объявления внедрения зависимостей используем атрибут `\Kaspi\DiContainer\Attributes\Setup`.
 
-Параметр `$inputRule` сеттер-метода ожидает объект реализующий интерфейс `\App\Interfaces\RuleInterface`. Контейнер предоставляет [множество способов объявления](inject-interface/index.md) внедрения PHP-класса в параметр, для этого примера будет использована PHP-класс `\Kaspi\DiContainer\DiDefinition\DiDefinitionGet`.
+Параметр `$inputRule` сеттер-метода ожидает объект реализующий интерфейс `\App\Interfaces\RuleInterface`. Контейнер предоставляет [множество способов объявления](inject-interface/index.md) внедрения PHP-класса в параметр, для этого примера будет использован атрибут `\Kaspi\DiContainer\Attributes\Inject`.
 
 <!--@include: ../documentation/attribute-definition/_include/to_arguments.md-->
 
