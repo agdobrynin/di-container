@@ -242,9 +242,9 @@ namespace App\Services;
 
 use Kaspi\DiContainer\Attributes\Autowire;
 use Kaspi\DiContainer\Attributes\Setup;
+use Kaspi\DiContainer\Attributes\Parameter;
 use Kaspi\DiContainer\Attributes\SetupImmutable;
-use Kaspi\DiContainer\DiDefinition\DiDefinitionGet as DiGet;
-use Kaspi\DiContainer\DiDefinition\DiDefinitionParameter as Parameter;
+use Kaspi\DiContainer\Attributes\Inject;
 
 #[Autowire(
     setups: [//[!code highlight]
@@ -253,7 +253,7 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionParameter as Parameter;
        ),//[!code ++]
 
         'baz' => new SetupImmutable(//[!code ++]
-            new DiGet(Baz::class)//[!code ++]
+            new Inject(Baz::class)//[!code ++]
         ),//[!code ++]
     ]//[!code highlight]
 )]
@@ -385,7 +385,7 @@ namespace App\Services;
 
 use App\Interfaces\QuxInterface;
 use Kaspi\DiContainer\Attributes\Autowire;
-use Kaspi\DiContainer\DiDefinition\DiDefinitionParameter as DiParameter;
+use Kaspi\DiContainer\Attributes\Parameter;// [!code ++]
 
 class Foo
 {
@@ -393,14 +393,14 @@ class Foo
         #[Autowire(
             id: Bar::class,// [!code ++]
             arguments: [// [!code ++]
-                new DiParameter('emails.bar')// [!code ++]
+                new Parameter('emails.bar')// [!code ++]
             ]// [!code ++]
         )]
         public readonly QuxInterface $qux,
 
         #[Autowire(
             arguments: [// [!code ++]
-                new DiParameter('emails.baz')// [!code ++]
+                new Parameter('emails.baz')// [!code ++]
             ]// [!code ++]
         )]
         public readonly Baz $baz,

@@ -147,7 +147,7 @@ string(26) "Lorem ipsum dolor sit amet"
 
 Объявляем внедрение зависимости в параметр конструктора `$value` через [атрибут `DiFactory`](../attribute-definition/di-factory.md) PHP-класса `\App\Services\Foo`.
 
-Для параметра `$prefixValue` фабричного метода `\App\Services\Bar::createValue()` объявим внедрение скалярного значения PHP-класс `\Kaspi\DiContainer\DiDefinition\DiDefinitionParameter`.
+Для параметра `$prefixValue` фабричного метода `\App\Services\Bar::createValue()` объявим внедрение скалярного значения через атрибут `\Kaspi\DiContainer\Attributes\Parameter`.
 
 <!--@include: ../attribute-definition/_include/to_arguments.md-->
 
@@ -164,7 +164,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use Kaspi\DiContainer\Attributes\DiFactory;//[!code ++]
-use Kaspi\DiContainer\DiDefinition\DiDefinitionParameter as DiParameter;//[!code ++]
+use Kaspi\DiContainer\Attributes\Parameter;//[!code ++]
 
 final class Foo
 {
@@ -172,7 +172,7 @@ final class Foo
         #[DiFactory(//[!code ++]
             ['Bar::class', 'createValue'],//[!code ++]
             arguments: [//[!code ++]
-                'prefixValue' => new DiParameter('params.prefix_value')//[!code ++]
+                'prefixValue' => new Parameter('params.prefix_value')//[!code ++]
             ],//[!code ++]
         )]//[!code ++]
         private readonly string $value

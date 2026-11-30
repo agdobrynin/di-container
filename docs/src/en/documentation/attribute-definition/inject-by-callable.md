@@ -129,6 +129,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use Kaspi\DiContainer\Attributes\InjectByCallable;//[!code ++]
 use Kaspi\DiContainer\Attributes\Parameter;//[!code ++]
 use App\Helpers\Configurator;//[!code ++]
 
