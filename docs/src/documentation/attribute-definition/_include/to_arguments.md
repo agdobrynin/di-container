@@ -1,4 +1,5 @@
 :::: details Объявить внедрение в конкретный параметр можно через другие атрибуты.
+
 - [`Autowire`](/documentation/attribute-definition/autowire.md) – PHP-класс.
 - [`InjectBycallable`](/documentation/attribute-definition/inject-by-callable.md) – вызываемый тип.
 - [`DiFactory`](/documentation/attribute-definition/di-factory.md) – PHP-класс фабрика. [<Badge type="tip small" text="➡️ Узнать подробнее" />](/documentation/factories/index.md)
