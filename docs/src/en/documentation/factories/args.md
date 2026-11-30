@@ -1,6 +1,7 @@
 ---
 outline: [2,4]
 title: Arguments for a factory method
+hideExampleInListArgViaAttr: true
 ---
 ### Arguments for a factory method { #title }
 

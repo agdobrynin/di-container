@@ -1,6 +1,7 @@
 ---
 outline: [2,4]
 title: Аргументы для метода фабрики
+hideExampleInListArgViaAttr: true
 ---
 ### Аргументы для метода фабрики { #title }
 

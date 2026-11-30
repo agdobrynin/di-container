@@ -1,6 +1,7 @@
 ---
 outline: [2, 4]
 title: Dependency injection via setter methods
+hideExampleInListArgViaAttr: true
 ---
 ### Dependency injection via setter methods { #title }
 
