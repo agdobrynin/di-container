@@ -300,7 +300,7 @@ Let’s look at an example involving the injection of multiple dependencies via 
 
 To declare dependency injection, we use the `\Kaspi\DiContainer\Attributes\Setup` attribute.
 
-The `$inputRule` parameter of the setter method expects an object that implements the `\App\Interfaces\RuleInterface` interface. The container provides [several ways to declare](inject-interface/index.md) the injection of a PHP class into a parameter; for this example, we will use the `\Kaspi\DiContainer\DiDefinition\DiDefinitionGet` PHP class.
+The `$inputRule` parameter of the setter method expects an object that implements the `\App\Interfaces\RuleInterface` interface. The container provides [several ways to declare](inject-interface/index.md) the injection of a PHP class into a parameter; for this example, we will use the `\Kaspi\DiContainer\Attributes\Inject` attribute.
 
 <!--@include: ../documentation/attribute-definition/_include/to_arguments.md-->
 
