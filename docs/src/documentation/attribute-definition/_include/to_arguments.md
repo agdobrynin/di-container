@@ -10,6 +10,7 @@
 - [`DiRuntime`](/documentation/attribute-definition/di-runtime.md) – внедрение объекта времени выполнения.
 - [`TaggedAs`](/documentation/attribute-definition/tagged-as.md) – внедрение коллекции. [<Badge type="tip small" text="➡️ Узнать подробнее" />](/documentation/tags/index.md)
 
+<div v-if="!$frontmatter.hideExampleInListArgViaAttr">
 <Badge type="warning" text="Пример" />
 
 ::: code-group
@@ -19,5 +20,5 @@
 <<< @/_code/attribute_to_argument/Interfaces/QuxInterface.php
 <<< @/_code/attribute_to_argument/Interfaces/BatInterface.php
 :::
-
+</div>
 ::::

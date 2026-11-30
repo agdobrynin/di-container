@@ -10,6 +10,7 @@
 - [`DiRuntime`](/en/documentation/attribute-definition/di-runtime.md) – runtime definition.
 - [`TaggedAs`](/en/documentation/attribute-definition/tagged-as.md) – collection injection. [<Badge type="tip small" text="➡️ Learn more" />](/en/documentation/tags/index.md)
 
+<div v-if="!$frontmatter.hideExampleInListArgViaAttr">
 <Badge type="warning" text="Example" />
 
 ::: code-group
@@ -19,5 +20,5 @@
 <<< @/_code/attribute_to_argument/Interfaces/QuxInterface.php
 <<< @/_code/attribute_to_argument/Interfaces/BatInterface.php
 :::
-
+</div>
 ::::

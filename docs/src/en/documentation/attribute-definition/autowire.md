@@ -1,6 +1,7 @@
 ---
 outline: [2,4]
 title: Autowire attribute
+hideExampleInListArgViaAttr: true
 ---
 ### Autowire attribute
 
