@@ -7,7 +7,6 @@
 - [`Parameter`](/en/documentation/attribute-definition/parameter.md) – container parameter. [<Badge type="tip small" text="➡️ Learn more" />](/documentation/container-parameters/index.md)
 - [`ParameterRuntime`](/en/documentation/attribute-definition/parameter-runtime.md) – runtime container parameter. [<Badge type="tip small" text="➡️ Learn more" />](/en/documentation/container-parameters/inject_runtime_params.md)
 - [`ProxyClosure`](/en/documentation/attribute-definition/proxy-closure.md) – "lazy" dependency.
-- [`DiRuntime`](/en/documentation/attribute-definition/di-runtime.md) – runtime definition.
 - [`TaggedAs`](/en/documentation/attribute-definition/tagged-as.md) – collection injection. [<Badge type="tip small" text="➡️ Learn more" />](/en/documentation/tags/index.md)
 
 <div v-if="!$frontmatter.hideExampleInListArgViaAttr">
