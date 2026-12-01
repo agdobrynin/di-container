@@ -289,4 +289,13 @@ class BuildArgumentsForDiRuntimeAttributeTest extends TestCase
         $ba = new ArgumentBuilder([new DiRuntime()], new ReflectionFunction($fn), $this->mockContainer, true);
         $ba->build();
     }
+
+    public function testInvalidContainerIdOnMixedType(): void
+    {
+        $this->expectException(ArgumentBuilderExceptionInterface::class);
+        $this->expectExceptionMessage('The $containerIdentifier parameter for attribute Kaspi\DiContainer\Attributes\DiRuntime must be a non-empty string, or FQCN.');
+
+        $ba = new ArgumentBuilder([new DiRuntime()], new ReflectionFunction(static fn () => true), $this->mockContainer, true);
+        $ba->build();
+    }
 }
