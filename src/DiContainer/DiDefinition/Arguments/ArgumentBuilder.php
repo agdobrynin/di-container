@@ -7,6 +7,7 @@ namespace Kaspi\DiContainer\DiDefinition\Arguments;
 use Kaspi\DiContainer\AttributeReader;
 use Kaspi\DiContainer\Attributes\Autowire;
 use Kaspi\DiContainer\Attributes\DiFactory;
+use Kaspi\DiContainer\Attributes\DiRuntime;
 use Kaspi\DiContainer\Attributes\Inject;
 use Kaspi\DiContainer\Attributes\InjectByCallable;
 use Kaspi\DiContainer\Attributes\Parameter;
@@ -20,6 +21,7 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionGet;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionParameter;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionParameterRuntime;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionProxyClosure;
+use Kaspi\DiContainer\DiDefinition\DiDefinitionRuntime;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DTO\AutowirePriorityBoundConfiguration;
 use Kaspi\DiContainer\DTO\PriorityBoundArguments;
@@ -37,6 +39,7 @@ use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use ReflectionFunctionAbstract;
 use ReflectionParameter;
+use Throwable;
 
 use function array_key_exists;
 use function array_slice;
@@ -397,7 +400,6 @@ final class ArgumentBuilder implements ArgumentBuilderInterface
     /**
      * @param null|class-string $paramType
      *
-     * @throws AutowireParameterTypeException
      * @throws ArgumentBuilderException
      */
     private function convertArgumentObjectToDiDefinition(mixed $value, ?ReflectionParameter $reflectionParameter = null, ?string &$paramType = null): mixed
@@ -496,6 +498,44 @@ final class ArgumentBuilder implements ArgumentBuilderInterface
             return $parameterRuntime;
         }
 
+        if (DiRuntime::class === $value::class) {
+            $containerIdentifier = $value->containerIdentifier;
+
+            if ('' === $containerIdentifier) {
+                if (null === $reflectionParameter) {
+                    throw $this->invalidTailArgument(
+                        sprintf('The $containerIdentifier parameter for attribute %s must be a non-empty string, or FQCN.', DiRuntime::class)
+                    );
+                }
+
+                try {
+                    $containerIdentifier = $paramType ??= Helper::getParameterTypeHint($reflectionParameter, $this->container);
+                } catch (AutowireParameterTypeException $e) {
+                    throw $this->invalidParameterTypeHintForConverter($reflectionParameter, $value::class, $e);
+                }
+            }
+
+            if (!$this->container->has($containerIdentifier)) {
+                throw new ArgumentBuilderException(
+                    sprintf('Cannot build arguments for %s. The $containerIdentifier parameter for attribute %s must point to a declared container definition. Reason: No entry was found for %s container identifier.', Helper::functionName($this->functionOrMethod), DiRuntime::class, var_export($containerIdentifier, true)),
+                    previous: new NotFoundException(id: $containerIdentifier)
+                );
+            }
+
+            $diRuntime = new DiDefinitionRuntime($containerIdentifier, $value->message, $value->classDefinition);
+            $diRuntime->freeze();
+
+            return $diRuntime;
+        }
+
         return $value;
+    }
+
+    private function invalidParameterTypeHintForConverter(ReflectionParameter $param, string $attributeClass, Throwable $e): ArgumentBuilderException
+    {
+        return new ArgumentBuilderException(
+            sprintf('Cannot build argument via attribute %s for the %s in %s.', $attributeClass, $param, Helper::functionName($this->functionOrMethod)),
+            previous: $e,
+        );
     }
 }
