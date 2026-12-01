@@ -1,4 +1,4 @@
-:::: details Injection into a specific parameter can be declared via other attributes.
+:::: details 💡 Injection into a specific parameter can be declared via other attributes.
 
 - [`Autowire`](/en/documentation/attribute-definition/autowire.md) – a PHP class.
 - [`InjectBycallable`](/en/documentation/attribute-definition/inject-by-callable.md) – a `callable` type.
