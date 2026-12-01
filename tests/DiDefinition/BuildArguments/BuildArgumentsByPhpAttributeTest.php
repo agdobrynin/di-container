@@ -115,12 +115,6 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
         $this->bindArguments();
     }
 
-    protected function tearDown(): void
-    {
-        parent::tearDown();
-        unset($this->mockContainer);
-    }
-
     public function testInjectRegularParametersAttributeHigherPriority(): void
     {
         $fn = static fn (#[Inject] Quux $quux) => $quux;

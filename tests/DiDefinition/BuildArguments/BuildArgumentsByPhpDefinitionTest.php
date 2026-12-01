@@ -95,12 +95,6 @@ class BuildArgumentsByPhpDefinitionTest extends TestCase
         ;
     }
 
-    protected function tearDown(): void
-    {
-        parent::tearDown();
-        unset($this->mockContainer);
-    }
-
     public function testGetWithoutParameters(): void
     {
         $fn = static fn () => '';

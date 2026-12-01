@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\AttributeReader\AttributeOnParameter;
 
-use ArrayIterator;
 use Generator;
 use Kaspi\DiContainer\AttributeReader;
 use Kaspi\DiContainer\Attributes\DiFactory;
-use Kaspi\DiContainer\Attributes\DiRuntime;
 use Kaspi\DiContainer\Attributes\Inject;
 use Kaspi\DiContainer\Attributes\InjectByCallable;
 use Kaspi\DiContainer\Attributes\Parameter;
@@ -38,7 +36,6 @@ use Tests\AttributeReader\AttributeOnParameter\Fixtures\FooFactory;
 #[CoversClass(TaggedAs::class)]
 #[CoversClass(Parameter::class)]
 #[CoversClass(ParameterRuntime::class)]
-#[CoversClass(DiRuntime::class)]
 class AttributeOnParameterTest extends TestCase
 {
     #[DataProvider('dataProviderParam')]
@@ -75,10 +72,6 @@ class AttributeOnParameterTest extends TestCase
         yield 'DiFactory and ParameterRuntime' => [
             (new ReflectionFunction(static fn (#[DiFactory(FooFactory::class), ParameterRuntime('foo')] $param) => true))->getParameters()[0],
         ];
-
-        yield 'DiRuntime and DiRuntime' => [
-            (new ReflectionFunction(static fn (#[DiRuntime('services.kernel'), DiRuntime('services.qux')] mixed $param) => true))->getParameters()[0],
-        ];
     }
 
     public function testMixedAttributes(): void
@@ -105,14 +98,13 @@ class AttributeOnParameterTest extends TestCase
             #[TaggedAs('tags.one')]
             #[Parameter('foo')]
             #[ParameterRuntime('bar')]
-            #[DiRuntime('service.kernel', 'Foo bar baz', classDefinition: ArrayIterator::class)]
             mixed ...$a
         ) => '';
         $param = new ReflectionParameter($f, 0);
 
         $res = [...AttributeReader::getAttributeOnParameter($param)];
 
-        self::assertCount(8, $res);
+        self::assertCount(7, $res);
 
         self::assertEquals(FooFactory::class, $res[0]->definition);
         self::assertNull($res[0]->isSingleton);
@@ -131,10 +123,5 @@ class AttributeOnParameterTest extends TestCase
 
         self::assertEquals('bar', $res[6]->name);
         self::assertEquals(null, $res[6]->message);
-
-        self::assertInstanceOf(DiRuntime::class, $res[7]);
-        self::assertEquals('service.kernel', $res[7]->containerIdentifier);
-        self::assertEquals('Foo bar baz', $res[7]->message);
-        self::assertEquals(ArrayIterator::class, $res[7]->classDefinition);
     }
 }

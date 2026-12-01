@@ -43,8 +43,8 @@ final class DiDefinitionRuntime implements DiDefinitionRuntimeInterface, DiDefin
     private $resetter = false;
 
     /**
-     * @param class-string|non-empty-string $containerIdentifierOrClass container identifier or FQCN
-     * @param null|class-string             $classDefinition            a parameter that further specifies the FQCN in cases where `$containerIdentifierOrClass` is not an FQCN
+     * @param class-string|non-empty-string $containerIdentifierOrClass
+     * @param null|class-string             $classDefinition
      */
     public function __construct(
         private readonly string $containerIdentifierOrClass,

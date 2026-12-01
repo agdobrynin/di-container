@@ -207,7 +207,7 @@ final class AttributeReader
     }
 
     /**
-     * @return Generator<Autowire|DiFactory|DiRuntime|Inject|InjectByCallable|Parameter|ParameterRuntime|ProxyClosure|TaggedAs>
+     * @return Generator<Autowire|DiFactory|Inject|InjectByCallable|Parameter|ParameterRuntime|ProxyClosure|TaggedAs>
      *
      * @throws AutowireAttributeException
      */
@@ -222,7 +222,6 @@ final class AttributeReader
             TaggedAs::class => true,
             Parameter::class => true,
             ParameterRuntime::class => true,
-            DiRuntime::class => true,
         ];
 
         $attrs = array_filter($param->getAttributes(), static fn (ReflectionAttribute $attr) => isset($flipSupportAttrs[$attr->getName()]));

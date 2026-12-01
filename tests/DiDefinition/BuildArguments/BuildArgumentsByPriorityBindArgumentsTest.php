@@ -107,12 +107,6 @@ class BuildArgumentsByPriorityBindArgumentsTest extends TestCase
         $this->bindArguments();
     }
 
-    protected function tearDown(): void
-    {
-        parent::tearDown();
-        unset($this->mockContainer);
-    }
-
     public function testInjectRegularParametersPhpDefinitionHigherPriority(): void
     {
         $fn = static fn (#[Inject(Quux::class)] QuuxInterface $quux, #[Inject(Baz::class)] Foo $foo, Bar $bar) => $quux;
