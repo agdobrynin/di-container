@@ -13,12 +13,12 @@ use function trim;
 final class TaggedAs
 {
     /**
-     * @param non-empty-string       $name                  tag name
-     * @param null|non-empty-string  $priorityDefaultMethod priority from class::method()
-     * @param null|non-empty-string  $key                   identifier of definition from meta-data
-     * @param null|non-empty-string  $keyDefaultMethod      if $keyFromOptions not found try get it from class::method()
-     * @param list<non-empty-string> $containerIdExclude    exclude container identifiers from collection
-     * @param bool                   $selfExclude           exclude the php calling class from the collection
+     * @param non-empty-string              $name                  tag name
+     * @param null|non-empty-string         $priorityDefaultMethod priority from class::method()
+     * @param null|non-empty-string         $key                   identifier of definition from meta-data
+     * @param null|non-empty-string         $keyDefaultMethod      if $keyFromOptions not found try get it from class::method()
+     * @param list<non-empty-string>|string $containerIdExclude    exclude container identifiers from collection
+     * @param bool                          $selfExclude           exclude the php calling class from the collection
      */
     public function __construct(
         public readonly string $name,
@@ -27,7 +27,7 @@ final class TaggedAs
         public readonly bool $useKeys = true,
         public readonly ?string $key = null,
         public readonly ?string $keyDefaultMethod = null,
-        public readonly array $containerIdExclude = [],
+        public readonly array|string $containerIdExclude = '',
         public readonly bool $selfExclude = true,
     ) {
         if ('' === trim($name)) {
