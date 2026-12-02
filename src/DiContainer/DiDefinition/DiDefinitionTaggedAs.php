@@ -34,19 +34,19 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
     private readonly bool $isUseKeysComputed;
 
     /**
-     * @var array<non-empty-string, int>
+     * @var array<non-empty-string, int>|false
      */
-    private array $flippedContainerIdExclude;
+    private array|false $flippedContainerIdExclude;
 
     private ?DiTaggedObjectDefinitionInterface $callingByDefinition = null;
 
     /**
-     * @param non-empty-string       $tag
-     * @param null|non-empty-string  $priorityDefaultMethod priority from class::method()
-     * @param null|non-empty-string  $key                   identifier of tagged definition from tag options (meta-data)
-     * @param null|non-empty-string  $keyDefaultMethod      if $key not found in tag options - try get it from class::method()
-     * @param list<non-empty-string> $containerIdExclude    exclude container identifiers from collection
-     * @param bool                   $selfExclude           exclude the php calling class from the collection
+     * @param non-empty-string              $tag
+     * @param null|non-empty-string         $priorityDefaultMethod priority from class::method()
+     * @param null|non-empty-string         $key                   identifier of tagged definition from tag options (meta-data)
+     * @param null|non-empty-string         $keyDefaultMethod      if $key not found in tag options - try get it from class::method()
+     * @param list<non-empty-string>|string $containerIdExclude    exclude container identifiers from collection
+     * @param bool                          $selfExclude           exclude the php calling class from the collection
      */
     public function __construct(
         private readonly string $tag,
@@ -55,7 +55,7 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
         bool $useKeys = true,
         private readonly ?string $key = null,
         private readonly ?string $keyDefaultMethod = null,
-        private readonly array $containerIdExclude = [],
+        private readonly array|string $containerIdExclude = '',
         private readonly bool $selfExclude = true,
     ) {
         $this->isUseKeysComputed = $useKeys || null !== $key || null !== $keyDefaultMethod;
@@ -108,7 +108,7 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
     public function reset(): void
     {
         $this->callingByDefinition = null;
-        unset($this->keyChecked);
+        unset($this->keyChecked, $this->flippedContainerIdExclude);
     }
 
     /**
@@ -126,10 +126,17 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
 
         $taggedServices = new SplPriorityQueue();
         $taggedServices->setExtractFlags(SplPriorityQueue::EXTR_DATA);
-        $this->flippedContainerIdExclude ??= array_flip($this->containerIdExclude);
+
+        if (!isset($this->flippedContainerIdExclude)) {
+            $this->flippedContainerIdExclude = match (true) {
+                '' === $this->containerIdExclude, [] === $this->containerIdExclude => false,
+                is_string($this->containerIdExclude) => [$this->containerIdExclude => 0],
+                default => array_flip($this->containerIdExclude),
+            };
+        }
 
         foreach ($definitions as $containerIdentifier => $definition) {
-            if (isset($this->flippedContainerIdExclude[$containerIdentifier])
+            if ((false !== $this->flippedContainerIdExclude && isset($this->flippedContainerIdExclude[$containerIdentifier]))
                 || ($this->selfExclude && $containerIdentifier === $this->callingByDefinition?->getDefinitionIdentifier())) {
                 continue;
             }
