@@ -82,7 +82,7 @@ class BuildArgumentsByPhpDefinitionTest extends TestCase
 
     private DiContainerInterface $mockContainer;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         $this->bindArguments();
         $this->mockContainer = $this->createMock(DiContainerInterface::class);
@@ -93,6 +93,11 @@ class BuildArgumentsByPhpDefinitionTest extends TestCase
                 )
             )
         ;
+    }
+
+    protected function tearDown(): void
+    {
+        unset($this->mockContainer, $this->bindArguments);
     }
 
     public function testGetWithoutParameters(): void

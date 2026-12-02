@@ -57,7 +57,7 @@ class ContainerCompilerToFileTest extends TestCase
         );
     }
 
-    public function tearDown(): void
+    protected function tearDown(): void
     {
         unset($this->compiler, $this->tmpContainerClassSuffix);
     }

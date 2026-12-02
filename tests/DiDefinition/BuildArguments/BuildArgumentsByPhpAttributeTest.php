@@ -104,7 +104,7 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
 
     private DiContainerInterface $mockContainer;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         $this->mockContainer = $this->createMock(DiContainerInterface::class);
         $this->mockContainer->method('getConfig')
@@ -115,6 +115,11 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
             )
         ;
         $this->bindArguments();
+    }
+
+    protected function tearDown(): void
+    {
+        unset($this->mockContainer, $this->bindArguments);
     }
 
     public function testInjectRegularParametersAttributeHigherPriority(): void
