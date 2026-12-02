@@ -637,4 +637,47 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
         self::assertInstanceOf(DiDefinitionGet::class, $args[2]);
         self::assertEquals(Baz::class, $args[2]->getDefinition());
     }
+
+    public function testConvertAutowireInTailArgsInvalidClassNoneExist(): void
+    {
+        $fn = static fn () => null;
+
+        $this->expectException(ArgumentBuilderExceptionInterface::class);
+        $this->expectExceptionMessage('Cannot build arguments');
+
+        $ba = new ArgumentBuilder([new Autowire(NoneExistClass::class)], new ReflectionFunction($fn), $this->mockContainer, false);
+        $ba->build();
+    }
+
+    public function testConvertAutowireInTailArgsInvalidClassExcludeFromContainer(): void
+    {
+        $fn = static fn () => null;
+
+        $this->expectException(ArgumentBuilderExceptionInterface::class);
+        $this->expectExceptionMessage('Cannot build arguments');
+
+        $this->mockContainer->method('has')
+            ->with(Bat::class)
+            ->willReturn(false)
+        ;
+
+        $ba = new ArgumentBuilder([new Autowire(Bat::class)], new ReflectionFunction($fn), $this->mockContainer, false);
+        $ba->build();
+    }
+
+    public function testConvertAutowireAsArgOnTypedParameterExcludedFromContainer(): void
+    {
+        $fn = static fn (Bat $bat) => null;
+
+        $this->expectException(ArgumentBuilderExceptionInterface::class);
+        $this->expectExceptionMessage('Cannot build argument');
+
+        $this->mockContainer->method('has')
+            ->with(Bat::class)
+            ->willReturn(false)
+        ;
+
+        $ba = new ArgumentBuilder([new Autowire()], new ReflectionFunction($fn), $this->mockContainer, false);
+        $ba->build();
+    }
 }
