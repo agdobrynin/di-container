@@ -6,6 +6,7 @@ namespace Kaspi\DiContainer;
 
 use Kaspi\DiContainer\Exception\AutowireParameterTypeException;
 use Kaspi\DiContainer\Exception\ContainerIdentifierException;
+use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionIdentifierInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ContainerIdentifierExceptionInterface;
 use Psr\Container\ContainerInterface;
@@ -25,13 +26,20 @@ final class Helper
     /**
      * @return class-string
      *
-     * @throws AutowireParameterTypeException
+     * @throws AutowireParameterTypeException|NotFoundException
      */
     public static function getParameterTypeHint(ReflectionParameter $parameter, ContainerInterface $container): string
     {
         $type = $parameter->getType();
 
         if ($type instanceof ReflectionNamedType && !$type->isBuiltin()) {
+            if (!$container->has($type->getName())) {
+                throw new NotFoundException(
+                    sprintf('Class %s has been excluded from the container via configuration.', $type->getName()),
+                    id: $type->getName()
+                );
+            }
+
             return $type->getName(); // @phpstan-ignore-line
         }
 
