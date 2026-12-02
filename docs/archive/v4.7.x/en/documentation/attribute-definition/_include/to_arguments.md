@@ -5,8 +5,8 @@
 - `Kaspi\DiContainer\DiDefinition\DiDefinitionFactory` – [factory](/en/documentation/factories/index.md) for dependency injection.
 - `Kaspi\DiContainer\DiDefinition\DiDefinitionGet` – dependency injection via a reference to a container identifier.
 - `Kaspi\DiContainer\DiDefinition\DiDefinitionParameter` – dependency injection from [container parameters](/en/documentation/container-parameters/index.md).
+- `Kaspi\DiContainer\DiDefinition\DiDefinitionParameterRuntime` – dependency injection from [runtime container parameters](/en/documentation/container-parameters/inject_runtime_params.md).
 - `Kaspi\DiContainer\DiDefinition\DiDefinitionProxyClosure` – dependency injection via "lazy loading".
-- `Kaspi\DiContainer\DiDefinition\DiDefinitionRuntime` – runtime object injection.
 - `Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs` – dependency injection - [collection by tag](/en/documentation/tags/index.md).
 
 :::
