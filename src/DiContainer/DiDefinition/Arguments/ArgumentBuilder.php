@@ -421,7 +421,7 @@ final class ArgumentBuilder implements ArgumentBuilderInterface
             if (null !== $reflectionParameter && '' === $definition) {
                 try {
                     $definition = $paramType ??= Helper::getParameterTypeHint($reflectionParameter, $this->container);
-                } catch (AutowireParameterTypeException $e) {
+                } catch (AutowireParameterTypeException|NotFoundException $e) {
                     throw $this->invalidParameterTypeHintForConverter($reflectionParameter, $value::class, $e);
                 }
             }
@@ -454,7 +454,7 @@ final class ArgumentBuilder implements ArgumentBuilderInterface
             if (null !== $reflectionParameter && '' === $containerIdentifier) {
                 try {
                     $containerIdentifier = $paramType ??= Helper::getParameterTypeHint($reflectionParameter, $this->container);
-                } catch (AutowireParameterTypeException $e) {
+                } catch (AutowireParameterTypeException|NotFoundException $e) {
                     throw $this->invalidParameterTypeHintForConverter($reflectionParameter, $value::class, $e);
                 }
             }
