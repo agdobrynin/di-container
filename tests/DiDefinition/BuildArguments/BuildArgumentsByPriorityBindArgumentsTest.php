@@ -27,6 +27,7 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionProxyClosure;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DTO\AutowirePriorityBoundConfiguration;
 use Kaspi\DiContainer\DTO\PriorityBoundArguments;
+use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionParameterRuntimeInterface;
@@ -88,6 +89,7 @@ use function Kaspi\DiContainer\diParameterRuntime;
 #[UsesClass(FreezeTrait::class)]
 #[UsesClass(AutowirePriorityBoundConfiguration::class)]
 #[UsesClass(PriorityBoundArguments::class)]
+#[UsesClass(NotFoundException::class)]
 class BuildArgumentsByPriorityBindArgumentsTest extends TestCase
 {
     use BindArgumentsTrait;

@@ -15,6 +15,7 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionCallable;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionGet;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionValue;
+use Kaspi\DiContainer\Exception\AutowireParameterTypeException;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\Exceptions\ArgumentBuilderExceptionInterface;
@@ -113,7 +114,10 @@ class CallFunctionTest extends TestCase
             self::assertMatchesRegularExpression('/Cannot build argument via php attribute for Parameter #0 \[ <required> array \$allUsers ] in .+functionResolveArgumentByName\(\)/', $e->getMessage());
 
             self::assertInstanceOf(AutowireExceptionInterface::class, $e->getPrevious());
-            self::assertMatchesRegularExpression('/Cannot automatically resolve dependency in .+functionResolveArgumentByName\(\)\. Please specify the Parameter #0 \[ <required> array \$allUsers ]\./', $e->getPrevious()->getMessage());
+            self::assertMatchesRegularExpression('/Cannot build argument via attribute.+Inject.+for the Parameter #0 \[ <required> array \$allUsers ] .+functionResolveArgumentByName\(\)\./', $e->getPrevious()->getMessage());
+
+            self::assertInstanceOf(AutowireParameterTypeException::class, $e->getPrevious()->getPrevious());
+            self::assertStringContainsString('Cannot automatically resolve dependency in Tests\DiContainerCall\Fixtures\functionResolveArgumentByName().', $e->getPrevious()->getPrevious()->getMessage());
         }
     }
 

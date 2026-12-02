@@ -34,9 +34,9 @@ use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionParameterWithContextInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\AutowireExceptionInterface;
 use Psr\Container\ContainerExceptionInterface;
-use Psr\Container\NotFoundExceptionInterface;
 use ReflectionFunctionAbstract;
 use ReflectionParameter;
+use Throwable;
 
 use function array_key_exists;
 use function array_slice;
@@ -253,13 +253,8 @@ final class ArgumentBuilder implements ArgumentBuilderInterface
 
         try {
             $strType = Helper::getParameterTypeHint($param, $this->container);
-
-            if (!$this->container->has($strType)) {
-                throw new NotFoundException(id: $strType);
-            }
-
             $args[$param->getPosition()] = new DiDefinitionGet($strType); // @phpstan-ignore parameterByRef.type
-        } catch (AutowireParameterTypeException|NotFoundExceptionInterface $e) {
+        } catch (AutowireParameterTypeException|NotFoundException $e) {
             throw new ArgumentBuilderException(
                 message: sprintf('Cannot build argument via type hint for %s in %s.', $param, Helper::functionName($param->getDeclaringFunction())),
                 previous: $e
@@ -387,17 +382,17 @@ final class ArgumentBuilder implements ArgumentBuilderInterface
         }
     }
 
-    private function invalidTailArgument(string $message): ArgumentBuilderException
+    private function invalidTailArgument(string $message, ?Throwable $previous): ArgumentBuilderException
     {
         return new ArgumentBuilderException(
-            sprintf('Cannot build arguments for %s. %s', Helper::functionName($this->functionOrMethod), $message)
+            sprintf('Cannot build arguments for %s. %s', Helper::functionName($this->functionOrMethod), $message),
+            previous: $previous,
         );
     }
 
     /**
      * @param null|class-string $paramType
      *
-     * @throws AutowireParameterTypeException
      * @throws ArgumentBuilderException
      */
     private function convertArgumentObjectToDiDefinition(mixed $value, ?ReflectionParameter $reflectionParameter = null, ?string &$paramType = null): mixed
@@ -410,14 +405,24 @@ final class ArgumentBuilder implements ArgumentBuilderInterface
             /** @var class-string $definition */
             $definition = $value->id;
 
-            if (null === $reflectionParameter && (!class_exists($definition) || !$this->container->has($definition))) {
+            if (null === $reflectionParameter && (($classNotExist = !class_exists($definition)) || !$this->container->has($definition))) {
+                $message = $classNotExist
+                    ? sprintf('Class %s does not exist.', $definition)
+                    : sprintf('Class %s has been excluded from the container via configuration.', $definition);
+                $previous = new NotFoundException($message);
+
                 throw $this->invalidTailArgument(
-                    sprintf('The $id parameter with value %s for the %s attribute must point to a declared container definition.', var_export($definition, true), Autowire::class)
+                    sprintf('The $id parameter with value %s for the %s attribute must point to a declared container definition.', var_export($definition, true), Autowire::class),
+                    $previous,
                 );
             }
 
             if (null !== $reflectionParameter && '' === $definition) {
-                $definition = $paramType ??= Helper::getParameterTypeHint($reflectionParameter, $this->container);
+                try {
+                    $definition = $paramType ??= Helper::getParameterTypeHint($reflectionParameter, $this->container);
+                } catch (AutowireParameterTypeException|NotFoundException $e) {
+                    throw $this->invalidParameterTypeHintForConverter($reflectionParameter, $value::class, $e);
+                }
             }
 
             $priorityBoundConfiguration = new AutowirePriorityBoundConfiguration($value->arguments, $value->setups, $value->tags, $value->getResetter());
@@ -440,12 +445,17 @@ final class ArgumentBuilder implements ArgumentBuilderInterface
 
             if (null === $reflectionParameter && '' === $containerIdentifier) {
                 throw $this->invalidTailArgument(
-                    sprintf('The $id parameter for the %s attribute must be a non-empty string.', Inject::class)
+                    sprintf('The $id parameter for the %s attribute must be a non-empty string.', Inject::class),
+                    null,
                 );
             }
 
             if (null !== $reflectionParameter && '' === $containerIdentifier) {
-                $containerIdentifier = $paramType ??= Helper::getParameterTypeHint($reflectionParameter, $this->container);
+                try {
+                    $containerIdentifier = $paramType ??= Helper::getParameterTypeHint($reflectionParameter, $this->container);
+                } catch (AutowireParameterTypeException|NotFoundException $e) {
+                    throw $this->invalidParameterTypeHintForConverter($reflectionParameter, $value::class, $e);
+                }
             }
 
             return new DiDefinitionGet($containerIdentifier);
@@ -497,5 +507,13 @@ final class ArgumentBuilder implements ArgumentBuilderInterface
         }
 
         return $value;
+    }
+
+    private function invalidParameterTypeHintForConverter(ReflectionParameter $param, string $attributeClass, Throwable $previous): ArgumentBuilderException
+    {
+        return new ArgumentBuilderException(
+            sprintf('Cannot build argument via attribute %s for the %s in %s.', $attributeClass, $param, Helper::functionName($this->functionOrMethod)),
+            previous: $previous,
+        );
     }
 }
