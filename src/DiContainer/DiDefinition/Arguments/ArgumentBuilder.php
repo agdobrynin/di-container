@@ -254,11 +254,6 @@ final class ArgumentBuilder implements ArgumentBuilderInterface
 
         try {
             $strType = Helper::getParameterTypeHint($param, $this->container);
-
-            if (!$this->container->has($strType)) {
-                throw new NotFoundException(id: $strType);
-            }
-
             $args[$param->getPosition()] = new DiDefinitionGet($strType); // @phpstan-ignore parameterByRef.type
         } catch (AutowireParameterTypeException|NotFoundExceptionInterface $e) {
             throw new ArgumentBuilderException(
@@ -411,10 +406,11 @@ final class ArgumentBuilder implements ArgumentBuilderInterface
             /** @var class-string $definition */
             $definition = $value->id;
 
-            if (null === $reflectionParameter && (!class_exists($definition) || !$this->container->has($definition))) {
-                $previous = !$this->container->has($definition)
-                    ? new NotFoundException(id: $definition)
-                    : null;
+            if (null === $reflectionParameter && (($classNotExist = !class_exists($definition)) || !$this->container->has($definition))) {
+                $message = $classNotExist
+                    ? sprintf('Class %s does not exist.', $definition)
+                    : sprintf('Class %s has been excluded from the container via configuration.', $definition);
+                $previous = new NotFoundException($message);
 
                 throw $this->invalidTailArgument(
                     sprintf('The $id parameter with value %s for the %s attribute must point to a declared container definition.', var_export($definition, true), Autowire::class),
