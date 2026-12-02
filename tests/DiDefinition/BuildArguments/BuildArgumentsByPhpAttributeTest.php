@@ -29,6 +29,7 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionProxyClosure;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DTO\AutowirePriorityBoundConfiguration;
 use Kaspi\DiContainer\DTO\PriorityBoundArguments;
+use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionAutowireInterface;
@@ -96,6 +97,7 @@ use function Kaspi\DiContainer\diTaggedAs;
 #[UsesClass(FreezeTrait::class)]
 #[UsesClass(PriorityBoundArguments::class)]
 #[UsesClass(AutowirePriorityBoundConfiguration::class)]
+#[UsesClass(NotFoundException::class)]
 class BuildArgumentsByPhpAttributeTest extends TestCase
 {
     use BindArgumentsTrait;
@@ -121,6 +123,11 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
 
         $this->bindArguments(quux: diGet('services.quux'));
 
+        $this->mockContainer->method('has')
+            ->with(Quux::class)
+            ->willReturn(true)
+        ;
+
         $ba = new ArgumentBuilder($this->getBindArguments(), new ReflectionFunction($fn), $this->mockContainer, false);
 
         $args = $ba->build();
@@ -144,6 +151,12 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
             other_two: diGet('services.bar'),
             other_three: diGet('services.baz'),
         );
+
+        $this->mockContainer->method('has')
+            ->with(Quux::class)
+            ->willReturn(true)
+        ;
+
         $ba = new ArgumentBuilder($this->getBindArguments(), new ReflectionFunction($fn), $this->mockContainer, false);
 
         $ba->build();
@@ -414,6 +427,11 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
     {
         $fn = static fn (?Bar $bar = null, #[Inject] ?BazInterface $baz = null, Foo ...$foo) => $baz;
 
+        $this->mockContainer->method('has')
+            ->with(BazInterface::class)
+            ->willReturn(true)
+        ;
+
         $ba = new ArgumentBuilder($this->getBindArguments(), new ReflectionFunction($fn), $this->mockContainer, false);
 
         $arg = $ba->build();
@@ -432,8 +450,10 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
         ) => $baz;
 
         $this->mockContainer->method('has')
-            ->with(Bar::class)
-            ->willReturn(true)
+            ->willReturnMap([
+                [Bar::class, true],
+                [BazInterface::class, true],
+            ])
         ;
 
         $ba = new ArgumentBuilder($this->getBindArguments(), new ReflectionFunction($fn), $this->mockContainer, false);
@@ -545,6 +565,11 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
 
         $this->bindArguments(a: diAutowire('qux'));
 
+        $this->mockContainer->method('has')
+            ->with(ArrayIterator::class)
+            ->willReturn(true)
+        ;
+
         $ba = new ArgumentBuilder($this->getBindArguments(), new ReflectionFunction($fn), $this->mockContainer, false);
 
         /** @var list<DiDefinitionAutowire> $args */
@@ -564,6 +589,11 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
             diGet('services.bar'),
             diGet('services.baz'),
         );
+
+        $this->mockContainer->method('has')
+            ->with(Quux::class)
+            ->willReturn(true)
+        ;
 
         $ba = new ArgumentBuilder($this->getBindArguments(), new ReflectionFunction($fn), $this->mockContainer, false);
 
