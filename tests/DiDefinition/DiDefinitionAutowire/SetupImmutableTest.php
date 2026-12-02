@@ -59,13 +59,18 @@ class SetupImmutableTest extends TestCase
 {
     private DiContainerInterface $mockContainer;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         $this->mockContainer = $this->createMock(DiContainerInterface::class);
         $this->mockContainer->method('get')
             ->with(SomeClass::class)
             ->willReturn(new SomeClass())
         ;
+    }
+
+    protected function tearDown(): void
+    {
+        unset($this->mockContainer);
     }
 
     #[DataProvider('dataProviderImmutableSuccess')]

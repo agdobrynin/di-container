@@ -29,13 +29,13 @@ class DiContainerDefinitionsTest extends TestCase
     private DiContainerInterface $containerMock;
     private IdsIteratorInterface $idsIterator;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         $this->containerMock = $this->createMock(DiContainerInterface::class);
         $this->idsIterator = $this->createMock(IdsIteratorInterface::class);
     }
 
-    public function tearDown(): void
+    protected function tearDown(): void
     {
         unset($this->containerMock, $this->idsIterator);
     }
