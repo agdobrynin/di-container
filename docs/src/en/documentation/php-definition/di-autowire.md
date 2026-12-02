@@ -1,6 +1,7 @@
 ---
 outline: [2,5]
 title: Helper function diAutowire()
+hideExampleInListBindArgs: true
 ---
 ### Helper function diAutowire()
 

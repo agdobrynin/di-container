@@ -1,6 +1,7 @@
 ---
 outline: [2,5]
 title: Хелпер функция diAutowire()
+hideExampleInListBindArgs: true
 ---
 ### Хелпер функция diAutowire()
 

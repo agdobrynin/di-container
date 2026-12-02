@@ -1,23 +1,16 @@
 :::: details 💡 Injection into a specific parameter can be declared via other attributes.
 
-- [`Autowire`](/en/documentation/attribute-definition/autowire.md) – a PHP class.
-- [`InjectBycallable`](/en/documentation/attribute-definition/inject-by-callable.md) – a `callable` type.
-- [`DiFactory`](/en/documentation/attribute-definition/di-factory.md) – PHP factory class. [<Badge type="tip small" text="➡️ Learn more" />](/en/documentation/factories/index.md)
-- [`Inject`](/en/documentation/attribute-definition/inject.md) – retrieve a value by container identifier.
-- [`Parameter`](/en/documentation/attribute-definition/parameter.md) – container parameter. [<Badge type="tip small" text="➡️ Learn more" />](/en/documentation/container-parameters/index.md)
-- [`ParameterRuntime`](/en/documentation/attribute-definition/parameter-runtime.md) – runtime container parameter. [<Badge type="tip small" text="➡️ Learn more" />](/en/documentation/container-parameters/inject_runtime_params.md)
-- [`ProxyClosure`](/en/documentation/attribute-definition/proxy-closure.md) – "lazy" dependency.
-- [`TaggedAs`](/en/documentation/attribute-definition/tagged-as.md) – collection injection. [<Badge type="tip small" text="➡️ Learn more" />](/en/documentation/tags/index.md)
+<!--@include: attr_to_arg.md-->
 
 <div v-if="!$frontmatter.hideExampleInListArgViaAttr">
 <Badge type="warning" text="Example" />
 
 ::: code-group
-<<< @/_code/attribute_to_argument/Foo.php
-<<< @/_code/attribute_to_argument/Bar.php
-<<< @/_code/attribute_to_argument/Baz.php
-<<< @/_code/attribute_to_argument/Interfaces/QuxInterface.php
-<<< @/_code/attribute_to_argument/Interfaces/BatInterface.php
+<<< @/_code/bind_arguments/Foo.php
+<<< @/_code/bind_arguments/Bar.php
+<<< @/_code/bind_arguments/Baz.php
+<<< @/_code/bind_arguments/Interfaces/QuxInterface.php
+<<< @/_code/bind_arguments/Interfaces/BatInterface.php
 :::
 </div>
 ::::
