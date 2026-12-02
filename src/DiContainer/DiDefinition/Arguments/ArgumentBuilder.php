@@ -34,7 +34,6 @@ use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionParameterWithContextInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\AutowireExceptionInterface;
 use Psr\Container\ContainerExceptionInterface;
-use Psr\Container\NotFoundExceptionInterface;
 use ReflectionFunctionAbstract;
 use ReflectionParameter;
 use Throwable;
@@ -255,7 +254,7 @@ final class ArgumentBuilder implements ArgumentBuilderInterface
         try {
             $strType = Helper::getParameterTypeHint($param, $this->container);
             $args[$param->getPosition()] = new DiDefinitionGet($strType); // @phpstan-ignore parameterByRef.type
-        } catch (AutowireParameterTypeException|NotFoundExceptionInterface $e) {
+        } catch (AutowireParameterTypeException|NotFoundException $e) {
             throw new ArgumentBuilderException(
                 message: sprintf('Cannot build argument via type hint for %s in %s.', $param, Helper::functionName($param->getDeclaringFunction())),
                 previous: $e
