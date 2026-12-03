@@ -21,6 +21,7 @@ use SplPriorityQueue;
 use function array_flip;
 use function array_map;
 use function explode;
+use function is_array;
 use function is_callable;
 use function is_string;
 use function sprintf;
@@ -86,7 +87,35 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
     public function exposeContainerIdentifiers(DiContainerInterface $container, mixed $context = null): iterable
     {
         if ($context instanceof DiTaggedObjectDefinitionInterface) {
+            if ($context !== $this->callingByDefinition) {
+                unset($this->flippedContainerIdExclude);
+            }
+
             $this->callingByDefinition = $context;
+        }
+
+        if (!isset($this->flippedContainerIdExclude)) {
+            $this->flippedContainerIdExclude = false;
+            $tmpFlippedContainerIdExclude = null;
+
+            if (is_array($this->containerIdExclude) && [] !== $this->containerIdExclude) {
+                $tmpFlippedContainerIdExclude = $this->containerIdExclude;
+            }
+
+            if ($this->selfExclude
+                && null !== $this->callingByDefinition
+                && '' !== $this->callingByDefinition->getDefinitionIdentifier()) {
+                $tmpFlippedContainerIdExclude[] = $this->callingByDefinition->getDefinitionIdentifier();
+            }
+
+            if (is_string($this->containerIdExclude) && '' !== $this->containerIdExclude) {
+                $tmpFlippedContainerIdExclude[] = $this->containerIdExclude;
+            }
+
+            if (null !== $tmpFlippedContainerIdExclude) {
+                $this->flippedContainerIdExclude = array_flip($tmpFlippedContainerIdExclude);
+                $tmpFlippedContainerIdExclude = null;
+            }
         }
 
         $mapKeyToContainerIdentifier = [];
@@ -127,17 +156,8 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
         $taggedServices = new SplPriorityQueue();
         $taggedServices->setExtractFlags(SplPriorityQueue::EXTR_DATA);
 
-        if (!isset($this->flippedContainerIdExclude)) {
-            $this->flippedContainerIdExclude = match (true) {
-                '' === $this->containerIdExclude, [] === $this->containerIdExclude => false,
-                is_string($this->containerIdExclude) => [$this->containerIdExclude => 0],
-                default => array_flip($this->containerIdExclude),
-            };
-        }
-
         foreach ($definitions as $containerIdentifier => $definition) {
-            if ((false !== $this->flippedContainerIdExclude && isset($this->flippedContainerIdExclude[$containerIdentifier]))
-                || ($this->selfExclude && $containerIdentifier === $this->callingByDefinition?->getDefinitionIdentifier())) {
+            if (isset($this->flippedContainerIdExclude[$containerIdentifier])) {
                 continue;
             }
 
