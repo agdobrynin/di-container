@@ -101,4 +101,19 @@ class TaggedAsExcludePhpDefinitionTest extends TestCase
         $this->assertFalse($collection->has(Three::class));
         $this->assertFalse($collection->has(TaggedAsCollection::class));
     }
+
+    public function testTaggedAsExcludeIdPresentedAsString(): void
+    {
+        $taggedAs = (new DiDefinitionTaggedAs('tags.aaa', containerIdExclude: Three::class));
+
+        $collection = $taggedAs->resolve($this->container, diAutowire(TaggedAsCollection::class));
+
+        self::assertFalse($collection->has(Three::class));
+        self::assertFalse($collection->has(TaggedAsCollection::class));
+
+        self::assertCount(2, $collection);
+
+        self::assertTrue($collection->has(One::class));
+        self::assertTrue($collection->has(Two::class));
+    }
 }
