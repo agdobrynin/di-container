@@ -15,9 +15,7 @@ When specifying how a dependency should be injected into a particular parameter 
 
 If the method does not explicitly specify how a dependency should be injected into a given parameter, the container will handle the injection automatically based on its configuration.
 
-> [!TIP]
-> - The `$argument` parameter in `bindArguments()` can accept helper functions such as `diGet()`, `diValue()`, `diAutowire()`, and others.
-> - For injecting scalar-type dependencies, it is recommended to use [container parameters](/en/documentation/container-parameters/index.md).
+<!--@include: helper_fn_to_arg.md-->
 
 > [!WARNING]
 > The `bindArguments()` method overwrites any previously added arguments.
