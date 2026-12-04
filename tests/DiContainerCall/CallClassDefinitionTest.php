@@ -8,11 +8,13 @@ use Kaspi\DiContainer\AttributeReader;
 use Kaspi\DiContainer\DiContainer;
 use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiContainerFactory;
+use Kaspi\DiContainer\DiContainerNullConfig;
 use Kaspi\DiContainer\DiDefinition\Arguments\ArgumentBuilder;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionCallable;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionValue;
 use Kaspi\DiContainer\Helper;
+use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
 use Kaspi\DiContainer\SourceDefinitions\AbstractSourceDefinitionsMutable;
 use Kaspi\DiContainer\SourceDefinitions\ImmediateSourceDefinitionsMutable;
@@ -20,8 +22,10 @@ use Kaspi\DiContainer\SourceDefinitions\SourceDefinitionItem;
 use Kaspi\DiContainer\Traits\FreezeTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Tests\DiContainerCall\Fixtures\ClassWithSimplePublicProperty;
+use Tests\DiContainerCall\Fixtures\Foo;
 
 use function Kaspi\DiContainer\diAutowire;
 
@@ -43,6 +47,7 @@ use function Kaspi\DiContainer\diAutowire;
 #[CoversClass(ImmediateSourceParameters::class)]
 #[CoversClass(SourceDefinitionItem::class)]
 #[CoversClass(FreezeTrait::class)]
+#[UsesClass(DiContainerNullConfig::class)]
 class CallClassDefinitionTest extends TestCase
 {
     public function testCallWithArgumentsInvokeClassWithoutPhpAttribute(): void
@@ -92,5 +97,18 @@ class CallClassDefinitionTest extends TestCase
         $res = $container->invoke(ClassWithSimplePublicProperty::class.'::staticMethod', ['append' => '🗿']);
 
         $this->assertEquals('static method 🗿', $res);
+    }
+
+    public function testContainerReturnedObjectDiffersFromTheOneSpecifiedInInvokeMethod(): void
+    {
+        $this->expectException(DiDefinitionExceptionInterface::class);
+        $this->expectExceptionMessage('must be an instance of the class '.Foo::class);
+
+        $container = new DiContainer([
+            Foo::class => diAutowire(ClassWithSimplePublicProperty::class)
+                ->bindArguments('foo'),
+        ]);
+
+        $container->invoke([Foo::class, 'bar']);
     }
 }
