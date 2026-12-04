@@ -7,7 +7,6 @@ namespace Tests\DiContainerCall\VariadicArg;
 use Kaspi\DiContainer\AttributeReader;
 use Kaspi\DiContainer\Attributes\Inject;
 use Kaspi\DiContainer\Attributes\InjectByCallable;
-use Kaspi\DiContainer\DefinitionDiCall;
 use Kaspi\DiContainer\DiContainer;
 use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiDefinition\Arguments\ArgumentBuilder;
@@ -17,7 +16,6 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionFactory;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionGet;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
-use Kaspi\DiContainer\Reflection\ReflectionMethodByDefinition;
 use Kaspi\DiContainer\SourceDefinitions\AbstractSourceDefinitionsMutable;
 use Kaspi\DiContainer\SourceDefinitions\ImmediateSourceDefinitionsMutable;
 use Kaspi\DiContainer\SourceDefinitions\SourceDefinitionItem;
@@ -44,7 +42,6 @@ use function Kaspi\DiContainer\diGet;
     CoversFunction('\Kaspi\DiContainer\diFactory'),
     CoversClass(AttributeReader::class),
     CoversClass(Inject::class),
-    CoversClass(ReflectionMethodByDefinition::class),
     CoversClass(Helper::class),
     CoversClass(DiDefinitionGet::class),
     CoversClass(DiDefinitionFactory::class),
@@ -53,7 +50,6 @@ use function Kaspi\DiContainer\diGet;
     CoversClass(ArgumentBuilder::class),
     CoversClass(DiContainerConfig::class),
     CoversClass(DiContainer::class),
-    CoversClass(DefinitionDiCall::class),
     CoversClass(InjectByCallable::class),
     CoversClass(AbstractSourceDefinitionsMutable::class),
     CoversClass(ImmediateSourceDefinitionsMutable::class),

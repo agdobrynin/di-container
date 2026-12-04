@@ -6,7 +6,6 @@ namespace Tests\DiContainerCall;
 
 use Kaspi\DiContainer\AttributeReader;
 use Kaspi\DiContainer\Attributes\Inject;
-use Kaspi\DiContainer\DefinitionDiCall;
 use Kaspi\DiContainer\DiContainer;
 use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiContainerNullConfig;
@@ -22,7 +21,6 @@ use Kaspi\DiContainer\Interfaces\Exceptions\ArgumentBuilderExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\AutowireExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
-use Kaspi\DiContainer\Reflection\ReflectionMethodByDefinition;
 use Kaspi\DiContainer\SourceDefinitions\AbstractSourceDefinitionsMutable;
 use Kaspi\DiContainer\SourceDefinitions\ImmediateSourceDefinitionsMutable;
 use Kaspi\DiContainer\SourceDefinitions\SourceDefinitionItem;
@@ -44,7 +42,6 @@ use function round;
 #[CoversFunction('\Kaspi\DiContainer\diGet')]
 #[CoversClass(AttributeReader::class)]
 #[CoversClass(Inject::class)]
-#[CoversClass(DefinitionDiCall::class)]
 #[CoversClass(DiContainer::class)]
 #[CoversClass(DiContainerConfig::class)]
 #[CoversClass(ArgumentBuilder::class)]
@@ -53,7 +50,6 @@ use function round;
 #[CoversClass(DiDefinitionGet::class)]
 #[CoversClass(DiDefinitionValue::class)]
 #[CoversClass(Helper::class)]
-#[CoversClass(ReflectionMethodByDefinition::class)]
 #[CoversClass(NotFoundException::class)]
 #[CoversClass(DiContainerNullConfig::class)]
 #[CoversClass(AbstractSourceDefinitionsMutable::class)]
@@ -231,7 +227,7 @@ class CallFunctionTest extends TestCase
     public function testClassButContainerIdentifierReturnNoneObject(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('Cannot create callable from array');
+        $this->expectExceptionMessage('The entry retrieved from the container via the identifier \'Tests\\\DiContainerCall\\\Fixtures\\\Foo\' must be an object');
 
         $container = new DiContainer(
             definitions: [
