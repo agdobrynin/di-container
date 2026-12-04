@@ -91,7 +91,7 @@ $post->title = 'Publication about DiContainer';
 echo '🕸  DiContainer::get ✉  send bytes: '.$container->get(PostController::class)->send($post).PHP_EOL;
 
 // Использование call
-echo '🖥  DiContainer::call ✉  send bytes: '.$container->call(
-    definition: [PostController::class, 'send'],
-    post: $post
+echo '🖥  DiContainer::call ✉  send bytes: '.$container->invoke(
+    [PostController::class, 'send'],
+    ['post' => $post]
 ).PHP_EOL;
