@@ -18,7 +18,7 @@ DiDefinitionArgumentsInterface::bindArguments(
 :::: details 💡Объявить внедрение в конкретный параметр можно через другие хелпер функции.
 
 - [`diAutowire()`](/documentation/php-definition/di-autowire.md) – PHP-класс.
-- [`diCallable()`](/documentation/php-definition/by-callable.md) – вызываемый тип.
+- [`diCallable()`](/documentation/php-definition/di-callable.md) – вызываемый тип.
 - [`diFactory()`](/documentation/php-definition/di-factory.md) – PHP-класс фабрика. [<Badge type="tip small" text="➡️ Узнать подробнее" />](/documentation/factories/index.md)
 - [`diGet()`](/documentation/php-definition/di-get.md) – извлечь значение по идентификатору контейнера.
 - [`diParameter()`](/documentation/php-definition/di-parameter.md) – параметр контейнера. [<Badge type="tip small" text="➡️ Узнать подробнее" />](/documentation/container-parameters/index.md)
