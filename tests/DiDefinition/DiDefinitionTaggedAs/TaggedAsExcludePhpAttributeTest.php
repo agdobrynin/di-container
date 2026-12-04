@@ -37,7 +37,7 @@ class TaggedAsExcludePhpAttributeTest extends TestCase
 {
     private ?DiContainerInterface $container = null;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         $this->container = $this->createMock(DiContainerInterface::class);
         $this->container->method('findTaggedDefinitions')
@@ -58,7 +58,7 @@ class TaggedAsExcludePhpAttributeTest extends TestCase
         ;
     }
 
-    public function tearDown(): void
+    protected function tearDown(): void
     {
         $this->container = null;
     }

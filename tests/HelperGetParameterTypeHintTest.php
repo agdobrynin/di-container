@@ -27,7 +27,13 @@ class HelperGetParameterTypeHintTest extends TestCase
             0
         );
 
-        $res = Helper::getParameterTypeHint($param, $this->createMock(DiContainerInterface::class));
+        $container = $this->createMock(DiContainerInterface::class);
+        $container->method('has')
+            ->with(ArrayIterator::class)
+            ->willReturn(true)
+        ;
+
+        $res = Helper::getParameterTypeHint($param, $container);
 
         self::assertEquals('ArrayIterator', $res);
     }
@@ -39,7 +45,13 @@ class HelperGetParameterTypeHintTest extends TestCase
             0
         );
 
-        $res = Helper::getParameterTypeHint($param, $this->createMock(DiContainerInterface::class));
+        $container = $this->createMock(DiContainerInterface::class);
+        $container->method('has')
+            ->with(Foo::class)
+            ->willReturn(true)
+        ;
+
+        $res = Helper::getParameterTypeHint($param, $container);
 
         self::assertEquals('Tests\Foo', $res);
     }

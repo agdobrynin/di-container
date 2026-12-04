@@ -33,7 +33,7 @@ class TaggedAsExcludePhpDefinitionTest extends TestCase
 {
     private ?DiContainerInterface $container = null;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         $this->container = $this->createMock(DiContainerInterface::class);
         $this->container->method('findTaggedDefinitions')
@@ -58,7 +58,7 @@ class TaggedAsExcludePhpDefinitionTest extends TestCase
         ;
     }
 
-    public function tearDown(): void
+    protected function tearDown(): void
     {
         $this->container = null;
     }
@@ -100,5 +100,20 @@ class TaggedAsExcludePhpDefinitionTest extends TestCase
         $this->assertTrue($collection->has(Two::class));
         $this->assertFalse($collection->has(Three::class));
         $this->assertFalse($collection->has(TaggedAsCollection::class));
+    }
+
+    public function testTaggedAsExcludeIdPresentedAsString(): void
+    {
+        $taggedAs = (new DiDefinitionTaggedAs('tags.aaa', containerIdExclude: Three::class));
+
+        $collection = $taggedAs->resolve($this->container, diAutowire(TaggedAsCollection::class));
+
+        self::assertFalse($collection->has(Three::class));
+        self::assertFalse($collection->has(TaggedAsCollection::class));
+
+        self::assertCount(2, $collection);
+
+        self::assertTrue($collection->has(One::class));
+        self::assertTrue($collection->has(Two::class));
     }
 }

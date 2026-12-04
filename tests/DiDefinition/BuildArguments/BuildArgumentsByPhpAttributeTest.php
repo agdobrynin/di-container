@@ -29,8 +29,12 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionProxyClosure;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DTO\AutowirePriorityBoundConfiguration;
 use Kaspi\DiContainer\DTO\PriorityBoundArguments;
+use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
+use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionAutowireInterface;
+use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionCallableInterface;
+use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionLinkInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionParameterRuntimeInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ArgumentBuilderExceptionInterface;
 use Kaspi\DiContainer\Traits\BindArgumentsTrait;
@@ -41,6 +45,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionFunction;
 use Tests\DiDefinition\BuildArguments\Fixtures\Bar;
+use Tests\DiDefinition\BuildArguments\Fixtures\Bat;
 use Tests\DiDefinition\BuildArguments\Fixtures\BatFactory;
 use Tests\DiDefinition\BuildArguments\Fixtures\Baz;
 use Tests\DiDefinition\BuildArguments\Fixtures\BazInterface;
@@ -92,13 +97,14 @@ use function Kaspi\DiContainer\diTaggedAs;
 #[UsesClass(FreezeTrait::class)]
 #[UsesClass(PriorityBoundArguments::class)]
 #[UsesClass(AutowirePriorityBoundConfiguration::class)]
+#[UsesClass(NotFoundException::class)]
 class BuildArgumentsByPhpAttributeTest extends TestCase
 {
     use BindArgumentsTrait;
 
     private DiContainerInterface $mockContainer;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         $this->mockContainer = $this->createMock(DiContainerInterface::class);
         $this->mockContainer->method('getConfig')
@@ -111,11 +117,21 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
         $this->bindArguments();
     }
 
+    protected function tearDown(): void
+    {
+        unset($this->mockContainer, $this->bindArguments);
+    }
+
     public function testInjectRegularParametersAttributeHigherPriority(): void
     {
         $fn = static fn (#[Inject] Quux $quux) => $quux;
 
         $this->bindArguments(quux: diGet('services.quux'));
+
+        $this->mockContainer->method('has')
+            ->with(Quux::class)
+            ->willReturn(true)
+        ;
 
         $ba = new ArgumentBuilder($this->getBindArguments(), new ReflectionFunction($fn), $this->mockContainer, false);
 
@@ -140,6 +156,12 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
             other_two: diGet('services.bar'),
             other_three: diGet('services.baz'),
         );
+
+        $this->mockContainer->method('has')
+            ->with(Quux::class)
+            ->willReturn(true)
+        ;
+
         $ba = new ArgumentBuilder($this->getBindArguments(), new ReflectionFunction($fn), $this->mockContainer, false);
 
         $ba->build();
@@ -242,7 +264,13 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
     {
         $fn = static fn (
             QuuxInterface $quux,
-            #[InjectByCallable(Baz::class.'::doMake')]
+            #[InjectByCallable(
+                Baz::class.'::doMake',
+                arguments: [
+                    new Autowire(Quux::class, arguments: ['foo_bar_baz']),
+                    new InjectByCallable('\uniqid', arguments: ['bat_bar_foo', true]),
+                ]
+            )]
             callable $doCallable,
         ) => ($doCallable)($quux);
 
@@ -255,13 +283,27 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
 
         $args = $ba->build();
 
-        self::assertEquals(
-            [
-                0 => diGet(QuuxInterface::class),
-                1 => diCallable(Baz::class.'::doMake'),
-            ],
-            $args,
-        );
+        self::assertInstanceOf(DiDefinitionLinkInterface::class, $args[0]);
+        self::assertEquals(QuuxInterface::class, $args[0]->getDefinition());
+
+        /** @var DiDefinitionCallableInterface $argCallable */
+        $argCallable = $args[1];
+        self::assertInstanceOf(DiDefinitionCallableInterface::class, $argCallable);
+        self::assertEquals('Tests\DiDefinition\BuildArguments\Fixtures\Baz::doMake', $argCallable->getDefinition());
+
+        $argsInternal = $argCallable->exposeArgumentBuilder($this->mockContainer)->build();
+
+        /** @var DiDefinitionAutowireInterface $argInternalQux */
+        $argInternalQux = $argsInternal[0];
+        self::assertInstanceOf(DiDefinitionAutowireInterface::class, $argInternalQux);
+        self::assertEquals(Quux::class, $argInternalQux->getDefinition()->getName());
+        self::assertEquals(['foo_bar_baz'], $argInternalQux->exposeArgumentBuilder($this->mockContainer)->build());
+
+        /** @var DiDefinitionCallableInterface $argInternalTwo */
+        $argInternalTwo = $argsInternal[1];
+        self::assertInstanceOf(DiDefinitionCallableInterface::class, $argInternalTwo);
+        // call PHP function `\uniqid()` with parameter `$prefix='bat_bar_foo'`, see configuration
+        self::assertStringStartsWith('bat_bar_foo', $argInternalTwo->resolve($this->mockContainer));
     }
 
     public function testCallableVariadicParameters(): void
@@ -282,14 +324,14 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
 
         $args = $ba->build();
 
-        self::assertEquals(
-            [
-                0 => diGet(QuuxInterface::class),
-                1 => diCallable(Baz::class.'::doMake'),
-                2 => diCallable('log'),
-            ],
-            $args,
-        );
+        self::assertInstanceOf(DiDefinitionLinkInterface::class, $args[0]);
+        self::assertEquals(QuuxInterface::class, $args[0]->getDefinition());
+
+        self::assertInstanceOf(DiDefinitionCallableInterface::class, $args[1]);
+        self::assertEquals('Tests\DiDefinition\BuildArguments\Fixtures\Baz::doMake', $args[1]->getDefinition());
+
+        self::assertInstanceOf(DiDefinitionCallableInterface::class, $args[2]);
+        self::assertEquals('log', $args[2]->getDefinition());
     }
 
     public function testTaggedAsRegularParameters(): void
@@ -390,6 +432,11 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
     {
         $fn = static fn (?Bar $bar = null, #[Inject] ?BazInterface $baz = null, Foo ...$foo) => $baz;
 
+        $this->mockContainer->method('has')
+            ->with(BazInterface::class)
+            ->willReturn(true)
+        ;
+
         $ba = new ArgumentBuilder($this->getBindArguments(), new ReflectionFunction($fn), $this->mockContainer, false);
 
         $arg = $ba->build();
@@ -408,8 +455,10 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
         ) => $baz;
 
         $this->mockContainer->method('has')
-            ->with(Bar::class)
-            ->willReturn(true)
+            ->willReturnMap([
+                [Bar::class, true],
+                [BazInterface::class, true],
+            ])
         ;
 
         $ba = new ArgumentBuilder($this->getBindArguments(), new ReflectionFunction($fn), $this->mockContainer, false);
@@ -521,6 +570,11 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
 
         $this->bindArguments(a: diAutowire('qux'));
 
+        $this->mockContainer->method('has')
+            ->with(ArrayIterator::class)
+            ->willReturn(true)
+        ;
+
         $ba = new ArgumentBuilder($this->getBindArguments(), new ReflectionFunction($fn), $this->mockContainer, false);
 
         /** @var list<DiDefinitionAutowire> $args */
@@ -529,5 +583,106 @@ class BuildArgumentsByPhpAttributeTest extends TestCase
         self::assertCount(2, $args);
         self::assertEquals('ArrayIterator', $args[0]->getDefinitionIdentifier());
         self::assertEquals('ArrayAccess', $args[1]->getDefinitionIdentifier());
+    }
+
+    public function testTailArgs(): void
+    {
+        $fn = static fn (#[Inject] Quux $quux) => $quux;
+
+        $this->bindArguments(
+            diGet('services.foo'),
+            diGet('services.bar'),
+            diGet('services.baz'),
+        );
+
+        $this->mockContainer->method('has')
+            ->with(Quux::class)
+            ->willReturn(true)
+        ;
+
+        $ba = new ArgumentBuilder($this->getBindArguments(), new ReflectionFunction($fn), $this->mockContainer, false);
+
+        $args = $ba->build();
+
+        self::assertCount(3, $args);
+        self::assertEquals(Quux::class, $args[0]->getDefinition());
+        self::assertEquals('services.bar', $args[1]->getDefinition());
+        self::assertEquals('services.baz', $args[2]->getDefinition());
+    }
+
+    public function testTailArgsAsAttribute(): void
+    {
+        /*
+         * For a container with the configuration $useAttribute = true,
+         * attributes must be converted into a "container definition."
+         */
+        $fn = static fn (#[Inject(Quux::class)] QuuxInterface $quux) => $quux;
+
+        $this->bindArguments(
+            new Inject('services.foo'),
+            new Autowire(Bat::class),
+            new Inject(Baz::class),
+        );
+
+        $this->mockContainer->method('has')
+            ->with(Bat::class)
+            ->willReturn(true)
+        ;
+
+        $ba = new ArgumentBuilder($this->getBindArguments(), new ReflectionFunction($fn), $this->mockContainer, false);
+
+        $args = $ba->build();
+
+        self::assertCount(3, $args);
+        self::assertEquals(Quux::class, $args[0]->getDefinition());
+
+        self::assertInstanceOf(DiDefinitionAutowire::class, $args[1]);
+        self::assertEquals(Bat::class, $args[1]->getDefinition()->getName());
+
+        self::assertInstanceOf(DiDefinitionGet::class, $args[2]);
+        self::assertEquals(Baz::class, $args[2]->getDefinition());
+    }
+
+    public function testConvertAutowireInTailArgsInvalidClassNoneExist(): void
+    {
+        $fn = static fn () => null;
+
+        $this->expectException(ArgumentBuilderExceptionInterface::class);
+        $this->expectExceptionMessage('Cannot build arguments');
+
+        $ba = new ArgumentBuilder([new Autowire(NoneExistClass::class)], new ReflectionFunction($fn), $this->mockContainer, false);
+        $ba->build();
+    }
+
+    public function testConvertAutowireInTailArgsInvalidClassExcludeFromContainer(): void
+    {
+        $fn = static fn () => null;
+
+        $this->expectException(ArgumentBuilderExceptionInterface::class);
+        $this->expectExceptionMessage('Cannot build arguments');
+
+        $this->mockContainer->method('has')
+            ->with(Bat::class)
+            ->willReturn(false)
+        ;
+
+        $ba = new ArgumentBuilder([new Autowire(Bat::class)], new ReflectionFunction($fn), $this->mockContainer, false);
+        $ba->build();
+    }
+
+    public function testConvertAutowireAsArgOnTypedParameterExcludedFromContainer(): void
+    {
+        $fn = static fn (Bat $bat) => null;
+
+        $this->expectException(ArgumentBuilderExceptionInterface::class);
+        $this->expectExceptionMessage('Cannot build argument');
+
+        $this->mockContainer->method('has')
+            ->with(Bat::class)
+            ->willReturn(false)
+        ;
+
+        $ba = new ArgumentBuilder([new Autowire()], new ReflectionFunction($fn), $this->mockContainer, false);
+        $ba->build();
     }
 }

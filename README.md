@@ -167,6 +167,11 @@ We welcome contributions from the community toward improving the project.
 
 ### Bug Reports
 
+> [!IMPORTANT]
+> If you have discovered a security-related issue, please do not create a GitHub issue; instead, send an email to agdobrynin@gmail.com
+>
+
+#### Create report
 Create a [new bug report](https://github.com/agdobrynin/di-container/issues/new?title=Bug&labels=bug&body=1.%20Operation%20system%3A%0A2.%20PHP%20version%3A%20%0A3.%20kaspi%2Fdi-container%20version%3A%20%0A%0A---%0A%0A**Steps%20to%20reproduce%20the%20error%3A**%20%0A%0A) with description:
 1. PHP version
 2. Kaspi/di-container version
