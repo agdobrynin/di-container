@@ -23,7 +23,6 @@ use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionParameterRuntimeInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ArgumentBuilderExceptionInterface;
-use Kaspi\DiContainer\Reflection\ReflectionMethodByDefinition;
 use Kaspi\DiContainer\Traits\BindArgumentsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
@@ -59,7 +58,6 @@ use function Kaspi\DiContainer\diValue;
 #[CoversFunction('\Kaspi\DiContainer\diValue')]
 #[CoversFunction('\Kaspi\DiContainer\diGet')]
 #[CoversClass(BindArgumentsTrait::class)]
-#[CoversClass(ReflectionMethodByDefinition::class)]
 #[CoversClass(Helper::class)]
 #[CoversClass(DiDefinitionAutowire::class)]
 #[CoversClass(ArgumentBuilder::class)]

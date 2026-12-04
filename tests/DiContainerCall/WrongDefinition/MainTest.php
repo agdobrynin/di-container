@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\DiContainerCall\WrongDefinition;
 
 use Generator;
-use Kaspi\DiContainer\DefinitionDiCall;
 use Kaspi\DiContainer\DiContainer;
 use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiDefinition\Arguments\ArgumentBuilder;
@@ -14,7 +13,6 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionCallable;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
-use Kaspi\DiContainer\Reflection\ReflectionMethodByDefinition;
 use Kaspi\DiContainer\SourceDefinitions\AbstractSourceDefinitionsMutable;
 use Kaspi\DiContainer\SourceDefinitions\ImmediateSourceDefinitionsMutable;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -25,14 +23,12 @@ use stdClass;
 /**
  * @internal
  */
-#[CoversClass(DefinitionDiCall::class)]
 #[CoversClass(DiContainer::class)]
 #[CoversClass(DiContainerConfig::class)]
 #[CoversClass(ArgumentBuilder::class)]
 #[CoversClass(DiDefinitionAutowire::class)]
 #[CoversClass(DiDefinitionCallable::class)]
 #[CoversClass(Helper::class)]
-#[CoversClass(ReflectionMethodByDefinition::class)]
 #[CoversClass(AbstractSourceDefinitionsMutable::class)]
 #[CoversClass(ImmediateSourceDefinitionsMutable::class)]
 #[CoversClass(ImmediateSourceParameters::class)]
@@ -47,7 +43,7 @@ class MainTest extends TestCase
         $this->expectException(DiDefinitionExceptionInterface::class);
         $this->expectExceptionMessageMatches('/(Cannot create callable from)|(When the definition present is an array)/');
 
-        (new DiContainer(config: new DiContainerConfig()))->call($definition);
+        (new DiContainer(config: new DiContainerConfig()))->invoke($definition);
     }
 
     public static function dataProviderWrongDefinition(): Generator

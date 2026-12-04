@@ -6,7 +6,6 @@ namespace Tests\DiContainerCall;
 
 use Kaspi\DiContainer\AttributeReader;
 use Kaspi\DiContainer\Attributes\Inject;
-use Kaspi\DiContainer\DefinitionDiCall;
 use Kaspi\DiContainer\DiContainer;
 use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiContainerNullConfig;
@@ -22,7 +21,6 @@ use Kaspi\DiContainer\Interfaces\Exceptions\ArgumentBuilderExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\AutowireExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
-use Kaspi\DiContainer\Reflection\ReflectionMethodByDefinition;
 use Kaspi\DiContainer\SourceDefinitions\AbstractSourceDefinitionsMutable;
 use Kaspi\DiContainer\SourceDefinitions\ImmediateSourceDefinitionsMutable;
 use Kaspi\DiContainer\SourceDefinitions\SourceDefinitionItem;
@@ -44,7 +42,6 @@ use function round;
 #[CoversFunction('\Kaspi\DiContainer\diGet')]
 #[CoversClass(AttributeReader::class)]
 #[CoversClass(Inject::class)]
-#[CoversClass(DefinitionDiCall::class)]
 #[CoversClass(DiContainer::class)]
 #[CoversClass(DiContainerConfig::class)]
 #[CoversClass(ArgumentBuilder::class)]
@@ -53,7 +50,6 @@ use function round;
 #[CoversClass(DiDefinitionGet::class)]
 #[CoversClass(DiDefinitionValue::class)]
 #[CoversClass(Helper::class)]
-#[CoversClass(ReflectionMethodByDefinition::class)]
 #[CoversClass(NotFoundException::class)]
 #[CoversClass(DiContainerNullConfig::class)]
 #[CoversClass(AbstractSourceDefinitionsMutable::class)]
@@ -66,7 +62,7 @@ class CallFunctionTest extends TestCase
     public function testBuiltinFunction(): void
     {
         $container = new DiContainer();
-        $res = round($container->call('log', 10));
+        $res = round($container->invoke('log', [10]));
 
         $this->assertEquals(2.0, $res);
     }
@@ -81,7 +77,7 @@ class CallFunctionTest extends TestCase
 
         $container = new DiContainer($definitions);
 
-        $res = $container->call('\Tests\DiContainerCall\Fixtures\funcWithDependencyClass', ...['append' => '🚀']);
+        $res = $container->invoke('\Tests\DiContainerCall\Fixtures\funcWithDependencyClass', ['append' => '🚀']);
 
         $this->assertEquals('Ready + 🚀', $res);
     }
@@ -94,7 +90,7 @@ class CallFunctionTest extends TestCase
                 ->bindArguments('I am alone'),
         ]);
 
-        $res = $container->call('\Tests\DiContainerCall\Fixtures\funcWithDependencyClass');
+        $res = $container->invoke('\Tests\DiContainerCall\Fixtures\funcWithDependencyClass');
 
         $this->assertEquals('I am alone', $res);
     }
@@ -108,7 +104,7 @@ class CallFunctionTest extends TestCase
         $container = new DiContainer($definitions, $config);
 
         try {
-            $container->call('\Tests\DiContainerCall\Fixtures\functionResolveArgumentByName');
+            $container->invoke('\Tests\DiContainerCall\Fixtures\functionResolveArgumentByName');
         } catch (ContainerExceptionInterface $e) {
             self::assertInstanceOf(ArgumentBuilderExceptionInterface::class, $e);
             self::assertMatchesRegularExpression('/Cannot build argument via php attribute for Parameter #0 \[ <required> array \$allUsers ] in .+functionResolveArgumentByName\(\)/', $e->getMessage());
@@ -134,7 +130,7 @@ class CallFunctionTest extends TestCase
         $config = new DiContainerConfig(useAttribute: true);
         $container = new DiContainer($definitions, $config);
 
-        $container->call('\Tests\DiContainerCall\Fixtures\funcWithDependencyClass');
+        $container->invoke('\Tests\DiContainerCall\Fixtures\funcWithDependencyClass');
     }
 
     public function testUserFunctionInjectByAttribute(): void
@@ -148,7 +144,7 @@ class CallFunctionTest extends TestCase
         $config = new DiContainerConfig(useAttribute: true);
         $container = new DiContainer($definitions, $config);
 
-        $res = $container->call('\Tests\DiContainerCall\Fixtures\funcWithDependencyClass');
+        $res = $container->invoke('\Tests\DiContainerCall\Fixtures\funcWithDependencyClass');
 
         $this->assertEquals('Hello + 🌐', $res);
     }
@@ -158,7 +154,7 @@ class CallFunctionTest extends TestCase
         $this->expectException(DiDefinitionExceptionInterface::class);
         $this->expectExceptionMessageMatches('/Cannot build argument via type hint for Parameter #0.+funcWithDependencyClass()/');
 
-        (new DiContainer())->call('\Tests\DiContainerCall\Fixtures\funcWithDependencyClass');
+        (new DiContainer())->invoke('\Tests\DiContainerCall\Fixtures\funcWithDependencyClass');
     }
 
     public function testClosureSuccess(): void
@@ -175,7 +171,7 @@ class CallFunctionTest extends TestCase
             )
         );
 
-        self::assertEquals('secure_string', $container->call($helper));
+        self::assertEquals('secure_string', $container->invoke($helper));
     }
 
     public function testCallableWithClassAsObjectAndNoneStaticMethod(): void
@@ -188,7 +184,7 @@ class CallFunctionTest extends TestCase
             )
         );
 
-        self::assertEquals('secure_string_one method foo', $container->call([$object, 'method'], 'foo'));
+        self::assertEquals('secure_string_one method foo', $container->invoke([$object, 'method'], ['foo']));
     }
 
     public function testCallableWithClassAsObjectAndInvokeMethod(): void
@@ -201,7 +197,7 @@ class CallFunctionTest extends TestCase
             )
         );
 
-        self::assertEquals('secure_string_one invoke foo', $container->call($object, 'foo'));
+        self::assertEquals('secure_string_one invoke foo', $container->invoke($object, ['foo']));
     }
 
     public function testClosureFail(): void
@@ -211,7 +207,7 @@ class CallFunctionTest extends TestCase
 
         $helper = static fn (Foo $foo) => $foo->baz;
 
-        (new DiContainer(config: new DiContainerConfig()))->call($helper);
+        (new DiContainer(config: new DiContainerConfig()))->invoke($helper);
     }
 
     public function testClassNotRegisteredInContainer(): void
@@ -225,13 +221,13 @@ class CallFunctionTest extends TestCase
             )
         );
 
-        $container->call([Foo::class, 'bar'], ['ok']);
+        $container->invoke([Foo::class, 'bar'], [['ok']]);
     }
 
     public function testClassButContainerIdentifierReturnNoneObject(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('Cannot create callable from array');
+        $this->expectExceptionMessage('The entry retrieved from the container via the identifier \'Tests\\\DiContainerCall\\\Fixtures\\\Foo\' must be an object');
 
         $container = new DiContainer(
             definitions: [
@@ -242,6 +238,6 @@ class CallFunctionTest extends TestCase
             )
         );
 
-        $container->call([Foo::class, 'bar'], ['ok']);
+        $container->invoke([Foo::class, 'bar'], [['ok']]);
     }
 }
