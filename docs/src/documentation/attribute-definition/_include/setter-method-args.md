@@ -4,7 +4,19 @@
 
 Параметры сеттер-метода не получившие аргументы будут внедрены контейнером самостоятельно, на основании конфигурации.
 
-<!--@include: to_arguments.md-->
+:::: details 💡 Объявить внедрение в конкретный параметр сеттер-метода можно через другие атрибуты.
+
+<!--@include: attr_to_arg.md-->
+
+<div v-if="!$frontmatter.hideExampleSetupsInListArgViaAttr">
+<Badge type="warning" text="Пример" />
+
+::: code-group
+<<< @/_code/attribute-definition/setups-args/Foo.php
+:::
+</div>
+
+::::
 
 Пример использования сеттер-методов для внедрения зависимостей доступен в разделе «[Рецепты](/cookbook/autowire-setup.md)»
 

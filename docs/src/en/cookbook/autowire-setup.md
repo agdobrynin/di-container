@@ -1,6 +1,7 @@
 ---
 outline: [2, 4]
 title: Dependency injection via setter methods
+hideExampleInListArgViaAttr: true
 ---
 ### Dependency injection via setter methods { #title }
 
@@ -299,7 +300,7 @@ Let’s look at an example involving the injection of multiple dependencies via 
 
 To declare dependency injection, we use the `\Kaspi\DiContainer\Attributes\Setup` attribute.
 
-The `$inputRule` parameter of the setter method expects an object that implements the `\App\Interfaces\RuleInterface` interface. The container provides [several ways to declare](inject-interface/index.md) the injection of a PHP class into a parameter; for this example, we will use the `\Kaspi\DiContainer\DiDefinition\DiDefinitionGet` PHP class.
+The `$inputRule` parameter of the setter method expects an object that implements the `\App\Interfaces\RuleInterface` interface. The container provides [several ways to declare](inject-interface/index.md) the injection of a PHP class into a parameter; for this example, we will use the `\Kaspi\DiContainer\Attributes\Inject` attribute.
 
 <!--@include: ../documentation/attribute-definition/_include/to_arguments.md-->
 
@@ -337,7 +338,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use Kaspi\DiContainer\Attributes\Setup;//[!code ++]
-use Kaspi\DiContainer\DiDefinition\DiDefinitionGet as DiGet;//[!code ++]
+use Kaspi\DiContainer\Attributes\Inject;//[!code ++]
 use App\Rules\{RuleA, RuleB};
 use App\Interfaces\RuleInterface;
 
@@ -349,10 +350,10 @@ class Rules
     // …
     
     #[Setup(//[!code ++]
-        new DiGet(RuleB::class)//[!code ++]
+        new Inject(RuleB::class)//[!code ++]
     )]//[!code ++]
     #[Setup(//[!code ++]
-        new DiGet(RuleA::class)//[!code ++]
+        new Inject(RuleA::class)//[!code ++]
     )]//[!code ++]
     public function addRule(RuleInterface $inputRule): void
     {

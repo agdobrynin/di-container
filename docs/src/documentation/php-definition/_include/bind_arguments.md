@@ -15,10 +15,25 @@ DiDefinitionArgumentsInterface::bindArguments(
 
 Контейнер внедрит зависимости самостоятельно на основании конфигурации, если в аргументах не указано как внедрять зависимость в конкретный параметр.
 
+:::: details 💡Объявить внедрение в конкретный параметр можно через другие хелпер функции.
 
-> [!TIP]
-> - Параметр `$argument` в методе `bindArgument()` может принимать хелпер функции такие как `diGet()`, `diValue()`, `diAutowire()` и другие.
-> - Для внедрения скалярных типы зависимостей в `$argument` рекомендуется использовать «[параметры контейнера](/documentation/container-parameters/index.md)».
+<!--@include: helper_fn_to_arg.md-->
+
+<div v-if="!$frontmatter.hideExampleInListBindArgs">
+<Badge type="warning" text="Пример" />
+
+::: code-group
+<<< @/_code/bind_arguments/services.php
+<<< @/_code/bind_arguments/FooWithoutAttr.php [Foo.php]
+<<< @/_code/bind_arguments/Bar.php
+<<< @/_code/bind_arguments/Baz.php
+<<< @/_code/bind_arguments/Interfaces/QuxInterface.php
+<<< @/_code/bind_arguments/Interfaces/BatInterface.php
+::: 
+
+</div>
+
+::::
 
 > [!WARNING]
 > Метод `bindArguments()` перезаписывает ранее добавленные аргументы.

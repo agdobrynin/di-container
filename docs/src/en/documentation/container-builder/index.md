@@ -10,7 +10,7 @@ The combination of methods in the `\Kaspi\DiContainer\DiContainerBuilder` class 
 The chain of build configuration calls must end with the `\Kaspi\DiContainer\DiContainerBuilder::build()` method to obtain the configured dependency container.
 
 The assembled container will provide the standard `get()` and `has()` methods from the [PSR-11](https://www.php-fig.org/psr/psr-11/) specification,
-the [`call()` method](../call/index.md), and an additional [`set()` method](set.md) for dynamically adding definitions to the container.
+the [`invoke()` method](../call/index.md), and an additional [`set()` method](set.md) for dynamically adding definitions to the container.
 
 ```php
 use Kaspi\DiContainer\DiContainerBuilder;

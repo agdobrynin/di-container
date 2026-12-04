@@ -18,7 +18,7 @@ use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionNoArgumentsInterface;
     bool $useKeys = true,
     ?string $key = null,
     ?string $keyDefaultMethod = null,
-    array $containerIdExclude = [],
+    array|string $containerIdExclude = '',
     bool $selfExclude = true
 ): DiDefinitionNoArgumentsInterface
 ```

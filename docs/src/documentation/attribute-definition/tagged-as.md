@@ -20,7 +20,7 @@ title: Атрибут TaggedAs
     bool $useKeys = true,
     ?string $key = null,
     ?string $keyDefaultMethod = null,
-    array $containerIdExclude = [],
+    array|string $containerIdExclude = '',
     bool $selfExclude = true
 )
 ```

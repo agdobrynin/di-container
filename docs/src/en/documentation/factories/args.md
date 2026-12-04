@@ -1,6 +1,7 @@
 ---
 outline: [2,4]
 title: Arguments for a factory method
+hideExampleInListArgViaAttr: true
 ---
 ### Arguments for a factory method { #title }
 
@@ -146,7 +147,7 @@ string(26) "Lorem ipsum dolor sit amet"
 
 We will declare dependency injection for the constructor parameter `$value` using the [`DiFactory`](../attribute-definition/di-factory.md) attribute within the PHP class `\App\Services\Foo`.
 
-For the `$prefixValue` parameter of the factory method `\App\Services\Bar::createValue()`, we will declare the injection of a scalar value using the PHP class `\Kaspi\DiContainer\DiDefinition\DiDefinitionParameter`.
+For the `$prefixValue` parameter of the `\App\Services\Bar::createValue()` factory method, we will declare the injection of a scalar value using the `\Kaspi\DiContainer\Attributes\Parameter` attribute.
 
 <!--@include: ../attribute-definition/_include/to_arguments.md-->
 
@@ -163,7 +164,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use Kaspi\DiContainer\Attributes\DiFactory;//[!code ++]
-use Kaspi\DiContainer\DiDefinition\DiDefinitionParameter as DiParameter;//[!code ++]
+use Kaspi\DiContainer\Attributes\Parameter;//[!code ++]
 
 final class Foo
 {
@@ -171,7 +172,7 @@ final class Foo
         #[DiFactory(//[!code ++]
             ['Bar::class', 'createValue'],//[!code ++]
             arguments: [//[!code ++]
-                'prefixValue' => new DiParameter('params.prefix_value')//[!code ++]
+                'prefixValue' => new Parameter('params.prefix_value')//[!code ++]
             ],//[!code ++]
         )]//[!code ++]
         private readonly string $value

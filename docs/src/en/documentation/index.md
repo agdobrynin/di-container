@@ -235,7 +235,7 @@ if ($container->has(PostController::class)) {
     $postController->send($post);
 }
 ```
-```php [container's call() method]
+```php [container's invoke() method]
 <?php
 declare(strict_types=1);
 
@@ -250,7 +250,7 @@ $container = (new DiContainerBuilder())
 $post = new Post();
 $post->title = 'Lorem ipsum';
 
-$container->call([PostController::class, 'send'], $post);
+$container->invoke([PostController::class, 'send'], [$post]);
 ```
 :::
 
@@ -273,9 +273,9 @@ interface ContainerInterface
     public function has($id);
 }
 ```
-### `call()`
+### `invoke()`
 
-The container implements the `\Kaspi\DiContainer\Interfaces\DiContainerCallInterface` interface, which provides the call() method for callable types or values that can be converted by the container to the callable type.
+The container implements the `\Kaspi\DiContainer\Interfaces\DiContainerCallInterface` interface, which provides an `invoke()` method for executing any callable types or values that the container can convert into a `callable` type.
 
 ```php
 <?php
@@ -288,17 +288,17 @@ use function var_export;
 
 $container = (new DiContainerBuilder())->build();
 
-$container->call(
+$container->invoke(
     static function(Foo $foo, string $name): void {
         $foo->doSomethind($name);
-        sprintf('Call Foo::doSomething(%s)', var_export($name, true));
+        sprintf('Invoke Foo::doSomething(name: %s)', var_export($name, true));
     },
-    name: 'John'
+    ['name' => 'John']
 );
-// string(29) "Call Foo::doSomething('John')"
+// string(29) "Invoke Foo::doSomething(name: 'John')"
 ```
 
-More details about the `call()` method are provided in the section [“Container method for callable types”](call/index.md).
+More details about the `invoke()` method are provided in the section [“Container method for callable types”](call/index.md).
 
 ### set()
 
@@ -361,7 +361,7 @@ To build the container, use the [special `DiContainerBuilder` class](container-b
 * ⚙️ [Configuration for DiContainer](container-config/index.md).
 * 🐘 [Declaration in configuration files](php-definition/index.md).
 * #️⃣ [Declaration via attributes](attribute-definition/index.md).
-* 📦 [The `call()` container method for callable types](call/index.md).
+* 📦 [The container's `invoke()` method for callable types](call/index.md).
 * 🔖 [Tags – labels for container definitions](tags/index.md).
 * 📋 [Container parameters](container-parameters/index.md).
 * 🗳️ [Declaring an object in a runtime container](runtime-definition/index.md).

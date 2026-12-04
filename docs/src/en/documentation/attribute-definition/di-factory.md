@@ -29,7 +29,7 @@ Parameters:
 > [!TIP]
 > Read the documentation section [“Using factory methods for dependency injection”](../factories/index.md).
 
-### Factory method arguments { #args }
+### Arguments for factory method { #args }
 
 The `$arguments` parameter of the `\Kaspi\DiContainer\Attributes\DiFactory` attribute specifies how dependencies should be injected into specific parameters of a PHP "factory" class method.
 
