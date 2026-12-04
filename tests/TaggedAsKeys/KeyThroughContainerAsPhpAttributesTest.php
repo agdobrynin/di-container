@@ -99,7 +99,7 @@ class KeyThroughContainerAsPhpAttributesTest extends TestCase
             diAutowire(Fixtures\Attributes\Three::class),
         ]);
 
-        $res = $container->call([Fixtures\Attributes\TaggedServiceAsLazy::class, 'getKeyByMethod']);
+        $res = $container->invoke([Fixtures\Attributes\TaggedServiceAsLazy::class, 'getKeyByMethod']);
 
         $this->assertInstanceOf(Fixtures\Attributes\Three::class, $res->get('signed_service'));
     }

@@ -43,7 +43,7 @@ class MainTest extends TestCase
         $this->expectException(DiDefinitionExceptionInterface::class);
         $this->expectExceptionMessageMatches('/(Cannot create callable from)|(When the definition present is an array)/');
 
-        (new DiContainer(config: new DiContainerConfig()))->call($definition);
+        (new DiContainer(config: new DiContainerConfig()))->invoke($definition);
     }
 
     public static function dataProviderWrongDefinition(): Generator
