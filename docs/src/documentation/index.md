@@ -241,11 +241,11 @@ if ($container->has(PostController::class)) {
     $postController->send($post);
 }
 ```
-```php [метод контейнера call()]
+```php [метод контейнера invoke()]
 <?php
 declare(strict_types=1);
 
-// file: /app/src/container_call.php [!code highlight]
+// file: /app/src/container_invoke.php [!code highlight]
 
 require_once __DIR__ . '/../vendor/autoload.php';// [!code warning]
 
@@ -260,7 +260,7 @@ $container = (new DiContainerBuilder())
 $post = new Post();
 $post->title = 'Lorem ipsum';
 
-$container->call([PostController::class, 'send'], $post);
+$container->invoke([PostController::class, 'send'], [$post]);
 ```
 :::
 
@@ -283,10 +283,10 @@ interface ContainerInterface
     public function has($id);
 }
 ```
-### `call()`
+### `invoke()`
 
 Контейнер реализует интерфейс `\Kaspi\DiContainer\Interfaces\DiContainerCallInterface`
-который предоставляет метод `call()` для вызываемых типов или значений которые могут быть преобразованы контейнером к `callable` типу.
+который предоставляет метод `invoke()` для исполнения любых вызываемых типов или значений которые могут быть преобразованы контейнером к `callable` типу.
 
 ```php
 <?php
@@ -299,17 +299,17 @@ use function var_export;
 
 $container = (new DiContainerBuilder())->build();
 
-$container->call(
+$container->invoke(
     static function(Foo $foo, string $name): void {
         $foo->doSomethind($name);
-        sprintf('Call Foo::doSomething(%s)', var_export($name, true));
+        sprintf('Invoke Foo::doSomething(name: %s)', var_export($name, true));
     },
-    name: 'John'
+    ['name' => 'John']
 );
-// string(29) "Call Foo::doSomething('John')"
+// string(29) "Invoke Foo::doSomething(name: 'John')"
 ```
 
-Подробнее о методе `call()` рассказано в разделе [«Метод контейнера для вызываемых типов»](call/index.md).
+Подробнее о методе `invoke()` рассказано в разделе [«Метод контейнера для вызываемых типов»](call/index.md).
 
 ### set()
 
@@ -372,7 +372,7 @@ var_dump($container === $container->get(Foo::class)->container);
 * ⚙️ [Конфигурация для DiContainer](container-config/index.md).
 * 🐘 [Объявление в файлах конфигураций](php-definition/index.md).
 * #️⃣ [Объявление через атрибуты](attribute-definition/index.md).
-* 📦 [Метод контейнера `call()` для вызываемых типов](call/index.md).
+* 📦 [Метод контейнера `invoke()` для вызываемых типов](call/index.md).
 * 🔖 [Теги - метки определений контейнера](tags/index.md).
 * 📋 [Параметры контейнера](container-parameters/index.md).
 * 🗳️ [Объявление объекта в рантайм контейнере](runtime-definition/index.md).
