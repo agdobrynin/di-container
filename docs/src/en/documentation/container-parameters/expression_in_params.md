@@ -214,7 +214,7 @@ array(2) {
 
 To escape the `{` character within a string, you must double it <code v-pre>{{</code> to prevent it from being interpreted as a reference to a parameter name.
 
-Consider this example: a container parameter `'params.foo'` needs to be represented by the string `'foo{bar}baz'`. Since the `{` character is reserved for syntax—specifically for referencing other container parameters it must be escaped; therefore, the value should be written as <code v-pre>'foo{{bar}baz'</code>.
+Consider this example: a container parameter `'params.foo'` needs to be represented by the string `'foo{bar}baz'`. Since the `{` character is reserved for syntax – specifically for referencing other container parameters it must be escaped; therefore, the value should be written as <code v-pre>'foo{{bar}baz'</code>.
 
 ```php
 <?php
