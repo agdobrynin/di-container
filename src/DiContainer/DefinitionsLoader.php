@@ -466,11 +466,11 @@ final class DefinitionsLoader implements DefinitionsLoaderInterface
         } catch (Error|ReflectionException $e) { // @phpstan-ignore catch.neverThrown, catch.neverThrown
             throw new DefinitionsLoaderInvalidArgumentException(
                 message: sprintf(
-                    'Get fully qualified name "%s" from file "%s:%d" (line #%d). Reason: %s',
+                    'Get fully qualified name "%s" from file "%s:%s" (line #%s). Reason: %s',
                     $fqn,
                     $itemFQN['file'],
-                    $itemFQN['line'],
-                    $itemFQN['line'],
+                    $itemFQN['line'] ?? '?',
+                    $itemFQN['line'] ?? '?',
                     $e->getMessage()
                 ),
                 previous: $e
