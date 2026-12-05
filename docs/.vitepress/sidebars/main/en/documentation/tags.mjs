@@ -32,7 +32,7 @@ export default {
                 { text: 'Intersection of element identifiers in a collection', link: '/documentation/tags/using-collecton-key/keys-equals.md' },
             ],
         },
-        { text: 'Naming convention for tags and metadata', link: '/documentation/tags/naming-convention.md' },
         { text: 'Tag metadata', link: '/documentation/tags/tag-metadata.md' },
+        { text: 'Naming convention for tags and metadata', link: '/documentation/tags/naming-convention.md' },
     ],
 }
