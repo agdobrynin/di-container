@@ -256,14 +256,14 @@ $container->invoke([PostController::class, 'send'], [$post]);
 
 #### How it works { #how-it-works }
 
-💡 As you can see from the example above, the container provided a ready-made object with injected dependencies without the need to declare injection configuration for each PHP class, this is called "[Zero configuration](#features)". There are no dependencies in the example that require explicit declaration of dependency injection, so there is no need to additionally declare the configuration of PHP classes.
+As shown in the example above, the dependency injection container created a ready-to-use object without requiring prior configuration for each individual PHP class — an approach known as "[zero configuration](#features)." Since there are no dependencies that require explicit declaration, no additional configuration is required.
 
-How did the container "know" which PHP class to inject? This is called [autowiring](#features). In the given example, the PHP class constructor specifies the parameter type <sup>type hints[^TypeHints]</sup>, the class name <sup>FQCN[^FQCN]</sup>, the container will inject the required object based on the parameter type and its configuration.
+How does the dependency container know which PHP class to inject? This is called [autowiring](#features). In the example provided, the parameter type[^TypeHints] — the FQCN[^FQCN] — is specified in the PHP class constructor, and the container injects the required object based on this type and the configuration.
 
 > [!TIP]
-> Typically, specifying a type for a given parameter is required for built-in types – that is, any data type that is part of the language core itself and is not a class; examples include [scalar types](https://www.php.net/manual/en/language.types.type-system.php#language.types.type-system.atomic.scalar), [composite types](https://www.php.net/manual/en/language.types.type-system.php#language.types.type-system.composite), and special types (`array`, `callable`, `iterable`, `object`).
+> Explicit injection configuration for a specific parameter is usually required for built-in types — data types provided by the PHP core that are not classes, such as [scalar](https://www.php.net/manual/en/language.types.type-system.php#language.types.type-system.atomic.scalar) and [composite types](https://www.php.net/manual/en/language.types.type-system.php#language.types.type-system.composite), as well as `array`, `callable`, `iterable`, and `object`.
 >
-> Parameters of interface type may also require [additional declaration in container](../cookbook/inject-interface/index.md).
+> For parameters with an interface type, an [additional declaration in the container](../cookbook/inject-interface/index.md) may also be required.
 
 ---
 
