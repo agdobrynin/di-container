@@ -4,7 +4,7 @@ When declaring dependency injection for a specific parameter of a setter method,
 
 Setter method parameters that do not receive arguments will be injected by the container automatically, based on the configuration.
 
-:::: details 💡 Injection into a specific parameter of a setter method can be declared via other attributes.
+:::: details Injection into a specific parameter of a setter method can be declared via other attributes.
 
 <!--@include: attr_to_arg.md-->
 

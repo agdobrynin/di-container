@@ -1,4 +1,4 @@
-::: details 💡 Injection into a specific parameter can be declared using other helper functions.
+::: details Injection into a specific parameter can be declared using other helper functions.
 
 - [`diAutowire()`](/en/documentation/php-definition/di-autowire.md) – a PHP class.
 - [`diCallable()`](/en/documentation/php-definition/di-callable.md) – a `callable` type.

@@ -153,3 +153,36 @@ html[lang="en"] .VPNavBarTranslations .button .text::after {
 .VPLastUpdated time {
   margin-left: 6px; /* Adjust to your preferred spacing */
 }
+
+/* Убираем стандартный треугольник */
+.vp-doc details.custom-block.details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.vp-doc details.custom-block.details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Закрытое состояние: тусклая лампочка */
+.vp-doc details.custom-block.details > summary::before {
+  content: '➕';
+  display: inline-block;
+  margin-right: 8px;
+  filter: grayscale(100%);
+  transform: rotate(0deg) scale(1);
+  transition: opacity 0.25s ease, filter 0.25s ease, transform 0.25s ease;
+}
+
+/* Лёгкая подсветка при наведении на закрытый блок */
+.vp-doc details.custom-block.details > summary:hover::before {
+  opacity: 0.75;
+  filter: grayscale(20%);
+}
+
+/* Открытое состояние: яркая лампочка с наклоном */
+.vp-doc details.custom-block.details[open] > summary::before {
+  opacity: 1;
+  filter: grayscale(0%);
+  transform: rotate(-45deg) scale(1.1);
+}

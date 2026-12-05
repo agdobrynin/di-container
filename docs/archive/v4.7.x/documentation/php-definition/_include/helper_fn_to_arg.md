@@ -1,4 +1,4 @@
-:::: details 💡Объявить внедрение в конкретный параметр можно через другие хелпер функции.
+:::: details Объявить внедрение в конкретный параметр можно через другие хелпер функции.
 
 - [`diAutowire()`](/documentation/php-definition/di-autowire.md) – PHP-класс.
 - [`diCallable()`](/documentation/php-definition/di-callable.md) – вызываемый тип.

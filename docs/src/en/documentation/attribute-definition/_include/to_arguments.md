@@ -1,4 +1,4 @@
-:::: details 💡 Injection into a specific parameter can be declared via other attributes.
+:::: details Injection into a specific parameter can be declared via other attributes.
 
 <!--@include: attr_to_arg.md-->
 
