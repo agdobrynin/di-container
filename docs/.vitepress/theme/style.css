@@ -186,3 +186,33 @@ html[lang="en"] .VPNavBarTranslations .button .text::after {
   filter: grayscale(0%);
   transform: rotate(-45deg) scale(1.1);
 }
+
+.vp-doc .custom-block.tip .custom-block-title::before {
+  content: '✅';
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.vp-doc .custom-block.note .custom-block-title::before {
+  content: 'ℹ️';
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.vp-doc .custom-block.warning .custom-block-title::before {
+  content: '⚠️';
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.vp-doc .custom-block.important .custom-block-title::before {
+  content: '‼️';
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.vp-doc .custom-block.caution .custom-block-title::before {
+  content: '🚨';
+  display: inline-block;
+  margin-right: 6px;
+}
