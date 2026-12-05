@@ -114,21 +114,26 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
 
             if (null !== $tmpFlippedContainerIdExclude) {
                 $this->flippedContainerIdExclude = array_flip($tmpFlippedContainerIdExclude);
-                $tmpFlippedContainerIdExclude = null;
             }
         }
 
         $mapKeyToContainerIdentifier = [];
+        $filteredDefinitions = $this->filterByExcludeSortDefinitionByPriority($container->findTaggedDefinitions($this->tag));
 
-        foreach ($this->filterByExcludeSortDefinitionByPriority($container->findTaggedDefinitions($this->tag)) as [$containerIdentifier, $definition]) {
-            if ($this->isUseKeysComputed) {
+        if ($this->isUseKeysComputed) {
+            foreach ($filteredDefinitions as [$containerIdentifier, $definition]) {
                 $keyCollection = $this->getTagKeyFromTagOptionsOrFromClassMethod($containerIdentifier, $definition);
+
                 if (!isset($mapKeyToContainerIdentifier[$keyCollection])) {
                     $mapKeyToContainerIdentifier[$keyCollection] = $containerIdentifier;
                 }
-            } else {
-                $mapKeyToContainerIdentifier[] = $containerIdentifier;
             }
+
+            return $mapKeyToContainerIdentifier;
+        }
+
+        foreach ($filteredDefinitions as [$containerIdentifier]) {
+            $mapKeyToContainerIdentifier[] = $containerIdentifier;
         }
 
         return $mapKeyToContainerIdentifier;

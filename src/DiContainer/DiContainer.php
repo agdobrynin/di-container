@@ -118,12 +118,12 @@ class DiContainer implements DiContainerInterface, DiContainerSetterInterface, D
     /**
      * @var array<class-string, true>
      */
-    protected array $flippedObjectInterfaceNames;
+    private array $flippedObjectInterfaceNames;
 
     /**
      * @var array<TagName, array<ContainerIdentifier, DiTaggedDefinitionInterface|DiTaggedObjectDefinitionInterface>>
      */
-    protected array $cacheOfTaggedDefinitions;
+    private array $cacheOfTaggedDefinitions;
 
     /**
      * @param iterable<non-empty-string|non-negative-int, DiDefinitionIdentifierInterface|mixed> $definitions
@@ -368,43 +368,6 @@ class DiContainer implements DiContainerInterface, DiContainerSetterInterface, D
     }
 
     /**
-     * @return Generator<TagName>
-     *
-     * @throws DiDefinitionExceptionInterface
-     */
-    protected function getTagNamesFromDefinition(DiTaggedDefinitionInterface|DiTaggedObjectDefinitionInterface $definition): Generator
-    {
-        if ($definition instanceof DiTaggedObjectDefinitionInterface) {
-            // Pass container with configuration for determinate using php attribute or not.
-            $definition->setContainer($this);
-
-            foreach ($definition->getInterfaceNames() as $interfaceName) {
-                $this->flippedObjectInterfaceNames[$interfaceName] = true;
-
-                yield $interfaceName;
-            }
-
-            foreach ($definition->getTags() as $tagName => $options) {
-                if (isset($this->flippedObjectInterfaceNames[$tagName])) {
-                    continue;
-                }
-
-                if (interface_exists($tagName)) {
-                    $this->flippedObjectInterfaceNames[$tagName] = true;
-
-                    continue;
-                }
-
-                yield $tagName;
-            }
-        } else {
-            foreach ($definition->getTags() as $tagName => $options) {
-                yield $tagName;
-            }
-        }
-    }
-
-    /**
      * Resolve dependencies.
      *
      * @param class-string|string $id
@@ -605,6 +568,43 @@ class DiContainer implements DiContainerInterface, DiContainerSetterInterface, D
         $definitionAutowireObjectResetter->freeze();
 
         return $definitionAutowireObjectResetter;
+    }
+
+    /**
+     * @return Generator<TagName>
+     *
+     * @throws DiDefinitionExceptionInterface
+     */
+    private function getTagNamesFromDefinition(DiTaggedDefinitionInterface|DiTaggedObjectDefinitionInterface $definition): Generator
+    {
+        if ($definition instanceof DiTaggedObjectDefinitionInterface) {
+            // Pass container with configuration for determinate using php attribute or not.
+            $definition->setContainer($this);
+
+            foreach ($definition->getInterfaceNames() as $interfaceName) {
+                $this->flippedObjectInterfaceNames[$interfaceName] = true;
+
+                yield $interfaceName;
+            }
+
+            foreach ($definition->getTags() as $tagName => $options) {
+                if (isset($this->flippedObjectInterfaceNames[$tagName])) {
+                    continue;
+                }
+
+                if (interface_exists($tagName)) {
+                    $this->flippedObjectInterfaceNames[$tagName] = true;
+
+                    continue;
+                }
+
+                yield $tagName;
+            }
+        } else {
+            foreach ($definition->getTags() as $tagName => $options) {
+                yield $tagName;
+            }
+        }
     }
 
     private function getDiDefinitionWrapper(DiDefinitionAutowireInterface|DiDefinitionInterface $definition, ?bool $singleton): DiDefinitionSingletonInterface
