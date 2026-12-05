@@ -15,7 +15,7 @@ When specifying how a dependency should be injected into a particular parameter 
 
 If the method does not explicitly specify how a dependency should be injected into a given parameter, the container will handle the injection automatically based on its configuration.
 
-:::: details 💡 Injection into a specific parameter can be declared using other helper functions.
+:::: details Injection into a specific parameter can be declared using other helper functions.
 
 <!--@include: helper_fn_to_arg.md-->
 
