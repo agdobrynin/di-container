@@ -62,7 +62,7 @@ final class Envelope
 ```
 :::
 
-Now, let’s imagine that to obtain an instance of the `\App\Controllers\PostController` class, we need to pass an instance of the `App\Services\Mail` class into its constructor – a class which, in turn, depends on an instance of the `\App\Services\Envelope` class.
+To get the `\App\Controllers\PostController` object, we need to pass to the constructor the `App\Services\Mail` object, which depends on the `\App\Services\Envelope` object.
 
 This results in a chain of object creation and dependency passing via the constructor:
 
@@ -112,7 +112,7 @@ composer require kaspi/di-container
 
 Let’s look at a simplified example involving a set of PHP classes for which we need to implement automatic dependency injection using the "kaspi/di-container" dependency injection container.
 
-PHP classes:
+#### PHP classes { #src }
 
 ::: code-group
 
@@ -209,7 +209,7 @@ class Post
 
 :::
 
-In action:
+#### In action { #in-action }
 
 ::: code-group
 ```php [in the style of PSR-11]
@@ -253,6 +253,12 @@ $post->title = 'Lorem ipsum';
 $container->invoke([PostController::class, 'send'], [$post]);
 ```
 :::
+
+#### How it works { #how-it-works }
+
+💡 As you can see from the example above, the container provided a ready-made object with injected dependencies without the need to declare injection configuration for each PHP class, this is called "[Zero configuration](#features)". There are no dependencies in the example that require explicit declaration of dependency injection, so there is no need to additionally declare the configuration of PHP classes.
+
+How did the container "know" which PHP class to inject? This is called [autowiring](#features). In the given example, the PHP class constructor specifies the parameter type <sup>type hints[^TypeHints]</sup>, the class name <sup>FQCN[^FQCN]</sup>, the container will inject the required object based on the parameter type and its configuration.
 
 ---
 
