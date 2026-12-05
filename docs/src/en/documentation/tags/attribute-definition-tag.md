@@ -39,7 +39,7 @@ final class RuleCollection
 <<< @/_code/src/Rules/RuleC.php
 :::
 
-Configure the injection of a collection of container elements—marked with the tag `'tags.lite-rules'` into the `$rules` parameter of the `\App\Services\RuleCollection` class constructor, using the `\Kaspi\DiContainer\Attributes\TaggedAs` attribute.
+Configure the injection of a collection of container elements – marked with the tag `'tags.lite-rules'` into the `$rules` parameter of the `\App\Services\RuleCollection` class constructor, using the `\Kaspi\DiContainer\Attributes\TaggedAs` attribute.
 
 Assign the tag `'tags.lite-rules'` to each class using the `\Kaspi\DiContainer\Attributes\Tag` attribute.
 

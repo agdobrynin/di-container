@@ -113,7 +113,7 @@ PHP classes:
 
 :::
 
-In the `report_services.php` configuration file, PHP classes are defined with scalar dependency injection: `\App\Storages\ReportStorage` receives a value for the `$dir` parameter, and `\App\Services\ReportMaker` receives a value for the `$lastDays` parameter. If the `APP_ENV` environment variable is set to `'dev'`, then scalar dependency injection for these classes must be redefined with different values—effectively overwriting the previously declared definitions for the same container identifiers[^ContainerId].
+In the `report_services.php` configuration file, PHP classes are defined with scalar dependency injection: `\App\Storages\ReportStorage` receives a value for the `$dir` parameter, and `\App\Services\ReportMaker` receives a value for the `$lastDays` parameter. If the `APP_ENV` environment variable is set to `'dev'`, then scalar dependency injection for these classes must be redefined with different values – effectively overwriting the previously declared definitions for the same container identifiers[^ContainerId].
 
 > [!TIP]
 > <!--@include: _include/tip_use_di-autowire.md-->

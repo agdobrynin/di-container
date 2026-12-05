@@ -261,7 +261,7 @@ $container->invoke([PostController::class, 'send'], [$post]);
 How did the container "know" which PHP class to inject? This is called [autowiring](#features). In the given example, the PHP class constructor specifies the parameter type <sup>type hints[^TypeHints]</sup>, the class name <sup>FQCN[^FQCN]</sup>, the container will inject the required object based on the parameter type and its configuration.
 
 > [!TIP]
-> Typically, specifying a type for a given parameter is required for built-in types—that is, any data type that is part of the language core itself and is not a class; examples include [scalar types](https://www.php.net/manual/en/language.types.type-system.php#language.types.type-system.atomic.scalar), [compound types](https://www.php.net/manual/en/language.types.type-system.php#language.types.type-system.composite), and special types (`array`, `callable`, `iterable`, `object`).
+> Typically, specifying a type for a given parameter is required for built-in types – that is, any data type that is part of the language core itself and is not a class; examples include [scalar types](https://www.php.net/manual/en/language.types.type-system.php#language.types.type-system.atomic.scalar), [composite types](https://www.php.net/manual/en/language.types.type-system.php#language.types.type-system.composite), and special types (`array`, `callable`, `iterable`, `object`).
 >
 > Parameters of interface type may also require [additional declaration in container](../cookbook/inject-interface/index.md).
 
