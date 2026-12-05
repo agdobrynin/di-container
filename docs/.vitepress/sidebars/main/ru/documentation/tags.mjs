@@ -32,7 +32,7 @@ export default {
                 { text: 'Совпадение идентификаторов элементов в коллекции', link: '/documentation/tags/using-collecton-key/keys-equals.md' },
             ],
         },
-        { text: 'Соглашение по именованию тегов и мета-данных', link: '/documentation/tags/naming-convention.md' },
         { text: 'Метаданные тега', link: '/documentation/tags/tag-metadata.md' },
+        { text: 'Соглашение по именованию тегов и мета-данных', link: '/documentation/tags/naming-convention.md' },
     ],
 }
