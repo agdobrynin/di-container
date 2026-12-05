@@ -153,8 +153,8 @@ export default defineVersionedConfig({
       link: '/en/',
       themeConfig: {
         nav: [
-          { text: 'Manual', link: '/documentation/' },
-          { text: 'Cookbook', link: '/cookbook/' },
+          { text: 'Manual', link: '/documentation/', activeMatch: '/documentation/' },
+          { text: 'Cookbook', link: '/cookbook/', activeMatch: '/cookbook/' },
           { component: 'VersionSwitcher' },
         ],
         sidebar: {...sidebar_en_v48X, ...sidebar_en_v47X},
