@@ -10,6 +10,7 @@ use Kaspi\DiContainer\Attributes\Tag;
 use Kaspi\DiContainer\Exception\AutowireException;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
+use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionParameterInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionTagArgumentInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
@@ -206,7 +207,18 @@ trait TagsOnObjectDefinitionTrait
             );
         }
 
-        $priority = $callable($tag, $tagOptions);
+        $resolvedParams = null;
+        $containerParams = $this->getContainer()->parameters();
+
+        foreach ($tagOptions as $optionName => $optionValue) {
+            if ($optionValue instanceof DiDefinitionParameterInterface) {
+                $resolvedParams[$optionName] = $containerParams->get($optionValue->getDefinition());
+            }
+        }
+
+        $priority = null === $resolvedParams
+            ? $callable($tag, $tagOptions)
+            : $callable($tag, $resolvedParams + $tagOptions);
 
         if (is_int($priority) || is_string($priority) || is_null($priority)) {
             return $priority;
