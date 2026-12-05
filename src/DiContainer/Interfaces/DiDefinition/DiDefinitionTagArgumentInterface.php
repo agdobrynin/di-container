@@ -7,7 +7,7 @@ namespace Kaspi\DiContainer\Interfaces\DiDefinition;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 
 /**
- * @phpstan-type TagOptions array<non-empty-string, null|array<non-empty-string, null|scalar>|scalar>
+ * @phpstan-type TagOptions array<non-empty-string, null|array<non-empty-string, null|scalar>|scalar|DiDefinitionParameterInterface>
  */
 interface DiDefinitionTagArgumentInterface
 {
