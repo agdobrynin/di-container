@@ -299,15 +299,20 @@ use function var_export;
 
 $container = (new DiContainerBuilder())->build();
 
-$container->invoke(
-    static function(Foo $foo, string $name): void {
-        $foo->doSomethind($name);
-        sprintf('Invoke Foo::doSomething(name: %s)', var_export($name, true));
-    },
-    ['name' => 'John']
-);
-// string(29) "Invoke Foo::doSomething(name: 'John')"
+$fn = static function(Foo $foo, string $name): string {//[!code ++]
+    $foo->doSomethind($name);//[!code ++]
+//[!code ++]
+
+    return sprintf('Invoke $foo->doSomethind(%s)', var_export($name, true));//[!code ++]
+};//[!code ++]
+
+$result = $container->invoke($fn, ['name' => 'John']);//[!code warning]
+var_dump($result);
+// string(32) "Invoke $foo->doSomethind('John')"
 ```
+
+> [!NOTE]
+> The container will automatically inject the `$foo` dependency into the anonymous function based on the `\App\Services\Foo` type hint and the defined configuration.
 
 More details about the `invoke()` method are provided in the section [“Container method for callable types”](call/index.md).
 
