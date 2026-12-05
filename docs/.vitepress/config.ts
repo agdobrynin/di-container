@@ -138,7 +138,8 @@ export default defineVersionedConfig({
           noteLabel: 'ЗАМЕЧАНИЕ',
           tipLabel: 'ПОДСКАЗКА',
           importantLabel: 'ВАЖНО',
-          warningLabel: 'ПРЕДУПРЕЖДЕНИЕ'
+          warningLabel: 'ПРЕДУПРЕЖДЕНИЕ',
+          cautionLabel: 'ВНИМАНИЕ',
         },
         codeCopyButton: {
           tooltipText: 'Копировать код',
