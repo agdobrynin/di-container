@@ -281,7 +281,7 @@ interface ContainerInterface
 ```
 ### `invoke()`
 
-The container implements the `\Kaspi\DiContainer\Interfaces\DiContainerCallInterface` interface, which provides an `invoke()` method for executing any callable types or values that the container can convert into a `callable` type.
+The container implements the `\Kaspi\DiContainer\Interfaces\DiContainerCallInterface` interface, which provides an `invoke()` method for executing any callable types[^CallableType] or values that the container can convert into a `callable` type.
 
 ```php
 <?php
