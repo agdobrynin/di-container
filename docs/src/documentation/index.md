@@ -270,6 +270,11 @@ $container->invoke([PostController::class, 'send'], [$post]);
 
 Как контейнер «узнал» какой PHP-класс требуется внедрять? Это называется [автоматическое связывание](#features) или autowiring. В приведенном примере в конструкторе PHP-класса указан тип параметра <sup>type hints[^TypeHints]</sup>, имя класса <sup>FQCN[^FQCN]</sup>, контейнер внедрит требуемый объект на основании типа параметра и его конфигурации. 
 
+> [!TIP]
+> Обычно объявлять внедрение в конкретный параметр требуется для встроенных типов (built-in) — это любой тип данных, который встроен в само ядро языка и не является классом, например – [скалярные типы](https://www.php.net/manual/ru/language.types.type-system.php#language.types.type-system.atomic.scalar), [составные](https://www.php.net/manual/ru/language.types.type-system.php#language.types.type-system.composite) и специальные типы (`array`, `callable`, `iterable`, `object`).
+>
+> Для параметров с типом интерфейс так же может потребоваться [дополнительное объявление в контейнере](../cookbook/inject-interface/index.md).
+
 ---
 
 ### PSR-11
