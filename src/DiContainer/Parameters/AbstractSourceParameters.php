@@ -126,7 +126,7 @@ abstract class AbstractSourceParameters implements SourceParametersMutableInterf
      * @throws ParameterNotFoundExceptionInterface
      * @throws ParameterExceptionInterface
      */
-    protected function resolveValue(mixed $value): array|bool|float|int|string|UnitEnum|null
+    public function resolveValue(mixed $value): array|bool|float|int|string|UnitEnum|null
     {
         if (is_string($value)) {
             return $this->resolveString($value);
