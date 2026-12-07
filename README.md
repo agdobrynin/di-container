@@ -307,11 +307,26 @@ docker-compose run --rm --remove-orphans php vendor/bin/phpstan
 ```
 </details>
 
+#### Rector – automated refactoring and updates of PHP code
+
+```sh
+make rector
+```
+<details>
+<summary>Without the `make` command</summary>
+
+```sh
+docker-compose run --rm --remove-orphans php vendor/bin/rector process --dry-run
+```
+</details>
+
+
 #### Run all stages of code verification
 
 - Fix code-style
 - Run stat analyzer
 - Run tests
+- Run "Rector"
 
 ```sh
 make review

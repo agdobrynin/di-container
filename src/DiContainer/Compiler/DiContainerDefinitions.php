@@ -80,9 +80,7 @@ final class DiContainerDefinitions implements DiContainerDefinitionsInterface
     public function excludeContainerIdentifier(string ...$containerIdentifier): void
     {
         foreach ($containerIdentifier as $id) {
-            if (!isset($this->excludeContainerIdentifier[$id])) {
-                $this->excludeContainerIdentifier[$id] = true;
-            }
+            $this->excludeContainerIdentifier[$id] ??= true;
         }
     }
 

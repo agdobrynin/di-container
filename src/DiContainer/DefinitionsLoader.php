@@ -193,9 +193,7 @@ final class DefinitionsLoader implements DefinitionsLoaderInterface
      */
     public function import(string $namespace, string $src, array $excludeFiles = [], array $availableExtensions = ['php']): static
     {
-        if (null === $this->finderFullyQualifiedNameCollection) {
-            $this->finderFullyQualifiedNameCollection = new FinderFullyQualifiedNameCollection();
-        }
+        $this->finderFullyQualifiedNameCollection ??= new FinderFullyQualifiedNameCollection();
 
         try {
             $this->finderFullyQualifiedNameCollection->add(
