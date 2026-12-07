@@ -12,6 +12,7 @@ use Kaspi\DiContainer\DiContainerFactory;
 use Kaspi\DiContainer\DiDefinition\Arguments\ArgumentBuilder;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
+use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\LazyDefinitionIterator;
 use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
@@ -57,6 +58,7 @@ use function Kaspi\DiContainer\diAutowire;
 #[CoversClass(TagsTrait::class)]
 #[CoversClass(SourceDefinitionItem::class)]
 #[CoversClass(FreezeTrait::class)]
+#[CoversClass(TaggedAsItem::class)]
 class AsAttributeTest extends TestCase
 {
     public function testCollectionByInterface(): void

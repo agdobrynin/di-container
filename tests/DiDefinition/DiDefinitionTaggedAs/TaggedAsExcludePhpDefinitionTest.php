@@ -7,6 +7,7 @@ namespace Tests\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
+use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\LazyDefinitionIterator;
 use Kaspi\DiContainer\Traits\TagsTrait;
@@ -29,6 +30,7 @@ use function Kaspi\DiContainer\diAutowire;
 #[CoversClass(DiDefinitionTaggedAs::class)]
 #[CoversClass(LazyDefinitionIterator::class)]
 #[CoversClass(TagsTrait::class)]
+#[CoversClass(TaggedAsItem::class)]
 class TaggedAsExcludePhpDefinitionTest extends TestCase
 {
     private ?DiContainerInterface $container = null;
@@ -115,5 +117,12 @@ class TaggedAsExcludePhpDefinitionTest extends TestCase
 
         self::assertTrue($collection->has(One::class));
         self::assertTrue($collection->has(Two::class));
+    }
+
+    public function testTaggedAsExcludeAll(): void
+    {
+        $taggedAs = (new DiDefinitionTaggedAs('tags.aaa', containerIdExclude: [One::class, Two::class, Three::class, TaggedAsCollection::class]));
+
+        self::assertFalse($taggedAs->resolve($this->container)->valid());
     }
 }
