@@ -55,10 +55,12 @@
         "test" : "./vendor/bin/phpunit --testdox --no-coverage",
         "test-cover" : "./vendor/bin/phpunit --coverage-text",
         "stat" : "./vendor/bin/phpstan",
+        "rector": "./vendor/bin/rector process --dry-run",
         "review": [
             "@fixer",
             "@stat",
-            "@test"
+            "@test",
+            "@rector"
         ]
     },
     "scripts-descriptions": {
@@ -66,6 +68,7 @@
         "test" : "Run Phpunit test without coverage",
         "test-cover" : "Run Phpunit with class coverage",
         "stat" : "Run PHPstan static analyzer",
+        "rector": "Run Rector",
         "review": "Runs all stages of code verification"
     }
 }
