@@ -51,4 +51,12 @@ interface SourceParametersMutableInterface extends ResetInterface
      * @throws ParameterExceptionInterface|ParameterNotFoundExceptionInterface
      */
     public function parameters(?callable $fallback = null): Iterator;
+
+    /**
+     * @return SourceParameterType
+     *
+     * @throws ParameterNotFoundExceptionInterface
+     * @throws ParameterExceptionInterface
+     */
+    public function resolveValue(mixed $value): array|bool|float|int|string|UnitEnum|null;
 }
