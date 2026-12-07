@@ -23,7 +23,6 @@ use Kaspi\DiContainer\LazyDefinitionIterator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Tests\DiDefinition\DiDefinitionAutowire\Fixtures\ClassWithConstructDestruct;
 use Tests\DiDefinition\DiDefinitionAutowire\Fixtures\Foo;
@@ -53,8 +52,8 @@ use function Kaspi\DiContainer\diGet;
 #[CoversClass(Helper::class)]
 #[CoversClass(LazyDefinitionIterator::class)]
 #[CoversClass(NotFoundException::class)]
-#[UsesClass(SetupArgumentBuilder::class)]
-#[UsesClass(SetupTypeWithArguments::class)]
+#[CoversClass(SetupArgumentBuilder::class)]
+#[CoversClass(SetupTypeWithArguments::class)]
 class SetupImmutableTest extends TestCase
 {
     private DiContainerInterface $mockContainer;
