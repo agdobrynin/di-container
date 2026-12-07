@@ -79,14 +79,14 @@ if (!function_exists('Kaspi\DiContainer\diValue')) { // @codeCoverageIgnore
 
 if (!function_exists('Kaspi\DiContainer\diTaggedAs')) { // @codeCoverageIgnore
     /**
-     * @param non-empty-string       $tag
-     * @param null|non-empty-string  $priorityDefaultMethod priority from class::method()
-     * @param null|non-empty-string  $key                   identifier of tagged definition from tag options (meta-data)
-     * @param null|non-empty-string  $keyDefaultMethod      if $key not found in tag options - try get it from class::method()
-     * @param list<non-empty-string> $containerIdExclude    exclude container identifiers from collection
-     * @param bool                   $selfExclude           exclude the php calling class from the collection
+     * @param non-empty-string              $tag
+     * @param null|non-empty-string         $priorityDefaultMethod priority from class::method()
+     * @param null|non-empty-string         $key                   identifier of tagged definition from tag options (meta-data)
+     * @param null|non-empty-string         $keyDefaultMethod      if $key not found in tag options - try get it from class::method()
+     * @param list<non-empty-string>|string $containerIdExclude    exclude container identifiers from collection
+     * @param bool                          $selfExclude           exclude the php calling class from the collection
      */
-    function diTaggedAs(string $tag, bool $isLazy = true, ?string $priorityDefaultMethod = null, bool $useKeys = true, ?string $key = null, ?string $keyDefaultMethod = null, array $containerIdExclude = [], bool $selfExclude = true): DiDefinitionNoArgumentsInterface
+    function diTaggedAs(string $tag, bool $isLazy = true, ?string $priorityDefaultMethod = null, bool $useKeys = true, ?string $key = null, ?string $keyDefaultMethod = null, array|string $containerIdExclude = '', bool $selfExclude = true): DiDefinitionNoArgumentsInterface
     {
         return new DiDefinitionTaggedAs($tag, $isLazy, $priorityDefaultMethod, $useKeys, $key, $keyDefaultMethod, $containerIdExclude, $selfExclude);
     }

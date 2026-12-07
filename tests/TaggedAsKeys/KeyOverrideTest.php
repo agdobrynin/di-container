@@ -9,6 +9,7 @@ use Kaspi\DiContainer\Attributes\Tag;
 use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
+use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\LazyDefinitionIterator;
 use Kaspi\DiContainer\Traits\TagsTrait;
@@ -27,16 +28,17 @@ use Tests\TaggedAsKeys\Fixtures\Attributes\Two;
 #[CoversClass(DiDefinitionTaggedAs::class)]
 #[CoversClass(LazyDefinitionIterator::class)]
 #[CoversClass(TagsTrait::class)]
+#[CoversClass(TaggedAsItem::class)]
 class KeyOverrideTest extends TestCase
 {
     private ?object $container;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         $this->container = $this->createMock(DiContainerInterface::class);
     }
 
-    public function tearDown(): void
+    protected function tearDown(): void
     {
         $this->container = null;
     }
@@ -47,10 +49,10 @@ class KeyOverrideTest extends TestCase
             ->method('findTaggedDefinitions')
             ->with('tags.one')
             ->willReturn([
-                One::class => (new DiDefinitionAutowire(One::class))
-                    ->setContainer($this->container), // #[Tag('tags.one', options: ['key.override' => 'key-service'], priority: 100)]
                 Two::class => (new DiDefinitionAutowire(Two::class))
                     ->setContainer($this->container), // #[Tag('tags.one', options: ['key.override' => 'key-service'], priority: 0)]
+                One::class => (new DiDefinitionAutowire(One::class))
+                    ->setContainer($this->container), // #[Tag('tags.one', options: ['key.override' => 'key-service'], priority: 100)]
             ])
         ;
 
@@ -78,12 +80,12 @@ class KeyOverrideTest extends TestCase
             ->method('findTaggedDefinitions')
             ->with('tags.one')
             ->willReturn([
-                Fixtures\One::class => (new DiDefinitionAutowire(Fixtures\One::class))
-                    ->setContainer($this->container)
-                    ->bindTag('tags.one', options: ['key.override' => 'key-service'], priority: 100),
                 Fixtures\Two::class => (new DiDefinitionAutowire(Fixtures\Two::class))
                     ->setContainer($this->container)
                     ->bindTag('tags.one', options: ['key.override' => 'key-service'], priority: 0),
+                Fixtures\One::class => (new DiDefinitionAutowire(Fixtures\One::class))
+                    ->setContainer($this->container)
+                    ->bindTag('tags.one', options: ['key.override' => 'key-service'], priority: 100),
             ])
         ;
 

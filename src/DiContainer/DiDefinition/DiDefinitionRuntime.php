@@ -43,8 +43,8 @@ final class DiDefinitionRuntime implements DiDefinitionRuntimeInterface, DiDefin
     private $resetter = false;
 
     /**
-     * @param class-string|non-empty-string $containerIdentifierOrClass
-     * @param null|class-string             $classDefinition
+     * @param class-string|non-empty-string $containerIdentifierOrClass container identifier or FQCN
+     * @param null|class-string             $classDefinition            a parameter that further specifies the FQCN in cases where `$containerIdentifierOrClass` is not an FQCN
      */
     public function __construct(
         private readonly string $containerIdentifierOrClass,
@@ -129,7 +129,7 @@ final class DiDefinitionRuntime implements DiDefinitionRuntimeInterface, DiDefin
     {
         if ($this->isFrozen) {
             throw new DiDefinitionException(
-                sprintf('Cannot call \%s::setResetter() on a frozen definition.', __CLASS__)
+                sprintf('Cannot call \%s::setResetter() on a frozen definition.', self::class)
             );
         }
 

@@ -359,7 +359,7 @@ final class FinderClosureCode implements FinderClosureCodeInterface
             }
         }
 
-        return trim(implode($fnTokens));
+        return trim(implode('', $fnTokens));
     }
 
     /**

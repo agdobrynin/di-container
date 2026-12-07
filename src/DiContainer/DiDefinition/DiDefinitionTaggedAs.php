@@ -6,6 +6,7 @@ namespace Kaspi\DiContainer\DiDefinition;
 
 use Generator;
 use InvalidArgumentException;
+use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Exception\AutowireException;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
@@ -16,37 +17,38 @@ use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedObjectDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Interfaces\ResetInterface;
 use Kaspi\DiContainer\LazyDefinitionIterator;
-use SplPriorityQueue;
 
 use function array_flip;
 use function array_map;
 use function explode;
+use function is_array;
 use function is_callable;
 use function is_string;
 use function sprintf;
 use function str_starts_with;
 use function trim;
+use function usort;
 use function var_export;
 
 final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDefinitionNoArgumentsInterface, ResetInterface
 {
     private bool $keyChecked;
-    private readonly bool $isUseKeysComputed;
+    private readonly bool $isUseKeys;
 
     /**
-     * @var array<non-empty-string, int>
+     * @var array<non-empty-string, int>|false
      */
-    private array $flippedContainerIdExclude;
+    private array|false $flippedContainerIdExclude;
 
     private ?DiTaggedObjectDefinitionInterface $callingByDefinition = null;
 
     /**
-     * @param non-empty-string       $tag
-     * @param null|non-empty-string  $priorityDefaultMethod priority from class::method()
-     * @param null|non-empty-string  $key                   identifier of tagged definition from tag options (meta-data)
-     * @param null|non-empty-string  $keyDefaultMethod      if $key not found in tag options - try get it from class::method()
-     * @param list<non-empty-string> $containerIdExclude    exclude container identifiers from collection
-     * @param bool                   $selfExclude           exclude the php calling class from the collection
+     * @param non-empty-string              $tag
+     * @param null|non-empty-string         $priorityDefaultMethod priority from class::method()
+     * @param null|non-empty-string         $key                   identifier of tagged definition from tag options (meta-data)
+     * @param null|non-empty-string         $keyDefaultMethod      if $key not found in tag options - try get it from class::method()
+     * @param list<non-empty-string>|string $containerIdExclude    exclude container identifiers from collection
+     * @param bool                          $selfExclude           exclude the php calling class from the collection
      */
     public function __construct(
         private readonly string $tag,
@@ -55,17 +57,17 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
         bool $useKeys = true,
         private readonly ?string $key = null,
         private readonly ?string $keyDefaultMethod = null,
-        private readonly array $containerIdExclude = [],
+        private readonly array|string $containerIdExclude = '',
         private readonly bool $selfExclude = true,
     ) {
-        $this->isUseKeysComputed = $useKeys || null !== $key || null !== $keyDefaultMethod;
+        $this->isUseKeys = $useKeys || null !== $key || null !== $keyDefaultMethod;
     }
 
     public function resolve(DiContainerInterface $container, mixed $context = null): iterable
     {
         return $this->isLazy
-            ? new LazyDefinitionIterator($container, $this->exposeContainerIdentifiers($container, $context))
-            : array_map($container->get(...), $this->exposeContainerIdentifiers($container, $context));
+            ? new LazyDefinitionIterator($container, [...$this->exposeContainerIdentifiers($container, $context)])
+            : array_map($container->get(...), [...$this->exposeContainerIdentifiers($container, $context)]);
     }
 
     public function getDefinition(): string
@@ -78,75 +80,108 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
         return $this->isLazy;
     }
 
-    /**
-     * @return array<non-empty-string|non-negative-int, non-empty-string>
-     *
-     * @throws DiDefinitionExceptionInterface
-     */
     public function exposeContainerIdentifiers(DiContainerInterface $container, mixed $context = null): iterable
     {
         if ($context instanceof DiTaggedObjectDefinitionInterface) {
+            if ($context !== $this->callingByDefinition) {
+                unset($this->flippedContainerIdExclude);
+            }
+
             $this->callingByDefinition = $context;
         }
 
-        $mapKeyToContainerIdentifier = [];
+        if (!isset($this->flippedContainerIdExclude)) {
+            $this->flippedContainerIdExclude = false;
+            $tmpFlippedContainerIdExclude = null;
 
-        foreach ($this->filterByExcludeSortDefinitionByPriority($container->findTaggedDefinitions($this->tag)) as [$containerIdentifier, $definition]) {
-            if ($this->isUseKeysComputed) {
-                $keyCollection = $this->getTagKeyFromTagOptionsOrFromClassMethod($containerIdentifier, $definition);
-                if (!isset($mapKeyToContainerIdentifier[$keyCollection])) {
-                    $mapKeyToContainerIdentifier[$keyCollection] = $containerIdentifier;
-                }
-            } else {
-                $mapKeyToContainerIdentifier[] = $containerIdentifier;
+            if (is_array($this->containerIdExclude) && [] !== $this->containerIdExclude) {
+                $tmpFlippedContainerIdExclude = $this->containerIdExclude;
+            }
+
+            if ($this->selfExclude
+                && null !== $this->callingByDefinition
+                && '' !== $this->callingByDefinition->getDefinitionIdentifier()) {
+                $tmpFlippedContainerIdExclude[] = $this->callingByDefinition->getDefinitionIdentifier();
+            }
+
+            if (is_string($this->containerIdExclude) && '' !== $this->containerIdExclude) {
+                $tmpFlippedContainerIdExclude[] = $this->containerIdExclude;
+            }
+
+            if (null !== $tmpFlippedContainerIdExclude) {
+                $this->flippedContainerIdExclude = array_flip($tmpFlippedContainerIdExclude);
             }
         }
 
-        return $mapKeyToContainerIdentifier;
+        $definitions = $container->findTaggedDefinitions($this->tag);
+
+        foreach ($this->filterByExcludeAndPrioritizationItems($definitions) as $taggedAsItem) {
+            yield $taggedAsItem->collectionKey => $taggedAsItem->containerIdentifier;
+        }
     }
 
     public function reset(): void
     {
         $this->callingByDefinition = null;
-        unset($this->keyChecked);
+        unset($this->keyChecked, $this->flippedContainerIdExclude);
     }
 
     /**
      * @param iterable<non-empty-string, DiTaggedDefinitionInterface|DiTaggedObjectDefinitionInterface> $definitions
      *
-     * @return Generator<array{0: non-empty-string, 1: DiTaggedDefinitionInterface|DiTaggedObjectDefinitionInterface}>
+     * @return Generator<TaggedAsItem>
      *
      * @throws DiDefinitionExceptionInterface
      */
-    private function filterByExcludeSortDefinitionByPriority(iterable $definitions): Generator
+    private function filterByExcludeAndPrioritizationItems(iterable $definitions): Generator
     {
         if ($definitions instanceof Generator && !$definitions->valid()) {
             return;
         }
 
-        $taggedServices = new SplPriorityQueue();
-        $taggedServices->setExtractFlags(SplPriorityQueue::EXTR_DATA);
-        $this->flippedContainerIdExclude ??= array_flip($this->containerIdExclude);
+        /** @var list<TaggedAsItem> $TaggedAsItemCollection */
+        $TaggedAsItemCollection = [];
+        $index = 0;
 
         foreach ($definitions as $containerIdentifier => $definition) {
-            if (isset($this->flippedContainerIdExclude[$containerIdentifier])
-                || ($this->selfExclude && $containerIdentifier === $this->callingByDefinition?->getDefinitionIdentifier())) {
+            if (isset($this->flippedContainerIdExclude[$containerIdentifier])) {
                 continue;
             }
 
-            $operationOptions = [];
+            $collectionKey = $this->isUseKeys
+                ? $this->getTagKeyFromTagOptionsOrFromClassMethod($containerIdentifier, $definition)
+                : $index++;
 
-            if ($definition instanceof DiTaggedObjectDefinitionInterface) {
-                $operationOptions['priority.default_method'] = $this->priorityDefaultMethod;
-            }
+            $priority = $definition instanceof DiTaggedObjectDefinitionInterface
+                ? $definition->geTagPriority($this->tag, ['priority.default_method' => $this->priorityDefaultMethod])
+                : $definition->geTagPriority($this->tag);
 
-            // 🚩 Tag with higher priority early in list.
-            $taggedServices->insert([$containerIdentifier, $definition], $definition->geTagPriority($this->tag, $operationOptions));
+            $TaggedAsItemCollection[] = new TaggedAsItem($priority, $collectionKey, $containerIdentifier);
         }
 
-        /** @var array{0: non-empty-string, 1: DiTaggedDefinitionInterface|DiTaggedObjectDefinitionInterface} $item */
-        foreach ($taggedServices as $item) {
-            yield $item;
+        if ([] === $TaggedAsItemCollection) {
+            return;
+        }
+
+        usort($TaggedAsItemCollection, static fn (TaggedAsItem $a, TaggedAsItem $b) => $b->priority <=> $a->priority);
+
+        if (!$this->isUseKeys) {
+            yield from $TaggedAsItemCollection;
+
+            return;
+        }
+
+        /** @var null|array<non-empty-string, true> $tmpComputedCollectionKeys */
+        $tmpComputedCollectionKeys = null;
+
+        foreach ($TaggedAsItemCollection as $taggedAsItem) {
+            if (isset($tmpComputedCollectionKeys[$taggedAsItem->collectionKey])) {
+                continue;
+            }
+
+            $tmpComputedCollectionKeys[$taggedAsItem->collectionKey] = true;
+
+            yield $taggedAsItem;
         }
     }
 

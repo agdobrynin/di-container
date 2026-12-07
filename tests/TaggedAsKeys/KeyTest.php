@@ -10,6 +10,7 @@ use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionValue;
+use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\LazyDefinitionIterator;
@@ -36,16 +37,17 @@ use function Kaspi\DiContainer\diValue;
 #[CoversClass(LazyDefinitionIterator::class)]
 #[CoversClass(DiDefinitionValue::class)]
 #[CoversClass(TagsTrait::class)]
+#[CoversClass(TaggedAsItem::class)]
 class KeyTest extends TestCase
 {
     private ?object $container;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         $this->container = $this->createMock(DiContainerInterface::class);
     }
 
-    public function tearDown(): void
+    protected function tearDown(): void
     {
         $this->container = null;
     }

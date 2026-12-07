@@ -23,6 +23,10 @@ php-stan := ./vendor/bin/phpstan
 # code style fixer
 php-cs-fixer := ./vendor/bin/php-cs-fixer fix
 
+# rector
+rector_params ?= process --dry-run
+php-rector := ./vendor/bin/rector $(rector_params)
+
 # clean install composer dependencies
 composer-clean-prepare := rm -f composer.lock && rm -rf vendor && composer install -q -n --no-progress
 
@@ -101,11 +105,15 @@ fix:
 install:
 	$(docker-run) composer i
 
+.PHONY: rector
+rector:
+	$(docker-run) $(php-rector)
+
 .PHONY: all
-all: fix stat test
+all: fix stat test rector
 
 .PHONY: review
-review: fix stat test
+review: fix stat test rector
 
 .PHONY: test-supports-php
 test-supports-php:

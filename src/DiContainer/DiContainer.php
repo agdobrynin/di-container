@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kaspi\DiContainer;
 
+use Closure;
 use Generator;
 use Kaspi\DiContainer\DiDefinition\Arguments\ArgumentBuilder;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
@@ -46,19 +47,26 @@ use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use ReflectionClass;
 use ReflectionException;
+use ReflectionFunction;
 use ReflectionMethod;
 
 use function array_key_exists;
 use function array_keys;
 use function array_map;
-use function call_user_func_array;
 use function class_exists;
 use function count;
+use function explode;
+use function get_debug_type;
 use function implode;
 use function interface_exists;
+use function is_array;
 use function is_callable;
+use function is_object;
 use function is_string;
 use function sprintf;
+use function str_contains;
+use function strpos;
+use function trigger_error;
 use function var_export;
 
 /**
@@ -110,12 +118,12 @@ class DiContainer implements DiContainerInterface, DiContainerSetterInterface, D
     /**
      * @var array<class-string, true>
      */
-    protected array $flippedObjectInterfaceNames;
+    private array $flippedObjectInterfaceNames;
 
     /**
      * @var array<TagName, array<ContainerIdentifier, DiTaggedDefinitionInterface|DiTaggedObjectDefinitionInterface>>
      */
-    protected array $cacheOfTaggedDefinitions;
+    private array $cacheOfTaggedDefinitions;
 
     /**
      * @param iterable<non-empty-string|non-negative-int, DiDefinitionIdentifierInterface|mixed> $definitions
@@ -137,7 +145,7 @@ class DiContainer implements DiContainerInterface, DiContainerSetterInterface, D
         $this->parameters = !($parameters instanceof SourceParametersMutableInterface)
             ? new ImmediateSourceParameters($parameters)
             : $parameters;
-        $this->containerIds = [ContainerInterface::class => true, DiContainerInterface::class => true, __CLASS__ => true];
+        $this->containerIds = [ContainerInterface::class => true, DiContainerInterface::class => true, self::class => true];
     }
 
     public function get(string $id): mixed
@@ -185,45 +193,97 @@ class DiContainer implements DiContainerInterface, DiContainerSetterInterface, D
 
     public function call(array|callable|string $definition, mixed ...$argument): mixed
     {
-        $reflectionDefinition = DefinitionDiCall::getReflection($definition);
+        @trigger_error('The call() method is deprecated, use the invoke() method instead. This method will be removed in the next major release.', E_USER_DEPRECATED);
 
-        /**
-         * @phpstan-var array<non-empty-string|non-negative-int, mixed> $argument
-         */
-        $argBuilder = new ArgumentBuilder($argument, $reflectionDefinition, $this, false);
+        return $this->invoke($definition, $argument); // @phpstan-ignore argument.type, argument.type
+    }
 
-        if ($reflectionDefinition instanceof ReflectionMethod) {
-            if ($reflectionDefinition->isStatic()) {
-                return call_user_func_array(
-                    [$reflectionDefinition->class, $reflectionDefinition->name], // @phpstan-ignore argument.type
-                    $argBuilder->resolve()
-                );
+    public function invoke(array|callable|string $definition, array $arguments = []): mixed
+    {
+        $callableName = null;
+        $isCallable = is_callable($definition, callable_name: $callableName);
+
+        if ($isCallable && is_string($callableName)) {
+            $reflection = match (true) {
+                $definition instanceof Closure => new ReflectionFunction($definition),
+                !str_contains($callableName, '::') => new ReflectionFunction($callableName),
+                default => new ReflectionMethod(...explode('::', $callableName, 2)),
+            };
+
+            $args = (new ArgumentBuilder($arguments, $reflection, $this, false))->resolve();
+
+            if ($reflection instanceof ReflectionFunction) {
+                return $reflection->invokeArgs($args);
             }
 
-            $class = $reflectionDefinition->objectOrClassName;
+            $object = match (true) {
+                is_object($definition) => $definition,
+                is_array($definition) && is_object($definition[0]) => $definition[0],
+                default => null,
+            };
 
-            if (is_string($class)) {
-                try {
-                    $class = $this->get($class);
-                } catch (ContainerExceptionInterface $e) {
-                    throw new DiDefinitionException(
-                        message: sprintf('Cannot get entry via container identifier "%s" for create callable definition.', $class),
-                        previous: $e
-                    );
-                }
-            }
-
-            if (!is_callable($callable = [$class, $reflectionDefinition->name])) {
-                throw new DiDefinitionException(sprintf('Cannot create callable from %s.', var_export($callable, true)));
-            }
-
-            return call_user_func_array($callable, $argBuilder->resolve());
+            return $reflection->invokeArgs($object, $args);
         }
 
-        return call_user_func_array(
-            $definition, // @phpstan-ignore argument.type
-            $argBuilder->resolve()
-        );
+        $reflection = null;
+
+        if (is_array($definition) && isset($definition[0], $definition[1])
+            && (is_string($definition[0]) && '' !== $definition[0])
+            && (is_string($definition[1]) && '' !== $definition[1])
+        ) {
+            try {
+                $reflection = new ReflectionMethod($definition[0], $definition[1]);
+            } catch (ReflectionException $e) {
+                throw new DiDefinitionException(
+                    message: sprintf('Cannot create callable from %s.', var_export($definition, true)),
+                    previous: $e,
+                );
+            }
+        } elseif (is_string($definition) && '' !== $definition) {
+            [$class, $method] = strpos($definition, '::') > 0
+                ? explode('::', $definition, 2)
+                : [$definition, '__invoke'];
+
+            try {
+                $reflection = new ReflectionMethod($class, $method);
+            } catch (ReflectionException $e) {
+                throw new DiDefinitionException(
+                    message: sprintf('Cannot create callable from %s.', var_export($definition, true)),
+                    previous: $e,
+                );
+            }
+        }
+
+        if (null === $reflection) {
+            throw new DiDefinitionException(
+                sprintf('Cannot create callable from %s.', var_export($definition, true))
+            );
+        }
+
+        try {
+            $object = $this->get($reflection->class);
+        } catch (ContainerExceptionInterface $e) {
+            throw new DiDefinitionException(
+                message: sprintf('Cannot get entry via container identifier %s for create callable definition.', var_export($reflection->class, true)),
+                previous: $e
+            );
+        }
+
+        if (!is_object($object)) {
+            throw new DiDefinitionException(
+                sprintf('The entry retrieved from the container via the identifier %s must be an object. Got: %s as %s', var_export($reflection->class, true), var_export($object, true), get_debug_type($object))
+            );
+        }
+
+        if ($object::class !== $reflection->class) {
+            throw new DiDefinitionException(
+                sprintf('The entry retrieved from the container via the identifier %s must be an instance of the class %s. Got: %s', var_export($reflection->class, true), $reflection->class, $object::class)
+            );
+        }
+
+        $args = (new ArgumentBuilder($arguments, $reflection, $this, false))->resolve();
+
+        return $reflection->invokeArgs($object, $args);
     }
 
     /**
@@ -305,43 +365,6 @@ class DiContainer implements DiContainerInterface, DiContainerSetterInterface, D
         $this->parameters->reset();
         $this->diResolvedDefinition = $this->resolved = $this->hasViaZeroConfig = [];
         unset($this->cacheOfTaggedDefinitions, $this->flippedObjectInterfaceNames);
-    }
-
-    /**
-     * @return Generator<TagName>
-     *
-     * @throws DiDefinitionExceptionInterface
-     */
-    protected function getTagNamesFromDefinition(DiTaggedDefinitionInterface|DiTaggedObjectDefinitionInterface $definition): Generator
-    {
-        if ($definition instanceof DiTaggedObjectDefinitionInterface) {
-            // Pass container with configuration for determinate using php attribute or not.
-            $definition->setContainer($this);
-
-            foreach ($definition->getInterfaceNames() as $interfaceName) {
-                $this->flippedObjectInterfaceNames[$interfaceName] = true;
-
-                yield $interfaceName;
-            }
-
-            foreach ($definition->getTags() as $tagName => $options) {
-                if (isset($this->flippedObjectInterfaceNames[$tagName])) {
-                    continue;
-                }
-
-                if (interface_exists($tagName)) {
-                    $this->flippedObjectInterfaceNames[$tagName] = true;
-
-                    continue;
-                }
-
-                yield $tagName;
-            }
-        } else {
-            foreach ($definition->getTags() as $tagName => $options) {
-                yield $tagName;
-            }
-        }
     }
 
     /**
@@ -545,6 +568,43 @@ class DiContainer implements DiContainerInterface, DiContainerSetterInterface, D
         $definitionAutowireObjectResetter->freeze();
 
         return $definitionAutowireObjectResetter;
+    }
+
+    /**
+     * @return Generator<TagName>
+     *
+     * @throws DiDefinitionExceptionInterface
+     */
+    private function getTagNamesFromDefinition(DiTaggedDefinitionInterface|DiTaggedObjectDefinitionInterface $definition): Generator
+    {
+        if ($definition instanceof DiTaggedObjectDefinitionInterface) {
+            // Pass container with configuration for determinate using php attribute or not.
+            $definition->setContainer($this);
+
+            foreach ($definition->getInterfaceNames() as $interfaceName) {
+                $this->flippedObjectInterfaceNames[$interfaceName] = true;
+
+                yield $interfaceName;
+            }
+
+            foreach ($definition->getTags() as $tagName => $options) {
+                if (isset($this->flippedObjectInterfaceNames[$tagName])) {
+                    continue;
+                }
+
+                if (interface_exists($tagName)) {
+                    $this->flippedObjectInterfaceNames[$tagName] = true;
+
+                    continue;
+                }
+
+                yield $tagName;
+            }
+        } else {
+            foreach ($definition->getTags() as $tagName => $options) {
+                yield $tagName;
+            }
+        }
     }
 
     private function getDiDefinitionWrapper(DiDefinitionAutowireInterface|DiDefinitionInterface $definition, ?bool $singleton): DiDefinitionSingletonInterface

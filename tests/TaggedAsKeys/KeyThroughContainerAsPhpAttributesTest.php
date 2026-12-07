@@ -7,7 +7,6 @@ namespace Tests\TaggedAsKeys;
 use Kaspi\DiContainer\AttributeReader;
 use Kaspi\DiContainer\Attributes\Tag;
 use Kaspi\DiContainer\Attributes\TaggedAs;
-use Kaspi\DiContainer\DefinitionDiCall;
 use Kaspi\DiContainer\DiContainer;
 use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiContainerFactory;
@@ -15,10 +14,10 @@ use Kaspi\DiContainer\DiDefinition\Arguments\ArgumentBuilder;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionCallable;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
+use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\LazyDefinitionIterator;
 use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
-use Kaspi\DiContainer\Reflection\ReflectionMethodByDefinition;
 use Kaspi\DiContainer\SourceDefinitions\AbstractSourceDefinitionsMutable;
 use Kaspi\DiContainer\SourceDefinitions\ImmediateSourceDefinitionsMutable;
 use Kaspi\DiContainer\SourceDefinitions\SourceDefinitionItem;
@@ -37,7 +36,6 @@ use function Kaspi\DiContainer\diAutowire;
 #[CoversClass(AttributeReader::class)]
 #[CoversClass(Tag::class)]
 #[CoversClass(TaggedAs::class)]
-#[CoversClass(DefinitionDiCall::class)]
 #[CoversClass(DiContainer::class)]
 #[CoversClass(DiContainerConfig::class)]
 #[CoversClass(DiContainerFactory::class)]
@@ -47,12 +45,12 @@ use function Kaspi\DiContainer\diAutowire;
 #[CoversClass(DiDefinitionTaggedAs::class)]
 #[CoversClass(Helper::class)]
 #[CoversClass(LazyDefinitionIterator::class)]
-#[CoversClass(ReflectionMethodByDefinition::class)]
 #[CoversClass(AbstractSourceDefinitionsMutable::class)]
 #[CoversClass(ImmediateSourceDefinitionsMutable::class)]
 #[CoversClass(ImmediateSourceParameters::class)]
 #[CoversClass(SourceDefinitionItem::class)]
 #[CoversClass(FreezeTrait::class)]
+#[CoversClass(TaggedAsItem::class)]
 class KeyThroughContainerAsPhpAttributesTest extends TestCase
 {
     public function testNotLazyKeyAsString(): void
@@ -103,7 +101,7 @@ class KeyThroughContainerAsPhpAttributesTest extends TestCase
             diAutowire(Fixtures\Attributes\Three::class),
         ]);
 
-        $res = $container->call([Fixtures\Attributes\TaggedServiceAsLazy::class, 'getKeyByMethod']);
+        $res = $container->invoke([Fixtures\Attributes\TaggedServiceAsLazy::class, 'getKeyByMethod']);
 
         $this->assertInstanceOf(Fixtures\Attributes\Three::class, $res->get('signed_service'));
     }
