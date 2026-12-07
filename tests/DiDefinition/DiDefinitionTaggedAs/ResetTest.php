@@ -40,12 +40,12 @@ class ResetTest extends TestCase
         $taggedAs = (new DiDefinitionTaggedAs('foo', selfExclude: true));
         $ids = $taggedAs->exposeContainerIdentifiers($container, $foo);
 
-        self::assertSame(['bar' => 'bar'], $ids);
+        self::assertSame(['bar' => 'bar'], [...$ids]);
 
         $taggedAs->reset();
 
         $ids = $taggedAs->exposeContainerIdentifiers($container, $bar);
 
-        self::assertSame(['foo' => 'foo'], $ids);
+        self::assertSame(['foo' => 'foo'], [...$ids]);
     }
 }
