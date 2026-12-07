@@ -38,12 +38,12 @@ use function array_map;
 #[CoversClass(ArgumentBuilder::class)]
 #[CoversClass(DiDefinitionAutowire::class)]
 #[CoversClass(Helper::class)]
-#[UsesClass(SetupTypeWithArguments::class)]
-#[UsesClass(SetupArgumentBuilder::class)]
+#[CoversClass(SetupTypeWithArguments::class)]
+#[CoversClass(SetupArgumentBuilder::class)]
+#[CoversClass(AutowirePriorityBoundConfiguration::class)]
 #[UsesClass(DiContainerConfig::class)]
 #[UsesClass(AttributeReader::class)]
 #[UsesClass(SetupAttributeTrait::class)]
-#[UsesClass(AutowirePriorityBoundConfiguration::class)]
 class ExposeArgumentBuilderTest extends TestCase
 {
     #[DataProvider('exposeArgumentBuilderExceptionProvider')]

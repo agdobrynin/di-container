@@ -13,6 +13,7 @@ use Kaspi\DiContainer\DiDefinition\Arguments\ArgumentBuilder;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionCallable;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionValue;
+use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\LazyDefinitionIterator;
 use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
@@ -50,6 +51,7 @@ use function Kaspi\DiContainer\diValue;
 #[CoversClass(ImmediateSourceParameters::class)]
 #[CoversClass(SourceDefinitionItem::class)]
 #[CoversClass(FreezeTrait::class)]
+#[CoversClass(TaggedAsItem::class)]
 class TaggedAsUseKeysTest extends TestCase
 {
     public function testTaggedAsNotLazyUseKeysTrueForPhpDefinition(): void

@@ -25,8 +25,8 @@ use Tests\DiDefinition\DiDefinitionAutowire\Fixtures\SuperClass;
 #[CoversClass(DiDefinitionAutowire::class)]
 #[CoversClass(FreezeTrait::class)]
 #[CoversClass(TagsTrait::class)]
+#[CoversClass(SetupTypeWithArguments::class)]
 #[UsesClass(SetupArgumentBuilder::class)]
-#[UsesClass(SetupTypeWithArguments::class)]
 class FreezeTest extends TestCase
 {
     private DiContainerInterface $container;
