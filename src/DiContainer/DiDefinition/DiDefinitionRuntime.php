@@ -129,7 +129,7 @@ final class DiDefinitionRuntime implements DiDefinitionRuntimeInterface, DiDefin
     {
         if ($this->isFrozen) {
             throw new DiDefinitionException(
-                sprintf('Cannot call \%s::setResetter() on a frozen definition.', __CLASS__)
+                sprintf('Cannot call \%s::setResetter() on a frozen definition.', self::class)
             );
         }
 

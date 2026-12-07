@@ -145,7 +145,7 @@ class DiContainer implements DiContainerInterface, DiContainerSetterInterface, D
         $this->parameters = !($parameters instanceof SourceParametersMutableInterface)
             ? new ImmediateSourceParameters($parameters)
             : $parameters;
-        $this->containerIds = [ContainerInterface::class => true, DiContainerInterface::class => true, __CLASS__ => true];
+        $this->containerIds = [ContainerInterface::class => true, DiContainerInterface::class => true, self::class => true];
     }
 
     public function get(string $id): mixed
