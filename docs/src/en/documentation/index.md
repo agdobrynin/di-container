@@ -62,7 +62,7 @@ final class Envelope
 ```
 :::
 
-Now, let’s imagine that to obtain an instance of the `\App\Controllers\PostController` class, we need to pass an instance of the `App\Services\Mail` class into its constructor – a class which, in turn, depends on an instance of the `\App\Services\Envelope` class.
+To get the `\App\Controllers\PostController` object, we need to pass to the constructor the `App\Services\Mail` object, which depends on the `\App\Services\Envelope` object.
 
 This results in a chain of object creation and dependency passing via the constructor:
 
@@ -112,7 +112,7 @@ composer require kaspi/di-container
 
 Let’s look at a simplified example involving a set of PHP classes for which we need to implement automatic dependency injection using the "kaspi/di-container" dependency injection container.
 
-PHP classes:
+#### PHP classes { #src }
 
 ::: code-group
 
@@ -209,7 +209,7 @@ class Post
 
 :::
 
-In action:
+#### In action { #in-action }
 
 ::: code-group
 ```php [in the style of PSR-11]
@@ -235,7 +235,7 @@ if ($container->has(PostController::class)) {
     $postController->send($post);
 }
 ```
-```php [container's call() method]
+```php [container's invoke() method]
 <?php
 declare(strict_types=1);
 
@@ -250,9 +250,20 @@ $container = (new DiContainerBuilder())
 $post = new Post();
 $post->title = 'Lorem ipsum';
 
-$container->call([PostController::class, 'send'], $post);
+$container->invoke([PostController::class, 'send'], [$post]);
 ```
 :::
+
+#### How it works { #how-it-works }
+
+As shown in the example above, the dependency injection container created a ready-to-use object without requiring prior configuration for each individual PHP class — an approach known as "[zero configuration](#features)." Since there are no dependencies that require explicit declaration, no additional configuration is required.
+
+How does the dependency container know which PHP class to inject? This is called [autowiring](#features). In the example provided, the parameter type[^TypeHints] — the FQCN[^FQCN] — is specified in the PHP class constructor, and the container injects the required object based on this type and the configuration.
+
+> [!TIP]
+> Explicit injection configuration for a specific parameter is usually required for built-in types — data types provided by the PHP core that are not classes, such as [scalar](https://www.php.net/manual/en/language.types.type-system.php#language.types.type-system.atomic.scalar) and [composite types](https://www.php.net/manual/en/language.types.type-system.php#language.types.type-system.composite), as well as `array`, `callable`, `iterable`, and `object`.
+>
+> For parameters with an interface type, an [additional declaration in the container](../cookbook/inject-interface/index.md) may also be required.
 
 ---
 
@@ -273,9 +284,9 @@ interface ContainerInterface
     public function has($id);
 }
 ```
-### `call()`
+### `invoke()`
 
-The container implements the `\Kaspi\DiContainer\Interfaces\DiContainerCallInterface` interface, which provides the call() method for callable types or values that can be converted by the container to the callable type.
+The container implements the `\Kaspi\DiContainer\Interfaces\DiContainerCallInterface` interface, which provides an `invoke()` method for executing any callable types[^CallableType] or values that the container can convert into a `callable` type.
 
 ```php
 <?php
@@ -288,17 +299,22 @@ use function var_export;
 
 $container = (new DiContainerBuilder())->build();
 
-$container->call(
-    static function(Foo $foo, string $name): void {
-        $foo->doSomethind($name);
-        sprintf('Call Foo::doSomething(%s)', var_export($name, true));
-    },
-    name: 'John'
-);
-// string(29) "Call Foo::doSomething('John')"
+$fn = static function(Foo $foo, string $name): string {//[!code ++]
+    $foo->doSomethind($name);//[!code ++]
+//[!code ++]
+
+    return sprintf('Invoke $foo->doSomethind(%s)', var_export($name, true));//[!code ++]
+};//[!code ++]
+
+$result = $container->invoke($fn, ['name' => 'John']);//[!code warning]
+var_dump($result);
+// string(32) "Invoke $foo->doSomethind('John')"
 ```
 
-More details about the `call()` method are provided in the section [“Container method for callable types”](call/index.md).
+> [!NOTE]
+> The container will automatically inject the `$foo` dependency into the anonymous function based on the `\App\Services\Foo` type hint and the defined configuration.
+
+More details about the `invoke()` method are provided in the section [“Container method for callable types”](call/index.md).
 
 ### set()
 
@@ -361,7 +377,7 @@ To build the container, use the [special `DiContainerBuilder` class](container-b
 * ⚙️ [Configuration for DiContainer](container-config/index.md).
 * 🐘 [Declaration in configuration files](php-definition/index.md).
 * #️⃣ [Declaration via attributes](attribute-definition/index.md).
-* 📦 [The `call()` container method for callable types](call/index.md).
+* 📦 [The container's `invoke()` method for callable types](call/index.md).
 * 🔖 [Tags – labels for container definitions](tags/index.md).
 * 📋 [Container parameters](container-parameters/index.md).
 * 🗳️ [Declaring an object in a runtime container](runtime-definition/index.md).

@@ -54,5 +54,6 @@ For more information, see the documentation section on ["Collection Element Iden
 - 🚫 [Removing elements from a collection](exclide-from-collection.md).
 - ⬆️ [Priority of collection elements](collection-priority/index.md).
 - 🔑 [Collection element identifiers](using-collecton-key/index.md).
+- 🎛️ [Tag metadata](tag-metadata.md).
 
 <!--@include: ../_include/term_notes.md-->
