@@ -36,6 +36,31 @@ return (new PhpCsFixer\Config())
             'import_constants' => true,
             'import_functions' => true,
         ],
+        'fully_qualified_strict_types' => [
+            'import_symbols' => true,
+            'phpdoc_tags' => [
+                'param',
+                'phpstan-param',
+                'phpstan-property',
+                'phpstan-property-read',
+                'phpstan-property-write',
+                'phpstan-return',
+                'phpstan-var',
+                'property',
+                'property-read',
+                'property-write',
+                'psalm-param',
+                'psalm-property',
+                'psalm-property-read',
+                'psalm-property-write',
+                'psalm-return',
+                'psalm-var',
+                'return',
+                // 'see', exclude see.
+                'throws',
+                'var',
+            ],
+        ],
     ])
     ->setRiskyAllowed(true)
     ->setFinder($finder)
