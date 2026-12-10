@@ -69,7 +69,7 @@ trait TagsTrait
     {
         $options = $operationOptions + ($this->getTag($name) ?? []);
 
-        return [] !== $options && array_key_exists('priority', $options) && (is_int($priority = $options['priority']) || is_string($priority))
+        return [] !== $options && array_key_exists(DiTaggedDefinitionInterface::TAG_PRIORITY_KEY, $options) && (is_int($priority = $options[DiTaggedDefinitionInterface::TAG_PRIORITY_KEY]) || is_string($priority))
             ? $priority
             : null;
     }
@@ -81,6 +81,6 @@ trait TagsTrait
      */
     private static function transformTagOptions(array $options = [], int|string|null $priority = null): array
     {
-        return (null === $priority ? [] : ['priority' => $priority]) + $options;
+        return (null === $priority ? [] : [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => $priority]) + $options;
     }
 }

@@ -114,8 +114,9 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
         }
 
         $definitions = $container->findTaggedDefinitions($this->tag);
+        $filteredDefinitions = $this->filterByExcludeAndPrioritizationItems($definitions);
 
-        foreach ($this->filterByExcludeAndPrioritizationItems($definitions) as $taggedAsItem) {
+        foreach ($filteredDefinitions as $taggedAsItem) {
             yield $taggedAsItem->collectionKey => $taggedAsItem->containerIdentifier;
         }
     }
@@ -153,7 +154,7 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
                 : $index++;
 
             $priority = $definition instanceof DiTaggedObjectDefinitionInterface
-                ? $definition->geTagPriority($this->tag, ['priority.default_method' => $this->priorityDefaultMethod])
+                ? $definition->geTagPriority($this->tag, [DiTaggedObjectDefinitionInterface::TAG_PRIORITY_DEFAULT_METHOD_KEY => $this->priorityDefaultMethod])
                 : $definition->geTagPriority($this->tag);
 
             $TaggedAsItemCollection[] = new TaggedAsItem($priority, $collectionKey, $containerIdentifier);

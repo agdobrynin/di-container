@@ -11,6 +11,8 @@ namespace Kaspi\DiContainer\Interfaces\DiDefinition;
  */
 interface DiTaggedDefinitionInterface
 {
+    public const TAG_PRIORITY_KEY = 'priority';
+
     /**
      * Get bound tags with options.
      *

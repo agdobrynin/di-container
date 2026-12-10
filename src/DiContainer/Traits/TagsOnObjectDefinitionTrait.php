@@ -12,6 +12,7 @@ use Kaspi\DiContainer\Exception\DiDefinitionException;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionTagArgumentInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
+use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedObjectDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 
 use function get_debug_type;
@@ -102,11 +103,11 @@ trait TagsOnObjectDefinitionTrait
 
         $tagOptions = $operationOptions + ($this->getTag($name) ?? []);
 
-        if (isset($tagOptions['priority.method'])) {
-            $method = $tagOptions['priority.method'];
+        if (isset($tagOptions[DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY])) {
+            $method = $tagOptions[DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY];
 
             if (!is_string($method) || '' === trim($method)) {
-                $wherePriorityMethod = isset($this->getBoundTags()[$name]['priority.method'])
+                $wherePriorityMethod = isset($this->getBoundTags()[$name][DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY])
                     ? 'value with key "priority.method" into the $options parameter pass via method '.DiDefinitionTagArgumentInterface::class.'::bindTag()'
                     : 'the parameter $priorityMethod or the value with key "priority.method" into the $options parameter via the php attribute '.Tag::class;
 
@@ -126,7 +127,7 @@ trait TagsOnObjectDefinitionTrait
         }
 
         // Option (meta-key) only from $operationOptions. It uses through DiDefinitionTaggedAs.
-        $priorityDefaultMethod = ($operationOptions['priority.default_method'] ?? null);
+        $priorityDefaultMethod = ($operationOptions[DiTaggedObjectDefinitionInterface::TAG_PRIORITY_DEFAULT_METHOD_KEY] ?? null);
 
         if (!is_string($priorityDefaultMethod)) {
             return null;
@@ -154,7 +155,7 @@ trait TagsOnObjectDefinitionTrait
 
         foreach ($this->readTagAttributes() as $tagAttribute) {
             $priorityMethod = null !== $tagAttribute->priorityMethod
-                ? ['priority.method' => $tagAttribute->priorityMethod]
+                ? [DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => $tagAttribute->priorityMethod]
                 : [];
             $this->tagsByAttribute[$tagAttribute->name] = self::transformTagOptions(
                 $priorityMethod + $tagAttribute->options,
