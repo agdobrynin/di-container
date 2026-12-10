@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Kaspi\DiContainer\Traits;
 
+use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionTagArgumentInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
+use Kaspi\DiContainer\Interfaces\Exceptions\ParameterExceptionInterface;
+use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
 
-use function array_key_exists;
+use function get_debug_type;
 use function is_int;
 use function is_string;
 use function sprintf;
@@ -63,11 +66,32 @@ trait TagsTrait
 
     public function geTagPriority(string $name, mixed $context = null): int|string|null
     {
-        $options = $this->getTag($name) ?? [];
+        $priority = $this->getTag($name)[DiTaggedDefinitionInterface::TAG_PRIORITY_KEY] ?? null;
 
-        return [] !== $options && array_key_exists(DiTaggedDefinitionInterface::TAG_PRIORITY_KEY, $options) && (is_int($priority = $options[DiTaggedDefinitionInterface::TAG_PRIORITY_KEY]) || is_string($priority))
-            ? $priority
-            : null;
+        if (null === $priority || is_int($priority)) {
+            return $priority;
+        }
+
+        if (!is_string($priority) || '' === $priority || !($context instanceof TagMetadataResolver)) {
+            return null;
+        }
+
+        try {
+            $resolvedPriority = $context->parameters->resolveValue($priority);
+        } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
+            throw new DiDefinitionException(
+                sprintf('Unable to get priority for tag name "%s". The priority is represented by the placeholder "%s".', $name, $priority),
+                previous: $e,
+            );
+        }
+
+        if (null === $resolvedPriority || is_int($resolvedPriority) || (is_string($resolvedPriority) && '' !== $resolvedPriority)) {
+            return $resolvedPriority;
+        }
+
+        throw new DiDefinitionException(
+            sprintf('Failed to set the priority for the tag name "%s". The priority is represented by the placeholder "%s". The priority value must be a non-string, an integer, or null. Got: "%s".', $name, $priority, get_debug_type($resolvedPriority)),
+        );
     }
 
     /**
