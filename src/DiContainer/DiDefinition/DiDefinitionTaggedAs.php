@@ -6,6 +6,7 @@ namespace Kaspi\DiContainer\DiDefinition;
 
 use Generator;
 use InvalidArgumentException;
+use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Exception\AutowireException;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
@@ -16,6 +17,7 @@ use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedObjectDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Interfaces\ResetInterface;
+use Kaspi\DiContainer\Interfaces\SourceParametersMutableInterface;
 use Kaspi\DiContainer\LazyDefinitionIterator;
 
 use function array_flip;
@@ -114,7 +116,7 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
         }
 
         $definitions = $container->findTaggedDefinitions($this->tag);
-        $filteredDefinitions = $this->filterByExcludeAndPrioritizationItems($definitions);
+        $filteredDefinitions = $this->filterByExcludeAndPrioritizationItems($definitions, $container->parameters());
 
         foreach ($filteredDefinitions as $taggedAsItem) {
             yield $taggedAsItem->collectionKey => $taggedAsItem->containerIdentifier;
@@ -134,7 +136,7 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
      *
      * @throws DiDefinitionExceptionInterface
      */
-    private function filterByExcludeAndPrioritizationItems(iterable $definitions): Generator
+    private function filterByExcludeAndPrioritizationItems(iterable $definitions, SourceParametersMutableInterface $parameters): Generator
     {
         if ($definitions instanceof Generator && !$definitions->valid()) {
             return;
@@ -153,9 +155,8 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
                 ? $this->getTagKeyFromTagOptionsOrFromClassMethod($containerIdentifier, $definition)
                 : $index++;
 
-            $priority = $definition instanceof DiTaggedObjectDefinitionInterface
-                ? $definition->geTagPriority($this->tag, [DiTaggedObjectDefinitionInterface::TAG_PRIORITY_DEFAULT_METHOD_KEY => $this->priorityDefaultMethod])
-                : $definition->geTagPriority($this->tag);
+            $context = new TagMetadataResolver($parameters, $this->priorityDefaultMethod);
+            $priority = $definition->geTagPriority($this->tag, $context);
 
             $TaggedAsItemCollection[] = new TaggedAsItem($priority, $collectionKey, $containerIdentifier);
         }

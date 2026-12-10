@@ -15,8 +15,6 @@ use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
  */
 interface DiTaggedObjectDefinitionInterface extends DiTaggedDefinitionInterface
 {
-    public const TAG_PRIORITY_DEFAULT_METHOD_KEY = 'priority.default_method';
-
     public const TAG_PRIORITY_METHOD_KEY = 'priority.method';
 
     /**
@@ -33,11 +31,6 @@ interface DiTaggedObjectDefinitionInterface extends DiTaggedDefinitionInterface
      * @throws DiDefinitionExceptionInterface
      */
     public function getTag(string $name): ?array;
-
-    /**
-     * @throws DiDefinitionExceptionInterface
-     */
-    public function geTagPriority(string $name, array $operationOptions = []): int|string|null;
 
     /**
      * @return class-string

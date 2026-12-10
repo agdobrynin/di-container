@@ -7,6 +7,7 @@ namespace Kaspi\DiContainer\Traits;
 use Generator;
 use InvalidArgumentException;
 use Kaspi\DiContainer\Attributes\Tag;
+use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\AutowireException;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
@@ -95,13 +96,13 @@ trait TagsOnObjectDefinitionTrait
         }
     }
 
-    public function geTagPriority(string $name, array $operationOptions = []): int|string|null
+    public function geTagPriority(string $name, mixed $context = null): int|string|null
     {
-        if (null !== ($priority = $this->geTagPriorityInternal($name, $operationOptions))) {
+        if (null !== ($priority = $this->geTagPriorityInternal($name, $context))) {
             return $priority;
         }
 
-        $tagOptions = $operationOptions + ($this->getTag($name) ?? []);
+        $tagOptions = $this->getTag($name) ?? [];
 
         if (isset($tagOptions[DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY])) {
             $method = $tagOptions[DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY];
@@ -126,8 +127,11 @@ trait TagsOnObjectDefinitionTrait
             }
         }
 
-        // Option (meta-key) only from $operationOptions. It uses through DiDefinitionTaggedAs.
-        $priorityDefaultMethod = ($operationOptions[DiTaggedObjectDefinitionInterface::TAG_PRIORITY_DEFAULT_METHOD_KEY] ?? null);
+        if (!$context instanceof TagMetadataResolver) {
+            return null;
+        }
+
+        $priorityDefaultMethod = $context->priorityDefaultMethod;
 
         if (!is_string($priorityDefaultMethod)) {
             return null;

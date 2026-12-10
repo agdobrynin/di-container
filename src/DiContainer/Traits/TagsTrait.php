@@ -61,13 +61,9 @@ trait TagsTrait
         return isset($this->getTags()[$name]);
     }
 
-    /**
-     * @param non-empty-string $name
-     * @param TagOptions       $operationOptions
-     */
-    public function geTagPriority(string $name, array $operationOptions = []): int|string|null
+    public function geTagPriority(string $name, mixed $context = null): int|string|null
     {
-        $options = $operationOptions + ($this->getTag($name) ?? []);
+        $options = $this->getTag($name) ?? [];
 
         return [] !== $options && array_key_exists(DiTaggedDefinitionInterface::TAG_PRIORITY_KEY, $options) && (is_int($priority = $options[DiTaggedDefinitionInterface::TAG_PRIORITY_KEY]) || is_string($priority))
             ? $priority

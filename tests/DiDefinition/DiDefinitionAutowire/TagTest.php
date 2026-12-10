@@ -11,13 +11,16 @@ use Kaspi\DiContainer\Attributes\Tag;
 use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionGet;
+use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\AutowirePriorityBoundConfiguration;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
+use Kaspi\DiContainer\Interfaces\SourceParametersMutableInterface;
 use Kaspi\DiContainer\Traits\SetupAttributeTrait;
 use Kaspi\DiContainer\Traits\TagsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use stdClass;
@@ -43,11 +46,16 @@ use function preg_quote;
 #[CoversClass(DiDefinitionGet::class)]
 #[CoversClass(TagsTrait::class)]
 #[CoversClass(SetupAttributeTrait::class)]
+#[UsesClass(TagMetadataResolver::class)]
 class TagTest extends TestCase
 {
     public function testTagsByBindTag(): void
     {
+        $mockParams = $this->createMock(SourceParametersMutableInterface::class);
+
         $mockContainer = $this->createMock(DiContainerInterface::class);
+        $mockContainer->method('parameters')->willReturn($mockParams);
+
         $def = (new DiDefinitionAutowire(TaggedClassBindTagOne::class))
             ->bindTag('tags.handler-one', ['priority.method' => 'getTaggedPriority'])
             ->bindTag('tags.handler-two', ['exclude.compile' => true], priority: 1000)
@@ -72,7 +80,8 @@ class TagTest extends TestCase
         $this->assertEquals(['priority' => 1000, 'exclude.compile' => true], $def->getTag('tags.handler-two'));
         $this->assertEquals(1000, $def->geTagPriority('tags.handler-two'));
 
-        $this->assertEquals(1000, $def->geTagPriority('tags.handler-three', ['priority.default_method' => 'getTaggedPriority']));
+        $context = new TagMetadataResolver($mockParams, 'getTaggedPriority');
+        $this->assertEquals(1000, $def->geTagPriority('tags.handler-three', $context));
     }
 
     public function testTagsByPhpAttribute(): void
@@ -238,13 +247,19 @@ class TagTest extends TestCase
 
     public function testGetPriorityByDefaultPriorityTagMethodSuccess(): void
     {
+        $mockParameters = $this->createMock(SourceParametersMutableInterface::class);
+
         $mockContainer = $this->createMock(DiContainerInterface::class);
+        $mockContainer->method('parameters')->willReturn($mockParameters);
+
         $def = (new DiDefinitionAutowire(TaggedClassBindTagOne::class))
             ->bindTag('tags.handler-one')
             ->setContainer($mockContainer)
         ;
 
-        $this->assertEquals(1000, $def->geTagPriority('tags.handler-one', ['priority.default_method' => 'getTaggedPriority']));
+        $context = new TagMetadataResolver($mockParameters, 'getTaggedPriority');
+
+        $this->assertEquals(1000, $def->geTagPriority('tags.handler-one', $context));
     }
 
     public function testGetPriorityByDefaultPriorityTagMethodFailIsRequiredFalse(): void

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kaspi\DiContainer\Interfaces\DiDefinition;
 
+use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
+
 /**
  * @phpstan-import-type TagOptions from DiDefinitionTagArgumentInterface
  *
@@ -40,7 +42,10 @@ interface DiTaggedDefinitionInterface
      * Get priority for tag.
      *
      * @param non-empty-string $name
-     * @param TagOptions       $operationOptions temporary options (meta-data) for operation
+     *
+     * @return null|int|non-empty-string
+     *
+     * @throws DiDefinitionExceptionInterface
      */
-    public function geTagPriority(string $name, array $operationOptions = []): int|string|null;
+    public function geTagPriority(string $name, mixed $context = null): int|string|null;
 }
