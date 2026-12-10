@@ -22,7 +22,11 @@ trait TagsTrait
     use FreezeTrait;
 
     /**
-     * @var array<non-empty-string, TagOptions>
+     * Binding tags using the `bindTag()` method.
+     *
+     * @var Tags
+     *
+     * @see \Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionTagArgumentInterface::bindTag()
      */
     private array $tags = [];
 

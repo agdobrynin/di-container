@@ -40,7 +40,7 @@ trait TagsOnObjectDefinitionTrait
     /**
      * Tags from php attributes on class.
      *
-     * @var array<non-empty-string, TagOptions>
+     * @var Tags
      */
     private array $tagsByAttribute;
 
