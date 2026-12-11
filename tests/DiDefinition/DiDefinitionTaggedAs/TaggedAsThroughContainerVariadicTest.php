@@ -70,7 +70,7 @@ class TaggedAsThroughContainerVariadicTest extends TestCase
             diAutowire(OneOne::class)
                 ->bindTag('tags.one'),
             diAutowire(OneTwo::class)
-                ->bindTag('tags.one', ['priority' => 100]),
+                ->bindTag('tags.one', priority: 100),
             diAutowire(TwoOne::class)
                 ->bindTag('tags.two'),
             diAutowire(TwoTwo::class)

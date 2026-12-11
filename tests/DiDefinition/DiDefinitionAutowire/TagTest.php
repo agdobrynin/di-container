@@ -69,15 +69,15 @@ class TagTest extends TestCase
 
         $this->assertEquals(
             [
-                'tags.handler-one' => ['priority.method' => 'getTaggedPriority'],
-                'tags.handler-two' => ['priority' => 1000, 'exclude.compile' => true],
-                'tags.handler-three' => [],
+                'tags.handler-one' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, 'priority.method' => 'getTaggedPriority'],
+                'tags.handler-two' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => 1000, 'exclude.compile' => true],
+                'tags.handler-three' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null],
             ],
             $def->getTags()
         );
 
         $this->assertTrue($def->hasTag('tags.handler-one'));
-        $this->assertEquals(['priority.method' => 'getTaggedPriority'], $def->getTag('tags.handler-one'));
+        $this->assertEquals([DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, 'priority.method' => 'getTaggedPriority'], $def->getTag('tags.handler-one'));
         $this->assertEquals(1000, $def->geTagPriority('tags.handler-one'));
 
         $this->assertTrue($def->hasTag('tags.handler-two'));
@@ -135,7 +135,7 @@ class TagTest extends TestCase
         $def->setContainer($mockContainer);
 
         $this->assertTrue($def->hasTag('tags.security'));
-        $this->assertEquals([], $def->getTag('tags.security'));
+        $this->assertEquals([DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null], $def->getTag('tags.security'));
         $this->assertNull($def->geTagPriority('tags.security'));
 
         $this->assertTrue($def->hasTag('tags.handlers.one'));
@@ -148,7 +148,7 @@ class TagTest extends TestCase
 
         $this->assertEquals(
             [
-                'tags.security' => [],
+                'tags.security' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null],
                 'tags.handlers.one' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => 100, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null, 'validated' => true],
                 'tags.validator.two' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null, 'login' => 'required|min:5'],
             ],

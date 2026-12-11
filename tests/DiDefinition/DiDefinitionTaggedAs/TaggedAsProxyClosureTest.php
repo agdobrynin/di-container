@@ -90,9 +90,9 @@ class TaggedAsProxyClosureTest extends TestCase
             'heavy.one' => diProxyClosure(HeavyDepOne::class)
                 ->bindTag('tags.heavy.dep'),
             'heavy.two' => diProxyClosure(HeavyDepTwo::class)
-                ->bindTag('tags.heavy.dep', ['priority' => 100]),
+                ->bindTag('tags.heavy.dep', priority: 100),
             'heavy.three' => diProxyClosure(HeavyDepTwo::class)
-                ->bindTag('tags.other', ['priority' => 0]),
+                ->bindTag('tags.other', priority: 0),
         ]);
 
         $service = $container->get(ClassWithHeavyDepByAttribute::class)->getDep();
@@ -139,7 +139,7 @@ class TaggedAsProxyClosureTest extends TestCase
             'heavy.heavy-dep-too-class' => diProxyClosure(HeavyDepTwo::class)
                 ->bindTag('tags.single'), // no tag 'tags.heavy.dep'
             'heavy.two' => diProxyClosure(HeavyDepTwo::class)
-                ->bindTag('tags.heavy.dep', ['priority' => 100]),
+                ->bindTag('tags.heavy.dep', priority: 100),
         ]);
     }
 }

@@ -7,6 +7,7 @@ namespace Tests\DiDefinition\DiDefinitionCallable;
 use Kaspi\DiContainer\DiDefinition\Arguments\ArgumentBuilder;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionCallable;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
+use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Traits\FreezeTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -29,7 +30,7 @@ class FreezeTest extends TestCase
         $def->bindTag('tags.foo');
         $def->bindArguments('qux');
 
-        self::assertEquals(['tags.foo' => []], $def->getTags());
+        self::assertEquals(['tags.foo' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null]], $def->getTags());
         self::assertEquals([0 => 'qux'], $def->exposeArgumentBuilder($this->createMock(DiContainerInterface::class))->getBindArguments());
 
         $def->freeze();
