@@ -198,7 +198,7 @@ class TagTest extends TestCase
     public function testGetPriorityByPriorityTagMethodByOptionsWrongType(array $options): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('Priority method must be present non-empty string.');
+        $this->expectExceptionMessage('The priority method must be a non-empty string');
 
         $mockContainer = $this->createMock(DiContainerInterface::class);
         $def = (new DiDefinitionAutowire(TaggedClassBindTagOne::class))

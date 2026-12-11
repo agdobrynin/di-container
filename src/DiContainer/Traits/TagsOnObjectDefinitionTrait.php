@@ -114,7 +114,7 @@ trait TagsOnObjectDefinitionTrait
                     $messageWherePriorityMethodDefined = sprintf('value with key "%s" into the $options parameter pass via method %s::bindTag()', DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY, DiDefinitionTagArgumentInterface::class);
                 }
 
-                $message = sprintf('The name of the priority method is specified by %s. Priority method must be present non-empty string. Got type "%s".', $messageWherePriorityMethodDefined, get_debug_type($priorityMethod));
+                $message = sprintf('The priority method must be a non-empty string, but the type passed is "%s". The name of the priority method is specified by %s.', get_debug_type($priorityMethod), $messageWherePriorityMethodDefined);
 
                 throw $this->definitionException($name, $message);
             }
@@ -175,10 +175,10 @@ trait TagsOnObjectDefinitionTrait
         return $this->container;
     }
 
-    private function definitionException(string $tagName, string $message, ?Throwable $e = null): DiDefinitionException
+    private function definitionException(string $tagName, string $exceptionMessage, ?Throwable $e = null): DiDefinitionException
     {
         return new DiDefinitionException(
-            sprintf('Cannot get priority for tag name "%s" on class %s. %s', $tagName, $this->getDefinitionIdentifier(), $message),
+            sprintf('%s Cannot get priority for tag name "%s" on class %s', $exceptionMessage, $tagName, $this->getDefinitionIdentifier()),
             previous: $e,
         );
     }
