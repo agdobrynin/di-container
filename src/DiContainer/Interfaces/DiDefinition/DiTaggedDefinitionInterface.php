@@ -47,5 +47,5 @@ interface DiTaggedDefinitionInterface
      *
      * @throws DiDefinitionExceptionInterface
      */
-    public function geTagPriority(string $name, mixed $context = null): int|string|null;
+    public function getTagPriority(string $name, mixed $context = null): int|string|null;
 }

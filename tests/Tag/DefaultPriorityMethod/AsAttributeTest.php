@@ -131,7 +131,7 @@ class AsAttributeTest extends TestCase
         ;
 
         // must return value defined in "priority" argument in `#[Tag]`
-        self::assertEquals(10, $def->geTagPriority('tags.priority_vs_method_priority'));
+        self::assertEquals(10, $def->getTagPriority('tags.priority_vs_method_priority'));
     }
 
     public function testPriorityVsMethodPriorityByPhpDefinition(): void
@@ -153,6 +153,6 @@ class AsAttributeTest extends TestCase
 
         // must return value defined in "priority" set by `bingTag`
         // option "priority.method" must be ignored.
-        self::assertEquals(200, $def->geTagPriority('tags.priority_vs_method_priority'));
+        self::assertEquals(200, $def->getTagPriority('tags.priority_vs_method_priority'));
     }
 }

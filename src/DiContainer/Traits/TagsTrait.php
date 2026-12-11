@@ -64,15 +64,15 @@ trait TagsTrait
         return isset($this->getTags()[$name]);
     }
 
-    public function geTagPriority(string $name, mixed $context = null): int|string|null
+    public function getTagPriority(string $name, mixed $context = null): int|string|null
     {
         $priority = $this->getTag($name)[DiTaggedDefinitionInterface::TAG_PRIORITY_KEY] ?? null;
 
-        if (null === $priority || is_int($priority)) {
+        if (null === $priority || is_int($priority) || (!($context instanceof TagMetadataResolver) && is_string($priority))) {
             return $priority;
         }
 
-        if (!is_string($priority) || '' === $priority || !($context instanceof TagMetadataResolver)) {
+        if (!is_string($priority) || '' === $priority) {
             return null;
         }
 

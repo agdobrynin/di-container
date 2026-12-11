@@ -80,11 +80,11 @@ class TaggedAsTest extends TestCase
         );
 
         $this->assertEquals(['priority' => 0], $taggedAs->getTag('tags.system.voters'));
-        $this->assertEquals(0, $taggedAs->geTagPriority('tags.system.voters'));
+        $this->assertEquals(0, $taggedAs->getTagPriority('tags.system.voters'));
 
-        $this->assertEquals(100, $taggedAs->geTagPriority('services.one'));
+        $this->assertEquals(100, $taggedAs->getTagPriority('services.one'));
 
         $this->assertNull($taggedAs->getTag('tags.non-existent-tag'));
-        $this->assertNull($taggedAs->geTagPriority('tags.non-existent-tag'));
+        $this->assertNull($taggedAs->getTagPriority('tags.non-existent-tag'));
     }
 }

@@ -34,7 +34,7 @@ trait TagsOnObjectDefinitionTrait
     use TagsTrait {
         getTags as public getBoundTags;
         hasTag as private hasTagInternal;
-        geTagPriority as private geTagPriorityInternal;
+        getTagPriority as private getTagPriorityInternal;
     }
 
     private DiContainerInterface $container;
@@ -96,9 +96,9 @@ trait TagsOnObjectDefinitionTrait
         }
     }
 
-    public function geTagPriority(string $name, mixed $context = null): int|string|null
+    public function getTagPriority(string $name, mixed $context = null): int|string|null
     {
-        $priority = $this->geTagPriorityInternal($name, $context);
+        $priority = $this->getTagPriorityInternal($name, $context);
 
         if (null !== $priority) {
             return $priority; // @phpstan-ignore return.type

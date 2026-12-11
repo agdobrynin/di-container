@@ -156,7 +156,7 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
                 : $index++;
 
             $context = new TagMetadataResolver($parameters, $this->priorityDefaultMethod);
-            $priority = $definition->geTagPriority($this->tag, $context);
+            $priority = $definition->getTagPriority($this->tag, $context);
 
             $TaggedAsItemCollection[] = new TaggedAsItem($priority, $collectionKey, $containerIdentifier);
         }

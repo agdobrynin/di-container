@@ -78,14 +78,14 @@ class TagTest extends TestCase
 
         $this->assertTrue($def->hasTag('tags.handler-one'));
         $this->assertEquals([DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, 'priority.method' => 'getTaggedPriority'], $def->getTag('tags.handler-one'));
-        $this->assertEquals(1000, $def->geTagPriority('tags.handler-one'));
+        $this->assertEquals(1000, $def->getTagPriority('tags.handler-one'));
 
         $this->assertTrue($def->hasTag('tags.handler-two'));
         $this->assertEquals(['priority' => 1000, 'exclude.compile' => true], $def->getTag('tags.handler-two'));
-        $this->assertEquals(1000, $def->geTagPriority('tags.handler-two'));
+        $this->assertEquals(1000, $def->getTagPriority('tags.handler-two'));
 
         $context = new TagMetadataResolver($mockParams, 'getTaggedPriority');
-        $this->assertEquals(1000, $def->geTagPriority('tags.handler-three', $context));
+        $this->assertEquals(1000, $def->getTagPriority('tags.handler-three', $context));
     }
 
     public function testTagsByPhpAttribute(): void
@@ -100,7 +100,7 @@ class TagTest extends TestCase
 
         $this->assertTrue($def->hasTag('tags.handlers.magic'));
         $this->assertEquals([DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null], $def->getTag('tags.handlers.magic'));
-        $this->assertNull($def->geTagPriority('tags.handlers.magic'));
+        $this->assertNull($def->getTagPriority('tags.handlers.magic'));
         $this->assertEquals(['tags.handlers.magic' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null]], $def->getTags());
     }
 
@@ -118,7 +118,7 @@ class TagTest extends TestCase
 
         $this->assertTrue($def->hasTag('tags.handlers.magic'));
         $this->assertEquals([DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null], $def->getTag('tags.handlers.magic'));
-        $this->assertEquals(0, $def->geTagPriority('tags.handlers.magic'));
+        $this->assertEquals(0, $def->getTagPriority('tags.handlers.magic'));
         $this->assertEquals(['tags.handlers.magic' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null]], $def->getTags());
     }
 
@@ -136,15 +136,15 @@ class TagTest extends TestCase
 
         $this->assertTrue($def->hasTag('tags.security'));
         $this->assertEquals([DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null], $def->getTag('tags.security'));
-        $this->assertNull($def->geTagPriority('tags.security'));
+        $this->assertNull($def->getTagPriority('tags.security'));
 
         $this->assertTrue($def->hasTag('tags.handlers.one'));
         $this->assertEquals([DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => 100, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null, 'validated' => true], $def->getTag('tags.handlers.one'));
-        $this->assertEquals(100, $def->geTagPriority('tags.handlers.one'));
+        $this->assertEquals(100, $def->getTagPriority('tags.handlers.one'));
 
         $this->assertTrue($def->hasTag('tags.validator.two'));
         $this->assertEquals([DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null, 'login' => 'required|min:5'], $def->getTag('tags.validator.two'));
-        $this->assertEquals(0, $def->geTagPriority('tags.validator.two'));
+        $this->assertEquals(0, $def->getTagPriority('tags.validator.two'));
 
         $this->assertEquals(
             [
@@ -184,7 +184,7 @@ class TagTest extends TestCase
             ->setContainer($mockContainer)
         ;
 
-        $def->geTagPriority('tags.handler-one');
+        $def->getTagPriority('tags.handler-one');
     }
 
     public static function dataProviderPriorityTagMethodWrongType(): Generator
@@ -206,7 +206,7 @@ class TagTest extends TestCase
             ->setContainer($mockContainer)
         ;
 
-        $def->geTagPriority('tags.handler-one');
+        $def->getTagPriority('tags.handler-one');
     }
 
     public static function dataProviderPriorityTagMethodByOptionsWrongType(): Generator
@@ -237,7 +237,7 @@ class TagTest extends TestCase
 
         $context = new TagMetadataResolver($mockParameters, 'getTaggedPriority');
 
-        $this->assertEquals(1000, $def->geTagPriority('tags.handler-one', $context));
+        $this->assertEquals(1000, $def->getTagPriority('tags.handler-one', $context));
     }
 
     public function testGetPriorityByDefaultPriorityTagMethodFailIsRequiredFalse(): void
@@ -248,7 +248,7 @@ class TagTest extends TestCase
             ->setContainer($mockContainer)
         ;
 
-        $this->assertNull($def->geTagPriority('tags.handler-one', ['priority.default_method' => 'getTaggedPriorityNonExist']));
+        $this->assertNull($def->getTagPriority('tags.handler-one', ['priority.default_method' => 'getTaggedPriorityNonExist']));
     }
 
     #[DataProvider('dataProviderWrongReturnType')]
@@ -262,7 +262,7 @@ class TagTest extends TestCase
             ->setContainer($mockContainer)
         ;
 
-        $def->geTagPriority('tags.handler-one');
+        $def->getTagPriority('tags.handler-one');
     }
 
     public static function dataProviderWrongReturnType(): Generator
