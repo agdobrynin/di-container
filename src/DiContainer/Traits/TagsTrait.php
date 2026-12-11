@@ -41,9 +41,7 @@ trait TagsTrait
             );
         }
 
-        $this->tags[$name] = null !== $priority
-            ? [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => $priority] + $options
-            : $options;
+        $this->tags[$name] = [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => $priority] + $options;
 
         return $this;
     }
