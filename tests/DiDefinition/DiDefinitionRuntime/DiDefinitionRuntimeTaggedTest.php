@@ -11,6 +11,8 @@ use Kaspi\DiContainer\Attributes\Tag;
 use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionRuntime;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
+use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
+use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedObjectDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Traits\TagsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -55,7 +57,8 @@ class DiDefinitionRuntimeTaggedTest extends TestCase
         null,
         [
             'tags.service_foo' => [
-                'priority' => 100,
+                DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => 100,
+                DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null,
             ],
         ],
     ])]
@@ -68,16 +71,23 @@ class DiDefinitionRuntimeTaggedTest extends TestCase
         'foo.service_two',
         FooSuccess::class,
         [
-            'tags.service_foo_two' => [],
+            'tags.service_foo_two' => [
+                DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null,
+                DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null,
+            ],
         ],
     ])]
     #[TestWith([
         'foo.service_three',
         FooSuccess::class,
         [
-            'tags.service_three.one' => [],
+            'tags.service_three.one' => [
+                DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null,
+                DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null,
+            ],
             'tags.service_three.two' => [
-                'priority' => 100,
+                DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => 100,
+                DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null,
             ],
         ],
     ])]

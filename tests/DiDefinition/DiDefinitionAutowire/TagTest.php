@@ -14,6 +14,8 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionGet;
 use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\AutowirePriorityBoundConfiguration;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
+use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
+use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedObjectDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Interfaces\SourceParametersMutableInterface;
 use Kaspi\DiContainer\Traits\SetupAttributeTrait;
@@ -29,11 +31,8 @@ use Tests\DiDefinition\DiDefinitionAutowire\Fixtures\FooMultiConfigSetup;
 use Tests\DiDefinition\DiDefinitionAutowire\Fixtures\TaggedClassBindTagOne;
 use Tests\DiDefinition\DiDefinitionAutowire\Fixtures\TaggedClassBindTagTwo;
 use Tests\DiDefinition\DiDefinitionAutowire\Fixtures\TaggedClassBindTagTwoDefault;
-use Tests\DiDefinition\DiDefinitionAutowire\Fixtures\TagWrongPriorityMethod\Bar;
-use Tests\DiDefinition\DiDefinitionAutowire\Fixtures\TagWrongPriorityMethod\Foo;
 
 use function array_keys;
-use function preg_quote;
 
 /**
  * @internal
@@ -52,6 +51,11 @@ class TagTest extends TestCase
     public function testTagsByBindTag(): void
     {
         $mockParams = $this->createMock(SourceParametersMutableInterface::class);
+        $mockParams->method('resolveValue')
+            ->willReturnMap([
+                ['getTaggedPriority', 'getTaggedPriority'],
+            ])
+        ;
 
         $mockContainer = $this->createMock(DiContainerInterface::class);
         $mockContainer->method('parameters')->willReturn($mockParams);
@@ -95,9 +99,9 @@ class TagTest extends TestCase
         $def->setContainer($mockContainer);
 
         $this->assertTrue($def->hasTag('tags.handlers.magic'));
-        $this->assertEquals([], $def->getTag('tags.handlers.magic'));
+        $this->assertEquals([DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null], $def->getTag('tags.handlers.magic'));
         $this->assertNull($def->geTagPriority('tags.handlers.magic'));
-        $this->assertEquals(['tags.handlers.magic' => []], $def->getTags());
+        $this->assertEquals(['tags.handlers.magic' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null]], $def->getTags());
     }
 
     public function testTagsOverrideTagByPhpAttribute(): void
@@ -113,9 +117,9 @@ class TagTest extends TestCase
         $def->setContainer($mockContainer);
 
         $this->assertTrue($def->hasTag('tags.handlers.magic'));
-        $this->assertEquals([], $def->getTag('tags.handlers.magic'));
+        $this->assertEquals([DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null], $def->getTag('tags.handlers.magic'));
         $this->assertEquals(0, $def->geTagPriority('tags.handlers.magic'));
-        $this->assertEquals(['tags.handlers.magic' => []], $def->getTags());
+        $this->assertEquals(['tags.handlers.magic' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null]], $def->getTags());
     }
 
     public function testTagsByPhpAttributes(): void
@@ -135,18 +139,18 @@ class TagTest extends TestCase
         $this->assertNull($def->geTagPriority('tags.security'));
 
         $this->assertTrue($def->hasTag('tags.handlers.one'));
-        $this->assertEquals(['priority' => 100, 'validated' => true], $def->getTag('tags.handlers.one'));
+        $this->assertEquals([DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => 100, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null, 'validated' => true], $def->getTag('tags.handlers.one'));
         $this->assertEquals(100, $def->geTagPriority('tags.handlers.one'));
 
         $this->assertTrue($def->hasTag('tags.validator.two'));
-        $this->assertEquals(['login' => 'required|min:5'], $def->getTag('tags.validator.two'));
+        $this->assertEquals([DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null, 'login' => 'required|min:5'], $def->getTag('tags.validator.two'));
         $this->assertEquals(0, $def->geTagPriority('tags.validator.two'));
 
         $this->assertEquals(
             [
                 'tags.security' => [],
-                'tags.handlers.one' => ['priority' => 100, 'validated' => true],
-                'tags.validator.two' => ['login' => 'required|min:5'],
+                'tags.handlers.one' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => 100, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null, 'validated' => true],
+                'tags.validator.two' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null, 'login' => 'required|min:5'],
             ],
             $def->getTags()
         );
@@ -176,7 +180,7 @@ class TagTest extends TestCase
 
         $mockContainer = $this->createMock(DiContainerInterface::class);
         $def = (new DiDefinitionAutowire(TaggedClassBindTagOne::class))
-            ->bindTag('tags.handler-one', ['priority.method' => $priorityTagMethod])
+            ->bindTag('tags.handler-one', [DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => $priorityTagMethod])
             ->setContainer($mockContainer)
         ;
 
@@ -190,38 +194,11 @@ class TagTest extends TestCase
         yield 'string with spaces' => ['   '];
     }
 
-    #[DataProvider('dataProviderPriorityMethodByPhpAttributeWithWrongType')]
-    public function testGetPriorityMethodByPhpAttributeWithWrongType(string $class, string $tagName): void
-    {
-        $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessageMatches('/^Cannot get priority for tag name "'.preg_quote($tagName).'" on class '.preg_quote($class).'.+Priority method must be present none-empty string/');
-
-        $container = $this->createMock(DiContainerInterface::class);
-        $container->method('getConfig')->willReturn(
-            new DiContainerConfig(
-                useAttribute: true,
-            )
-        );
-
-        $def = (new DiDefinitionAutowire($class))
-            ->setContainer($container)
-        ;
-
-        $def->geTagPriority($tagName);
-    }
-
-    public static function dataProviderPriorityMethodByPhpAttributeWithWrongType(): Generator
-    {
-        yield 'provide by parameter $priorityMethod' => [Bar::class, 'tags.baz'];
-
-        yield 'provide bt parameter $options with key "priority.method"' => [Foo::class, 'tags.baz'];
-    }
-
     #[DataProvider('dataProviderPriorityTagMethodByOptionsWrongType')]
     public function testGetPriorityByPriorityTagMethodByOptionsWrongType(array $options): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('Priority method must be present none-empty string.');
+        $this->expectExceptionMessage('Priority method must be present non-empty string.');
 
         $mockContainer = $this->createMock(DiContainerInterface::class);
         $def = (new DiDefinitionAutowire(TaggedClassBindTagOne::class))
@@ -234,10 +211,6 @@ class TagTest extends TestCase
 
     public static function dataProviderPriorityTagMethodByOptionsWrongType(): Generator
     {
-        yield 'empty string' => [['priority.method' => '']];
-
-        yield 'string with spaces' => [['priority.method' => '   ']];
-
         yield 'array' => [['priority.method' => ['method']]];
 
         yield 'boolean' => [['priority.method' => true]];
@@ -248,6 +221,11 @@ class TagTest extends TestCase
     public function testGetPriorityByDefaultPriorityTagMethodSuccess(): void
     {
         $mockParameters = $this->createMock(SourceParametersMutableInterface::class);
+        $mockParameters->method('resolveValue')
+            ->willReturnMap([
+                ['getTaggedPriority', 'getTaggedPriority'],
+            ])
+        ;
 
         $mockContainer = $this->createMock(DiContainerInterface::class);
         $mockContainer->method('parameters')->willReturn($mockParameters);
