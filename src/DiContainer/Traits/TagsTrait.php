@@ -68,19 +68,37 @@ trait TagsTrait
     {
         $priority = $this->getTag($name)[DiTaggedDefinitionInterface::TAG_PRIORITY_KEY] ?? null;
 
-        if (null === $priority || is_int($priority) || (!($context instanceof TagMetadataResolver) && is_string($priority))) {
+        if (null === $priority || is_int($priority)) {
             return $priority;
         }
 
-        if (!is_string($priority) || '' === $priority) {
+        if ('' === $priority) {
             return null;
+        }
+
+        if (!is_string($priority)) {
+            throw new DiDefinitionException(
+                sprintf(
+                    'Failed to get priority for tag name "%s". The priority value must be a non-empty string, an integer, or null. Got type "%s".',
+                    $name,
+                    get_debug_type($priority),
+                ),
+            );
+        }
+
+        if (!$context instanceof TagMetadataResolver) {
+            return $priority;
         }
 
         try {
             $resolvedPriority = $context->parameters->resolveValue($priority);
         } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
             throw new DiDefinitionException(
-                sprintf('Unable to get priority for tag name "%s". The priority is represented by the placeholder "%s".', $name, $priority),
+                sprintf(
+                    'Unable to get priority for tag name "%s". The priority is represented by the placeholder "%s".',
+                    $name,
+                    $priority
+                ),
                 previous: $e,
             );
         }
@@ -90,7 +108,12 @@ trait TagsTrait
         }
 
         throw new DiDefinitionException(
-            sprintf('Failed to set the priority for the tag name "%s". The priority is represented by the placeholder "%s". The priority value must be a non-string, an integer, or null. Got: "%s".', $name, $priority, get_debug_type($resolvedPriority)),
+            sprintf(
+                'Failed to set the priority for the tag name "%s". The priority is represented by the placeholder "%s". The priority value must be a non-empty string, an integer, or null. Got: "%s".',
+                $name,
+                $priority,
+                get_debug_type($resolvedPriority),
+            ),
         );
     }
 }
