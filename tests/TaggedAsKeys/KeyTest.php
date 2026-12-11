@@ -10,6 +10,7 @@ use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionValue;
+use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
@@ -38,6 +39,7 @@ use function Kaspi\DiContainer\diValue;
 #[CoversClass(DiDefinitionValue::class)]
 #[CoversClass(TagsTrait::class)]
 #[CoversClass(TaggedAsItem::class)]
+#[CoversClass(TagMetadataResolver::class)]
 class KeyTest extends TestCase
 {
     private ?object $container;

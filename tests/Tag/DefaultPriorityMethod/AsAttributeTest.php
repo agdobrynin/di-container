@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Tag\DefaultPriorityMethod;
 
 use Kaspi\DiContainer\AttributeReader;
+use Kaspi\DiContainer\Attributes\Tag;
 use Kaspi\DiContainer\Attributes\TaggedAs;
 use Kaspi\DiContainer\DiContainer;
 use Kaspi\DiContainer\DiContainerConfig;
@@ -12,9 +13,11 @@ use Kaspi\DiContainer\DiContainerFactory;
 use Kaspi\DiContainer\DiDefinition\Arguments\ArgumentBuilder;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
+use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\LazyDefinitionIterator;
+use Kaspi\DiContainer\Parameters\AbstractSourceParameters;
 use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
 use Kaspi\DiContainer\SourceDefinitions\AbstractSourceDefinitionsMutable;
 use Kaspi\DiContainer\SourceDefinitions\ImmediateSourceDefinitionsMutable;
@@ -41,7 +44,7 @@ use function Kaspi\DiContainer\diAutowire;
  */
 #[CoversFunction('\Kaspi\DiContainer\diAutowire')]
 #[CoversClass(AttributeReader::class)]
-#[CoversClass(\Kaspi\DiContainer\Attributes\Tag::class)]
+#[CoversClass(Tag::class)]
 #[CoversClass(TaggedAs::class)]
 #[CoversClass(DiContainer::class)]
 #[CoversClass(DiContainerConfig::class)]
@@ -59,6 +62,8 @@ use function Kaspi\DiContainer\diAutowire;
 #[CoversClass(SourceDefinitionItem::class)]
 #[CoversClass(FreezeTrait::class)]
 #[CoversClass(TaggedAsItem::class)]
+#[CoversClass(TagMetadataResolver::class)]
+#[CoversClass(AbstractSourceParameters::class)]
 class AsAttributeTest extends TestCase
 {
     public function testCollectionByInterface(): void
