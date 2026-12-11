@@ -138,7 +138,6 @@ trait TagsOnObjectDefinitionTrait
         $this->tagsByAttribute = [];
 
         foreach ($this->readTagAttributes() as $tagAttribute) {
-            // TODO refactor method transformTagOptions()!
             $metadataFromAttribute = [
                 DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => $tagAttribute->priority,
                 DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => $tagAttribute->priorityMethod,

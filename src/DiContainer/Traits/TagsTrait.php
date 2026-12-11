@@ -41,7 +41,9 @@ trait TagsTrait
             );
         }
 
-        $this->tags[$name] = static::transformTagOptions($options, $priority);
+        $this->tags[$name] = null !== $priority
+            ? [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => $priority] + $options
+            : $options;
 
         return $this;
     }
@@ -92,15 +94,5 @@ trait TagsTrait
         throw new DiDefinitionException(
             sprintf('Failed to set the priority for the tag name "%s". The priority is represented by the placeholder "%s". The priority value must be a non-string, an integer, or null. Got: "%s".', $name, $priority, get_debug_type($resolvedPriority)),
         );
-    }
-
-    /**
-     * @param TagOptions $options tag's meta-data
-     *
-     * @return TagOptions
-     */
-    private static function transformTagOptions(array $options = [], int|string|null $priority = null): array
-    {
-        return (null === $priority ? [] : [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => $priority]) + $options;
     }
 }
