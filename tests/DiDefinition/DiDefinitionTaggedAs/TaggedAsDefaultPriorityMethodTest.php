@@ -53,6 +53,7 @@ class TaggedAsDefaultPriorityMethodTest extends TestCase
         $paramsMock->method('resolveValue')
             ->willReturnMap([
                 [$method, $method],
+                [[], []],
             ])
         ;
 

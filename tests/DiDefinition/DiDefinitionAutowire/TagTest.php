@@ -54,6 +54,7 @@ class TagTest extends TestCase
         $mockParams->method('resolveValue')
             ->willReturnMap([
                 ['getTaggedPriority', 'getTaggedPriority'],
+                [[], ['exclude.compile' => true]],
             ])
         ;
 
@@ -224,6 +225,7 @@ class TagTest extends TestCase
         $mockParameters->method('resolveValue')
             ->willReturnMap([
                 ['getTaggedPriority', 'getTaggedPriority'],
+                [[], []],
             ])
         ;
 

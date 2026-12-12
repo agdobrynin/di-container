@@ -15,6 +15,7 @@ use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedObjectDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
+use Kaspi\DiContainer\Interfaces\SourceParametersMutableInterface;
 use Throwable;
 
 use function array_key_exists;
@@ -28,6 +29,7 @@ use function trim;
 /**
  * @phpstan-import-type Tags from DiTaggedDefinitionInterface
  * @phpstan-import-type TagOptions from DiDefinitionTagArgumentInterface
+ * @phpstan-import-type ArraySourceParameterType from SourceParametersMutableInterface
  */
 trait TagsOnObjectDefinitionTrait
 {
@@ -210,56 +212,107 @@ trait TagsOnObjectDefinitionTrait
      */
     private function getTagPriorityFromMethod(string $method, string $tag, string $humanReadableMethodDescription, mixed $context, bool $throwIsNotCallable): int|string|null
     {
-        $resolvedPriorityMethod = $method;
-
-        if ($context instanceof TagMetadataResolver) {
-            try {
-                $resolvedPriorityMethod = $context->parameters->resolveValue($method);
-            } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
-                $message = sprintf('An error occurred while resolving placeholder "%s" for %s.', $method, $humanReadableMethodDescription);
-
-                throw $this->definitionException($tag, $message, $e);
-            }
-
-            if (!is_string($resolvedPriorityMethod) || '' === trim($resolvedPriorityMethod)) {
-                $message = sprintf('The %s is represented by the placeholder "%s". The result of getting the value must be a non-empty string. Got: %s', $humanReadableMethodDescription, $method, get_debug_type($resolvedPriorityMethod));
-
-                throw $this->definitionException($tag, $message);
-            }
-        }
-
-        $callable = [$this->getDefinitionIdentifier(), $resolvedPriorityMethod];
+        $resolvedMethod = $this->resolvePriorityMethodName($method, $tag, $humanReadableMethodDescription, $context);
+        $callable = [$this->getDefinitionIdentifier(), $resolvedMethod];
 
         if (!is_callable($callable)) {
-            if ($throwIsNotCallable) {
-                $message = sprintf('The %s must be declared with public and static modifiers. Got callable type [\'%s\', \'%s\'].', $humanReadableMethodDescription, $callable[0], $callable[1]);
-
-                throw $this->definitionException($tag, $message);
+            if (!$throwIsNotCallable) {
+                return null;
             }
 
-            return null;
+            $message = sprintf(
+                'The %s must be declared with public and static modifiers. Got callable type [\'%s\', \'%s\'].',
+                $humanReadableMethodDescription,
+                $callable[0],
+                $callable[1],
+            );
+
+            throw $this->definitionException($tag, $message);
         }
 
-        $tagMetadata = $this->getTag($tag) ?? [];
-
-        if ($context instanceof TagMetadataResolver) {
-            try {
-                $tagMetadata = $context->parameters->resolveValue($tagMetadata);
-            } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
-                $message = sprintf('An error occurred while resolving tag metadata for callable type [\'%s\', \'%s\'] used as a %s.', $callable[0], $callable[1], $humanReadableMethodDescription);
-
-                throw $this->definitionException($tag, $message, $e);
-            }
-        }
-
+        $tagMetadata = $this->resolveTagMetadata($tag, $callable, $humanReadableMethodDescription, $context);
         $priority = $callable($tag, $tagMetadata);
 
-        if ((is_string($priority) && '' !== $priority) || is_int($priority) || null === $priority) {
+        if (null === $priority || is_int($priority) || (is_string($priority) && '' !== $priority)) {
             return $priority;
         }
 
-        $message = sprintf('Callable type [\'%s\', \'%s\'] used as a %s must return type int, non-empty-string or null, but the return type is "%s"', $callable[0], $callable[1], $humanReadableMethodDescription, get_debug_type($priority));
+        $message = sprintf(
+            'Callable type [\'%s\', \'%s\'] used as a %s must return type int, non-empty-string or null, but the return type is "%s".',
+            $callable[0],
+            $callable[1],
+            $humanReadableMethodDescription,
+            get_debug_type($priority),
+        );
 
         throw $this->definitionException($tag, $message);
+    }
+
+    /**
+     * @param non-empty-string $method
+     * @param non-empty-string $tag
+     *
+     * @return non-empty-string
+     *
+     * @throws DiDefinitionExceptionInterface
+     */
+    private function resolvePriorityMethodName(string $method, string $tag, string $humanReadableMethodDescription, mixed $context): string
+    {
+        if (!$context instanceof TagMetadataResolver) {
+            return $method;
+        }
+
+        try {
+            $resolvedMethod = $context->parameters->resolveValue($method);
+        } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
+            $message = sprintf('An error occurred while resolving placeholder "%s" for %s.', $method, $humanReadableMethodDescription);
+
+            throw $this->definitionException($tag, $message, $e);
+        }
+
+        if (is_string($resolvedMethod) && '' !== trim($resolvedMethod)) {
+            return $resolvedMethod;
+        }
+
+        $actual = is_string($resolvedMethod) ? 'an empty string' : sprintf('"%s"', get_debug_type($resolvedMethod));
+        $message = sprintf(
+            'The %s is represented by the placeholder "%s". The result of getting the value must be a non-empty string, got %s.',
+            $humanReadableMethodDescription,
+            $method,
+            $actual,
+        );
+
+        throw $this->definitionException($tag, $message);
+    }
+
+    /**
+     * @param non-empty-string      $tag
+     * @param array{string, string} $callable
+     *
+     * @return ($context is TagMetadataResolver ? ArraySourceParameterType : TagOptions)
+     *
+     * @throws DiDefinitionExceptionInterface
+     */
+    private function resolveTagMetadata(string $tag, array $callable, string $humanReadableMethodDescription, mixed $context): array
+    {
+        $tagMetadata = $this->getTag($tag) ?? [];
+        unset($tagMetadata[self::TAG_PRIORITY_KEY], $tagMetadata[self::TAG_PRIORITY_METHOD_KEY]);
+
+        if (!$context instanceof TagMetadataResolver) {
+            return $tagMetadata;
+        }
+
+        try {
+            return $context->parameters->resolveValue($tagMetadata);
+        } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
+            $message = sprintf(
+                'An error occurred while resolving tag metadata for callable type [\'%s\', \'%s\'] used as a %s.',
+                $callable[0],
+                $callable[1],
+                $humanReadableMethodDescription,
+            );
+
+            throw $this->definitionException($tag, $message, $e);
+        }
     }
 }
