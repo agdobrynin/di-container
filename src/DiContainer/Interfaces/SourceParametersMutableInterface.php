@@ -11,7 +11,8 @@ use Throwable;
 use UnitEnum;
 
 /**
- * @phpstan-type SourceParameterType null|scalar|UnitEnum|(null|scalar|UnitEnum)[]
+ * @phpstan-type ArraySourceParameterType array<array-key, null|scalar|UnitEnum>
+ * @phpstan-type SourceParameterType null|scalar|UnitEnum|ArraySourceParameterType
  */
 interface SourceParametersMutableInterface extends ResetInterface
 {
@@ -53,7 +54,7 @@ interface SourceParametersMutableInterface extends ResetInterface
     public function parameters(?callable $fallback = null): Iterator;
 
     /**
-     * @return SourceParameterType
+     * @return ($value is array ? ArraySourceParameterType : SourceParameterType)
      *
      * @throws ParameterNotFoundExceptionInterface
      * @throws ParameterExceptionInterface
