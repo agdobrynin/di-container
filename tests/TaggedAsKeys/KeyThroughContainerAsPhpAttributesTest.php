@@ -14,6 +14,7 @@ use Kaspi\DiContainer\DiDefinition\Arguments\ArgumentBuilder;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionCallable;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
+use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\LazyDefinitionIterator;
@@ -51,6 +52,7 @@ use function Kaspi\DiContainer\diAutowire;
 #[CoversClass(SourceDefinitionItem::class)]
 #[CoversClass(FreezeTrait::class)]
 #[CoversClass(TaggedAsItem::class)]
+#[CoversClass(TagMetadataResolver::class)]
 class KeyThroughContainerAsPhpAttributesTest extends TestCase
 {
     public function testNotLazyKeyAsString(): void

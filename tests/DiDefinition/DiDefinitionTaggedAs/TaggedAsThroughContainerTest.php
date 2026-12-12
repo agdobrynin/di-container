@@ -13,6 +13,7 @@ use Kaspi\DiContainer\DiDefinition\Arguments\ArgumentBuilder;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionValue;
+use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\LazyDefinitionIterator;
@@ -62,6 +63,7 @@ use function Kaspi\DiContainer\diValue;
 #[CoversClass(SourceDefinitionItem::class)]
 #[CoversClass(FreezeTrait::class)]
 #[CoversClass(TaggedAsItem::class)]
+#[CoversClass(TagMetadataResolver::class)]
 class TaggedAsThroughContainerTest extends TestCase
 {
     public function testTaggedAsServicesWithoutPriorityAndLazy(): void
@@ -88,9 +90,9 @@ class TaggedAsThroughContainerTest extends TestCase
     public function testTaggedAsServicesWithPriorityAndLazy(): void
     {
         $container = (new DiContainerFactory())->make([
-            'one' => diValue('services.one')->bindTag('tags.system.voters', ['priority' => 20]),
+            'one' => diValue('services.one')->bindTag('tags.system.voters', priority: 20),
             'two' => diValue('services.two'),
-            'three' => diValue('services.three')->bindTag('tags.system.voters', ['priority' => 100]),
+            'three' => diValue('services.three')->bindTag('tags.system.voters', priority: 100),
         ]);
 
         $taggedServices = (new DiDefinitionTaggedAs('tags.system.voters', true))
@@ -127,9 +129,9 @@ class TaggedAsThroughContainerTest extends TestCase
     public function testTaggedAsServicesFromContainer(): void
     {
         $container = (new DiContainerFactory())->make([
-            'one' => diValue('services.one')->bindTag('tags.system.voters', ['priority' => 99]),
+            'one' => diValue('services.one')->bindTag('tags.system.voters', priority: 99),
             'two' => diValue('services.two'),
-            'three' => diValue('services.three')->bindTag('tags.system.voters', ['priority' => 1000]),
+            'three' => diValue('services.three')->bindTag('tags.system.voters', priority: 1000),
             'voters' => diTaggedAs('tags.system.voters'),
         ]);
 

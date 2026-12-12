@@ -31,11 +31,6 @@ interface DiTaggedObjectDefinitionInterface extends DiTaggedDefinitionInterface
     public function getTag(string $name): ?array;
 
     /**
-     * @throws DiDefinitionExceptionInterface
-     */
-    public function geTagPriority(string $name, array $operationOptions = []): int|string|null;
-
-    /**
      * @return class-string
      */
     public function getDefinitionIdentifier(): string;

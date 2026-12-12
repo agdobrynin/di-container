@@ -14,6 +14,7 @@ use Kaspi\DiContainer\DiDefinition\Arguments\ArgumentBuilder;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionProxyClosure;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
+use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\LazyDefinitionIterator;
@@ -58,6 +59,7 @@ use function Kaspi\DiContainer\diTaggedAs;
 #[CoversClass(SourceDefinitionItem::class)]
 #[CoversClass(FreezeTrait::class)]
 #[CoversClass(TaggedAsItem::class)]
+#[CoversClass(TagMetadataResolver::class)]
 class TaggedAsProxyClosureTest extends TestCase
 {
     public function testGetTaggedByArgumentsLazy(): void
@@ -88,9 +90,9 @@ class TaggedAsProxyClosureTest extends TestCase
             'heavy.one' => diProxyClosure(HeavyDepOne::class)
                 ->bindTag('tags.heavy.dep'),
             'heavy.two' => diProxyClosure(HeavyDepTwo::class)
-                ->bindTag('tags.heavy.dep', ['priority' => 100]),
+                ->bindTag('tags.heavy.dep', priority: 100),
             'heavy.three' => diProxyClosure(HeavyDepTwo::class)
-                ->bindTag('tags.other', ['priority' => 0]),
+                ->bindTag('tags.other', priority: 0),
         ]);
 
         $service = $container->get(ClassWithHeavyDepByAttribute::class)->getDep();
@@ -137,7 +139,7 @@ class TaggedAsProxyClosureTest extends TestCase
             'heavy.heavy-dep-too-class' => diProxyClosure(HeavyDepTwo::class)
                 ->bindTag('tags.single'), // no tag 'tags.heavy.dep'
             'heavy.two' => diProxyClosure(HeavyDepTwo::class)
-                ->bindTag('tags.heavy.dep', ['priority' => 100]),
+                ->bindTag('tags.heavy.dep', priority: 100),
         ]);
     }
 }

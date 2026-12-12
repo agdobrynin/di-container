@@ -103,11 +103,11 @@ class MainTest extends TestCase
         $def = new DiDefinitionProxyClosure('ok');
         $def->bindTag('tags.foo');
 
-        self::assertEquals(['tags.foo' => []], $def->getTags());
+        self::assertEquals(['tags.foo' => ['priority' => null]], $def->getTags());
 
         $def->freeze();
 
-        self::assertEquals(['tags.foo' => []], $def->getTags());
+        self::assertEquals(['tags.foo' => ['priority' => null]], $def->getTags());
 
         $this->expectException(DiDefinitionExceptionInterface::class);
         $this->expectExceptionMessage('Cannot call \Kaspi\DiContainer\DiDefinition\DiDefinitionProxyClosure::bindTag() on a frozen definition.');

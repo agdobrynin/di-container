@@ -26,7 +26,8 @@
             "Kaspi\\DiContainer\\": "src/DiContainer/"
         },
         "files": [
-            "src/DiContainer/function.php"
+            "src/DiContainer/function.php",
+            "src/DiContainer/constants.php"
         ]
     },
     "autoload-dev": {

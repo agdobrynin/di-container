@@ -4,14 +4,19 @@ declare(strict_types=1);
 
 namespace Kaspi\DiContainer\Traits;
 
+use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionTagArgumentInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
+use Kaspi\DiContainer\Interfaces\Exceptions\ParameterExceptionInterface;
+use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
 
-use function array_key_exists;
+use function get_debug_type;
 use function is_int;
 use function is_string;
 use function sprintf;
+
+use const Kaspi\DiContainer\TAG_PRIORITY;
 
 /**
  * @phpstan-import-type TagOptions from DiDefinitionTagArgumentInterface
@@ -22,7 +27,11 @@ trait TagsTrait
     use FreezeTrait;
 
     /**
-     * @var array<non-empty-string, TagOptions>
+     * Binding tags using the `bindTag()` method.
+     *
+     * @var Tags
+     *
+     * @see \Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionTagArgumentInterface::bindTag()
      */
     private array $tags = [];
 
@@ -34,7 +43,7 @@ trait TagsTrait
             );
         }
 
-        $this->tags[$name] = static::transformTagOptions($options, $priority);
+        $this->tags[$name] = [TAG_PRIORITY => $priority] + $options;
 
         return $this;
     }
@@ -57,26 +66,56 @@ trait TagsTrait
         return isset($this->getTags()[$name]);
     }
 
-    /**
-     * @param non-empty-string $name
-     * @param TagOptions       $operationOptions
-     */
-    public function geTagPriority(string $name, array $operationOptions = []): int|string|null
+    public function getTagPriority(string $name, mixed $context = null): int|string|null
     {
-        $options = $operationOptions + ($this->getTag($name) ?? []);
+        $priority = $this->getTag($name)[TAG_PRIORITY] ?? null;
 
-        return [] !== $options && array_key_exists('priority', $options) && (is_int($priority = $options['priority']) || is_string($priority))
-            ? $priority
-            : null;
-    }
+        if (null === $priority || is_int($priority)) {
+            return $priority;
+        }
 
-    /**
-     * @param TagOptions $options tag's meta-data
-     *
-     * @return TagOptions
-     */
-    private static function transformTagOptions(array $options = [], int|string|null $priority = null): array
-    {
-        return (null === $priority ? [] : ['priority' => $priority]) + $options;
+        if ('' === $priority) {
+            return null;
+        }
+
+        if (!is_string($priority)) {
+            throw new DiDefinitionException(
+                sprintf(
+                    'Failed to get priority for tag name "%s". The priority value must be a non-empty string, an integer, or null. Got type "%s".',
+                    $name,
+                    get_debug_type($priority),
+                ),
+            );
+        }
+
+        if (!$context instanceof TagMetadataResolver) {
+            return $priority;
+        }
+
+        try {
+            $resolvedPriority = $context->parameters->resolveValue($priority);
+        } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
+            throw new DiDefinitionException(
+                sprintf(
+                    'Unable to get priority for tag name "%s". The priority is represented by the placeholder "%s".',
+                    $name,
+                    $priority
+                ),
+                previous: $e,
+            );
+        }
+
+        if (null === $resolvedPriority || is_int($resolvedPriority) || (is_string($resolvedPriority) && '' !== $resolvedPriority)) {
+            return $resolvedPriority;
+        }
+
+        throw new DiDefinitionException(
+            sprintf(
+                'Failed to set the priority for the tag name "%s". The priority is represented by the placeholder "%s". The priority value must be a non-empty string, an integer, or null. Got: "%s".',
+                $name,
+                $priority,
+                get_debug_type($resolvedPriority),
+            ),
+        );
     }
 }
