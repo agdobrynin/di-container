@@ -15,8 +15,6 @@ use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
  */
 interface DiTaggedObjectDefinitionInterface extends DiTaggedDefinitionInterface
 {
-    public const TAG_PRIORITY_METHOD_KEY = 'priority.method';
-
     /**
      * @throws DiDefinitionExceptionInterface
      */

@@ -9,7 +9,6 @@ use Generator;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionProxyClosure;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
-use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Traits\FreezeTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -104,11 +103,11 @@ class MainTest extends TestCase
         $def = new DiDefinitionProxyClosure('ok');
         $def->bindTag('tags.foo');
 
-        self::assertEquals(['tags.foo' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null]], $def->getTags());
+        self::assertEquals(['tags.foo' => ['priority' => null]], $def->getTags());
 
         $def->freeze();
 
-        self::assertEquals(['tags.foo' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null]], $def->getTags());
+        self::assertEquals(['tags.foo' => ['priority' => null]], $def->getTags());
 
         $this->expectException(DiDefinitionExceptionInterface::class);
         $this->expectExceptionMessage('Cannot call \Kaspi\DiContainer\DiDefinition\DiDefinitionProxyClosure::bindTag() on a frozen definition.');

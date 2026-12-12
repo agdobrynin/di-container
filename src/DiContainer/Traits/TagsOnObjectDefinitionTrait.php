@@ -11,7 +11,6 @@ use Kaspi\DiContainer\Exception\DiDefinitionException;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionTagArgumentInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
-use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedObjectDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
@@ -25,6 +24,9 @@ use function is_int;
 use function is_string;
 use function sprintf;
 use function trim;
+
+use const Kaspi\DiContainer\TAG_PRIORITY;
+use const Kaspi\DiContainer\TAG_PRIORITY_METHOD;
 
 /**
  * @phpstan-import-type Tags from DiTaggedDefinitionInterface
@@ -106,7 +108,7 @@ trait TagsOnObjectDefinitionTrait
             return $priority; // @phpstan-ignore return.type
         }
 
-        $priorityMethod = $this->getTag($name)[DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY] ?? null;
+        $priorityMethod = $this->getTag($name)[TAG_PRIORITY_METHOD] ?? null;
 
         if (null !== $priorityMethod) {
             $this->assertValidPriorityMethod($priorityMethod, $name);
@@ -131,8 +133,8 @@ trait TagsOnObjectDefinitionTrait
 
         foreach ($this->readTagAttributes() as $tagAttribute) {
             $metadataFromAttribute = [
-                DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => $tagAttribute->priority,
-                DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => $tagAttribute->priorityMethod,
+                TAG_PRIORITY => $tagAttribute->priority,
+                TAG_PRIORITY_METHOD => $tagAttribute->priorityMethod,
             ];
 
             $this->tagsByAttribute[$tagAttribute->name] = $metadataFromAttribute + $tagAttribute->options;
@@ -184,9 +186,9 @@ trait TagsOnObjectDefinitionTrait
             return;
         }
 
-        $definedVia = array_key_exists(DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY, $this->tagsByAttribute[$tag] ?? [])
+        $definedVia = array_key_exists(TAG_PRIORITY_METHOD, $this->tagsByAttribute[$tag] ?? [])
             ? sprintf('the parameter $priorityMethod via the PHP attribute %s', Tag::class)
-            : sprintf('the value with key "%s" in the $options parameter passed via method %s::bindTag()', DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY, DiDefinitionTagArgumentInterface::class);
+            : sprintf('the value with key "%s" in the $options parameter passed via method %s::bindTag()', TAG_PRIORITY_METHOD, DiDefinitionTagArgumentInterface::class);
 
         $actualValue = is_string($priorityMethod)
             ? 'an empty string'
@@ -296,7 +298,7 @@ trait TagsOnObjectDefinitionTrait
     private function resolveTagMetadata(string $tag, array $callable, string $humanReadableMethodDescription, mixed $context): array
     {
         $tagMetadata = $this->getTag($tag) ?? [];
-        unset($tagMetadata[self::TAG_PRIORITY_KEY], $tagMetadata[self::TAG_PRIORITY_METHOD_KEY]);
+        unset($tagMetadata[TAG_PRIORITY], $tagMetadata[TAG_PRIORITY_METHOD]);
 
         if (!$context instanceof TagMetadataResolver) {
             return $tagMetadata;

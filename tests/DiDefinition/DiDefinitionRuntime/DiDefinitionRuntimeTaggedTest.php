@@ -11,8 +11,6 @@ use Kaspi\DiContainer\Attributes\Tag;
 use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionRuntime;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
-use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
-use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedObjectDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Traits\TagsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -57,8 +55,8 @@ class DiDefinitionRuntimeTaggedTest extends TestCase
         null,
         [
             'tags.service_foo' => [
-                DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => 100,
-                DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null,
+                'priority' => 100,
+                'priority.method' => null,
             ],
         ],
     ])]
@@ -72,8 +70,8 @@ class DiDefinitionRuntimeTaggedTest extends TestCase
         FooSuccess::class,
         [
             'tags.service_foo_two' => [
-                DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null,
-                DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null,
+                'priority' => null,
+                'priority.method' => null,
             ],
         ],
     ])]
@@ -82,12 +80,12 @@ class DiDefinitionRuntimeTaggedTest extends TestCase
         FooSuccess::class,
         [
             'tags.service_three.one' => [
-                DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null,
-                DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null,
+                'priority' => null,
+                'priority.method' => null,
             ],
             'tags.service_three.two' => [
-                DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => 100,
-                DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null,
+                'priority' => 100,
+                'priority.method' => null,
             ],
         ],
     ])]

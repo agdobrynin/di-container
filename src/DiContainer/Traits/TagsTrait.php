@@ -16,6 +16,8 @@ use function is_int;
 use function is_string;
 use function sprintf;
 
+use const Kaspi\DiContainer\TAG_PRIORITY;
+
 /**
  * @phpstan-import-type TagOptions from DiDefinitionTagArgumentInterface
  * @phpstan-import-type Tags from DiTaggedDefinitionInterface
@@ -41,7 +43,7 @@ trait TagsTrait
             );
         }
 
-        $this->tags[$name] = [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => $priority] + $options;
+        $this->tags[$name] = [TAG_PRIORITY => $priority] + $options;
 
         return $this;
     }
@@ -66,7 +68,7 @@ trait TagsTrait
 
     public function getTagPriority(string $name, mixed $context = null): int|string|null
     {
-        $priority = $this->getTag($name)[DiTaggedDefinitionInterface::TAG_PRIORITY_KEY] ?? null;
+        $priority = $this->getTag($name)[TAG_PRIORITY] ?? null;
 
         if (null === $priority || is_int($priority)) {
             return $priority;

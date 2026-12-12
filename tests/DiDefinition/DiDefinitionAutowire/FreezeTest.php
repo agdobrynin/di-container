@@ -10,7 +10,6 @@ use Kaspi\DiContainer\DTO\SetupArgumentBuilder;
 use Kaspi\DiContainer\DTO\SetupTypeWithArguments;
 use Kaspi\DiContainer\Enum\SetupConfigureMethod;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
-use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Traits\FreezeTrait;
 use Kaspi\DiContainer\Traits\TagsTrait;
@@ -112,7 +111,7 @@ class FreezeTest extends TestCase
 
         $this->definition->bindTag('tags.foo');
 
-        self::assertEquals(['tags.foo' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null]], $this->definition->getTags());
+        self::assertEquals(['tags.foo' => ['priority' => null]], $this->definition->getTags());
 
         $this->definition->freeze();
 

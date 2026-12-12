@@ -9,7 +9,6 @@ use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Exception\ParameterCallCircularException;
 use Kaspi\DiContainer\Exception\ParameterNotFoundException;
-use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Parameters\AbstractSourceParameters;
 use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
@@ -40,7 +39,7 @@ class TagPriorityTest extends TestCase
             use TagsTrait;
         };
 
-        $class->bindTag('foo', [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => -8000], $priority);
+        $class->bindTag('foo', ['priority' => -8000], $priority);
 
         self::assertEquals($expected, $class->getTagPriority('foo', $context));
     }
@@ -100,7 +99,7 @@ class TagPriorityTest extends TestCase
 
             public function __construct()
             {
-                $this->tags['foo'] = [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => new stdClass()];
+                $this->tags['foo'] = ['priority' => new stdClass()];
             }
         };
 

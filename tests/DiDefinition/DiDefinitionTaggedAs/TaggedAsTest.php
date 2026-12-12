@@ -8,7 +8,6 @@ use Kaspi\DiContainer\DiContainer;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionValue;
 use Kaspi\DiContainer\Helper;
-use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
 use Kaspi\DiContainer\LazyDefinitionIterator;
 use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
 use Kaspi\DiContainer\SourceDefinitions\AbstractSourceDefinitionsMutable;
@@ -68,13 +67,13 @@ class TaggedAsTest extends TestCase
         /** @var DiDefinitionValue $taggedAs */
         $taggedAs = diValue('services.one')
             ->bindTag('tags.system.voters', priority: 0)
-            ->bindTag('services.one', [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => -8, 'meta-data' => ['1', '2']], 100)
+            ->bindTag('services.one', ['priority' => -8, 'meta-data' => ['1', '2']], 100)
         ;
 
         $this->assertEquals(
             [
-                'tags.system.voters' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => 0],
-                'services.one' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => 100, 'meta-data' => ['1', '2']],
+                'tags.system.voters' => ['priority' => 0],
+                'services.one' => ['priority' => 100, 'meta-data' => ['1', '2']],
             ],
             $taggedAs->getTags()
         );

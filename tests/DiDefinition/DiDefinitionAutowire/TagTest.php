@@ -14,8 +14,6 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionGet;
 use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\AutowirePriorityBoundConfiguration;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
-use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
-use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedObjectDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Interfaces\SourceParametersMutableInterface;
 use Kaspi\DiContainer\Traits\SetupAttributeTrait;
@@ -70,15 +68,15 @@ class TagTest extends TestCase
 
         $this->assertEquals(
             [
-                'tags.handler-one' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, 'priority.method' => 'getTaggedPriority'],
-                'tags.handler-two' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => 1000, 'exclude.compile' => true],
-                'tags.handler-three' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null],
+                'tags.handler-one' => ['priority' => null, 'priority.method' => 'getTaggedPriority'],
+                'tags.handler-two' => ['priority' => 1000, 'exclude.compile' => true],
+                'tags.handler-three' => ['priority' => null],
             ],
             $def->getTags()
         );
 
         $this->assertTrue($def->hasTag('tags.handler-one'));
-        $this->assertEquals([DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, 'priority.method' => 'getTaggedPriority'], $def->getTag('tags.handler-one'));
+        $this->assertEquals(['priority' => null, 'priority.method' => 'getTaggedPriority'], $def->getTag('tags.handler-one'));
         $this->assertEquals(1000, $def->getTagPriority('tags.handler-one'));
 
         $this->assertTrue($def->hasTag('tags.handler-two'));
@@ -100,9 +98,9 @@ class TagTest extends TestCase
         $def->setContainer($mockContainer);
 
         $this->assertTrue($def->hasTag('tags.handlers.magic'));
-        $this->assertEquals([DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null], $def->getTag('tags.handlers.magic'));
+        $this->assertEquals(['priority' => null, 'priority.method' => null], $def->getTag('tags.handlers.magic'));
         $this->assertNull($def->getTagPriority('tags.handlers.magic'));
-        $this->assertEquals(['tags.handlers.magic' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null]], $def->getTags());
+        $this->assertEquals(['tags.handlers.magic' => ['priority' => null, 'priority.method' => null]], $def->getTags());
     }
 
     public function testTagsOverrideTagByPhpAttribute(): void
@@ -118,9 +116,9 @@ class TagTest extends TestCase
         $def->setContainer($mockContainer);
 
         $this->assertTrue($def->hasTag('tags.handlers.magic'));
-        $this->assertEquals([DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null], $def->getTag('tags.handlers.magic'));
+        $this->assertEquals(['priority' => null, 'priority.method' => null], $def->getTag('tags.handlers.magic'));
         $this->assertEquals(0, $def->getTagPriority('tags.handlers.magic'));
-        $this->assertEquals(['tags.handlers.magic' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null]], $def->getTags());
+        $this->assertEquals(['tags.handlers.magic' => ['priority' => null, 'priority.method' => null]], $def->getTags());
     }
 
     public function testTagsByPhpAttributes(): void
@@ -136,22 +134,22 @@ class TagTest extends TestCase
         $def->setContainer($mockContainer);
 
         $this->assertTrue($def->hasTag('tags.security'));
-        $this->assertEquals([DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null], $def->getTag('tags.security'));
+        $this->assertEquals(['priority' => null], $def->getTag('tags.security'));
         $this->assertNull($def->getTagPriority('tags.security'));
 
         $this->assertTrue($def->hasTag('tags.handlers.one'));
-        $this->assertEquals([DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => 100, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null, 'validated' => true], $def->getTag('tags.handlers.one'));
+        $this->assertEquals(['priority' => 100, 'priority.method' => null, 'validated' => true], $def->getTag('tags.handlers.one'));
         $this->assertEquals(100, $def->getTagPriority('tags.handlers.one'));
 
         $this->assertTrue($def->hasTag('tags.validator.two'));
-        $this->assertEquals([DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null, 'login' => 'required|min:5'], $def->getTag('tags.validator.two'));
+        $this->assertEquals(['priority' => null, 'priority.method' => null, 'login' => 'required|min:5'], $def->getTag('tags.validator.two'));
         $this->assertEquals(0, $def->getTagPriority('tags.validator.two'));
 
         $this->assertEquals(
             [
-                'tags.security' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null],
-                'tags.handlers.one' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => 100, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null, 'validated' => true],
-                'tags.validator.two' => [DiTaggedDefinitionInterface::TAG_PRIORITY_KEY => null, DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => null, 'login' => 'required|min:5'],
+                'tags.security' => ['priority' => null],
+                'tags.handlers.one' => ['priority' => 100, 'priority.method' => null, 'validated' => true],
+                'tags.validator.two' => ['priority' => null, 'priority.method' => null, 'login' => 'required|min:5'],
             ],
             $def->getTags()
         );
@@ -181,7 +179,7 @@ class TagTest extends TestCase
 
         $mockContainer = $this->createMock(DiContainerInterface::class);
         $def = (new DiDefinitionAutowire(TaggedClassBindTagOne::class))
-            ->bindTag('tags.handler-one', [DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY => $priorityTagMethod])
+            ->bindTag('tags.handler-one', ['priority.method' => $priorityTagMethod])
             ->setContainer($mockContainer)
         ;
 
