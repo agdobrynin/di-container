@@ -107,22 +107,12 @@ trait TagsOnObjectDefinitionTrait
         $priorityMethod = $this->getTag($name)[DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY] ?? null;
 
         if (null !== $priorityMethod) {
-            if (!is_string($priorityMethod) || '' === trim($priorityMethod)) {
-                if (array_key_exists(DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY, $this->tagsByAttribute[$name] ?? [])) {
-                    $messageWherePriorityMethodDefined = sprintf('the parameter $priorityMethod via the php attribute %s', Tag::class);
-                } else {
-                    $messageWherePriorityMethodDefined = sprintf('value with key "%s" into the $options parameter pass via method %s::bindTag()', DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY, DiDefinitionTagArgumentInterface::class);
-                }
-
-                $message = sprintf('The priority method must be a non-empty string, but the type passed is "%s". The name of the priority method is specified by %s.', get_debug_type($priorityMethod), $messageWherePriorityMethodDefined);
-
-                throw $this->definitionException($name, $message);
-            }
+            $this->assertValidPriorityMethod($priorityMethod, $name);
 
             return $this->getTagPriorityFromMethod($priorityMethod, $name, 'priority method', $context, true);
         }
 
-        if ($context instanceof TagMetadataResolver && null !== $context->priorityDefaultMethod && '' !== $context->priorityDefaultMethod) {
+        if ($context instanceof TagMetadataResolver && null !== $context->priorityDefaultMethod && '' !== trim($context->priorityDefaultMethod)) {
             return $this->getTagPriorityFromMethod($context->priorityDefaultMethod, $name, 'default priority method', $context, false);
         }
 
@@ -175,15 +165,43 @@ trait TagsOnObjectDefinitionTrait
         return $this->container;
     }
 
-    private function definitionException(string $tagName, string $exceptionMessage, ?Throwable $e = null): DiDefinitionException
+    private function definitionException(string $tag, string $exceptionMessage, ?Throwable $e = null): DiDefinitionException
     {
         return new DiDefinitionException(
-            sprintf('%s Cannot get priority for tag name "%s" on class %s', $exceptionMessage, $tagName, $this->getDefinitionIdentifier()),
+            sprintf('%s Cannot get priority for tag name "%s" on class %s.', $exceptionMessage, $tag, $this->getDefinitionIdentifier()),
             previous: $e,
         );
     }
 
     /**
+     * @phpstan-assert non-empty-string $priorityMethod
+     */
+    private function assertValidPriorityMethod(mixed $priorityMethod, string $tag): void
+    {
+        if (is_string($priorityMethod) && '' !== trim($priorityMethod)) {
+            return;
+        }
+
+        $definedVia = array_key_exists(DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY, $this->tagsByAttribute[$tag] ?? [])
+            ? sprintf('the parameter $priorityMethod via the PHP attribute %s', Tag::class)
+            : sprintf('the value with key "%s" in the $options parameter passed via method %s::bindTag()', DiTaggedObjectDefinitionInterface::TAG_PRIORITY_METHOD_KEY, DiDefinitionTagArgumentInterface::class);
+
+        $actualValue = is_string($priorityMethod)
+            ? 'an empty string'
+            : sprintf('"%s"', get_debug_type($priorityMethod));
+
+        throw $this->definitionException(
+            $tag,
+            sprintf(
+                'The priority method must be a non-empty string, got %s. The name of the priority method is specified by %s.',
+                $actualValue,
+                $definedVia,
+            ),
+        );
+    }
+
+    /**
+     * @param non-empty-string $method
      * @param non-empty-string $tag
      *
      * @return null|int|non-empty-string
