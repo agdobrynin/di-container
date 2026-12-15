@@ -96,12 +96,17 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
         );
     }
 
-    public static function cannotExecMethodGettingItemId(string $containerIdentifier, string $tag, string $metadataName, Throwable $e): self
+    /**
+     * @param array{string, string} $callable
+     */
+    public static function cannotExecMethodGettingItemId(string $containerIdentifier, string $tag, string $metadataName, array $callable, Throwable $e): self
     {
         return new self(
             sprintf(
-                '%s. Cannot invoke method from metadata "%s" to resolve the identifier for tagged container entry "%s".',
+                '%s. Cannot invoke method "%s::%s()" from metadata "%s" to resolve the identifier for tagged container entry "%s".',
                 self::prefixMsg($tag),
+                $callable[0],
+                $callable[1],
                 $metadataName,
                 $containerIdentifier,
             ),

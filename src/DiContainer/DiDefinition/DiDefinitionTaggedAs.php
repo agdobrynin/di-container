@@ -264,7 +264,7 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
                         $context->resolveMetadata($taggedAs, $this->tag),
                     );
                 } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface|UnexpectedValueException $e) {
-                    throw ExTaggedAs::cannotExecMethodGettingItemId($containerIdentifier, $this->tag, $this->key, $e);
+                    throw ExTaggedAs::cannotExecMethodGettingItemId($containerIdentifier, $this->tag, $this->key, $callableGetItemId, $e);
                 }
             }
         }
