@@ -109,12 +109,16 @@ trait TagsTrait
             return $resolvedPriority;
         }
 
+        $actualValue = is_string($resolvedPriority)
+            ? 'an empty string'
+            : 'type "'.get_debug_type($resolvedPriority).'"';
+
         throw new DiDefinitionException(
             sprintf(
-                'Failed to set the priority for the tag name "%s". The priority is represented by the placeholder "%s". The priority value must be a non-empty string, an integer, or null. Got: "%s".',
+                'Failed to set the priority for the tag name "%s". The priority is represented by the placeholder "%s". The priority value must be a non-empty string, an integer, or null, got %s.',
                 $name,
                 $priority,
-                get_debug_type($resolvedPriority),
+                $actualValue,
             ),
         );
     }
