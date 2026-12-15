@@ -8,13 +8,18 @@ use Generator;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionValue;
+use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
+use Kaspi\DiContainer\Exception\DiDefinitions\DiDefinitionTaggedAsException;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
+use Kaspi\DiContainer\Parameters\AbstractSourceParameters;
+use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
 use Kaspi\DiContainer\Traits\TagsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Tests\TaggedAsKeys\Fixtures\Failed\Foo;
 use Tests\TaggedAsKeys\Fixtures\OptionKeyReturnEmptyString;
@@ -29,6 +34,10 @@ use function Kaspi\DiContainer\diValue;
 #[CoversClass(DiDefinitionTaggedAs::class)]
 #[CoversClass(DiDefinitionValue::class)]
 #[CoversClass(TagsTrait::class)]
+#[CoversClass(DiDefinitionTaggedAsException::class)]
+#[UsesClass(TagMetadataResolver::class)]
+#[UsesClass(AbstractSourceParameters::class)]
+#[UsesClass(ImmediateSourceParameters::class)]
 class KeyExceptionTest extends TestCase
 {
     private ?object $container;
@@ -36,6 +45,11 @@ class KeyExceptionTest extends TestCase
     protected function setUp(): void
     {
         $this->container = $this->createMock(DiContainerInterface::class);
+        $params = new ImmediateSourceParameters();
+        $this->container
+            ->method('parameters')
+            ->willReturn($params)
+        ;
     }
 
     protected function tearDown(): void
@@ -73,7 +87,7 @@ class KeyExceptionTest extends TestCase
     public function testKeyOptionIsNonEmptyString(DiDefinitionTaggedAs $taggedAs, array $getDefinitions): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('The value of option name "key_srv" must be non-empty string.');
+        $this->expectExceptionMessage('The metadata "key_srv" for container entry "srv.one" must be a non-empty string');
 
         $this->container->expects(self::once())
             ->method('findTaggedDefinitions')
@@ -111,7 +125,7 @@ class KeyExceptionTest extends TestCase
     public function testKeyOptionFromMethod(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('Cannot get key for tag "tags.one"');
+        $this->expectExceptionMessage('Cannot invoke method "Tests\TaggedAsKeys\Fixtures\OptionKeyReturnEmptyString::getKeyEmpty()"');
 
         $this->container->expects(self::once())
             ->method('findTaggedDefinitions')
@@ -133,7 +147,7 @@ class KeyExceptionTest extends TestCase
     public function testKeyFromMethodFailed(DiDefinitionTaggedAs $taggedAs, array $getDefinitions): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('Cannot get key for tag "tags.one" via method');
+        $this->expectExceptionMessage('must exist and be public static');
 
         $this->container->expects(self::once())
             ->method('findTaggedDefinitions')

@@ -18,6 +18,7 @@ use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\LazyDefinitionIterator;
+use Kaspi\DiContainer\Parameters\AbstractSourceParameters;
 use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
 use Kaspi\DiContainer\SourceDefinitions\AbstractSourceDefinitionsMutable;
 use Kaspi\DiContainer\SourceDefinitions\ImmediateSourceDefinitionsMutable;
@@ -26,6 +27,7 @@ use Kaspi\DiContainer\Traits\FreezeTrait;
 use Kaspi\DiContainer\Traits\TagsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Tests\TaggedAsKeys\Fixtures\One;
@@ -58,6 +60,7 @@ use function Kaspi\DiContainer\diTaggedAs;
 #[CoversClass(FreezeTrait::class)]
 #[CoversClass(TaggedAsItem::class)]
 #[CoversClass(TagMetadataResolver::class)]
+#[UsesClass(AbstractSourceParameters::class)]
 class KeyThroughContainerAsPhpDefinitionTest extends TestCase
 {
     public function testNotLazyKeyAsString(): void
