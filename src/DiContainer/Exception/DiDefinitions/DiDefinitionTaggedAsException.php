@@ -43,7 +43,7 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
     {
         return new self(
             sprintf(
-                '%s. The metadata "%s" for container entry "%s" must be a non-empty string, got "%s".',
+                '%s. The metadata "%s" for container entry "%s" must be a non-empty string, got %s.',
                 self::prefixMsg($tag),
                 $metadataName,
                 $containerIdentifier,
@@ -71,7 +71,7 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
         return new self(
             sprintf(
                 '%s. The resolved value for placeholder "%s" in metadata "%s" for the container entry "%s"'
-                .' must be a non-empty string, got "%s".',
+                .' must be a non-empty string, got %s.',
                 self::prefixMsg($tag),
                 $placeholder,
                 $metadataName,
@@ -152,7 +152,7 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
             sprintf(
                 '%s. The resolved value for placeholder "%s"'
                 .' passed via the $keyDefaultMethod parameter to "%s::__construct()"'
-                .' must be a non-empty string, got "%s".',
+                .' must be a non-empty string, got %s.',
                 self::prefixMsg($tag),
                 $keyDefaultMethodPlaceholder,
                 DiDefinitionTaggedAs::class,
@@ -170,6 +170,6 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
     {
         return is_string($metadataValue)
             ? 'an empty string'
-            : 'type '.get_debug_type($metadataValue);
+            : 'type "'.get_debug_type($metadataValue).'"';
     }
 }
