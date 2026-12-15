@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kaspi\DiContainer\DiDefinition\Tags;
 
+use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionTagArgumentInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
@@ -16,6 +17,7 @@ use const Kaspi\DiContainer\TAG_PRIORITY_METHOD;
  * @internal
  *
  * @phpstan-import-type ArraySourceParameterType from SourceParametersMutableInterface
+ * @phpstan-import-type TagOptions from DiDefinitionTagArgumentInterface
  */
 final class TagMetadataResolver
 {
@@ -32,16 +34,28 @@ final class TagMetadataResolver
      * @throws ParameterExceptionInterface
      * @throws ParameterNotFoundExceptionInterface
      */
-    public function resolveMetadata(DiTaggedDefinitionInterface $definition, string $tag): array
+    public function resolveMetadataForMethod(DiTaggedDefinitionInterface $definition, string $tag): array
+    {
+        $metadata = self::metadataForMethod($definition, $tag);
+
+        return $this->parameters->resolveValue($metadata);
+    }
+
+    /**
+     * @param non-empty-string $tag
+     *
+     * @return TagOptions
+     */
+    public static function metadataForMethod(DiTaggedDefinitionInterface $definition, string $tag): array
     {
         $metadata = $definition->getTag($tag);
 
-        if ([] === $metadata || null === $metadata) {
+        if (null === $metadata) {
             return [];
         }
 
         unset($metadata[TAG_PRIORITY], $metadata[TAG_PRIORITY_METHOD]);
 
-        return $this->parameters->resolveValue($metadata);
+        return $metadata;
     }
 }
