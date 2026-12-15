@@ -11,7 +11,7 @@ use Throwable;
 use UnitEnum;
 
 /**
- * @phpstan-type ArraySourceParameterType array<array-key, null|scalar|UnitEnum>
+ * @phpstan-type ArraySourceParameterType array<array-key, null|scalar|UnitEnum|array<array-key, null|scalar|UnitEnum>>
  * @phpstan-type SourceParameterType null|scalar|UnitEnum|ArraySourceParameterType
  */
 interface SourceParametersMutableInterface extends ResetInterface
