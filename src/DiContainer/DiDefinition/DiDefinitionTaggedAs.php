@@ -318,7 +318,7 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
         if (!is_string($itemIdentifier) || '' === trim($itemIdentifier)) {
             $actualValue = is_string($itemIdentifier)
                 ? 'an empty string'
-                : 'type '.get_debug_type($itemIdentifier);
+                : 'type "'.get_debug_type($itemIdentifier).'"';
 
             throw new UnexpectedValueException(sprintf('Method "%s::%s()" must return a non-empty string, %s returned', $callable[0], $callable[1], $actualValue));
         }
