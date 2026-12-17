@@ -8,6 +8,7 @@ use Generator;
 use Kaspi\DiContainer\Attributes\Tag;
 use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
+use Kaspi\DiContainer\Exception\DiDefinitions\TagsException;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionTagArgumentInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
@@ -111,7 +112,11 @@ trait TagsOnObjectDefinitionTrait
         $priorityMethod = $this->getTag($name)[TAG_PRIORITY_METHOD] ?? null;
 
         if (null !== $priorityMethod) {
-            $this->assertValidPriorityMethod($priorityMethod, $name);
+            if (!is_string($priorityMethod) || '' === trim($priorityMethod)) {
+                throw array_key_exists(TAG_PRIORITY_METHOD, $this->tagsByAttribute[$name] ?? [])
+                    ? TagsException::priorityMethodInvalidTypeByTagAttr($name, $priorityMethod)
+                    : TagsException::priorityMethodInvalidTypeByBindTag($name, $priorityMethod);
+            }
 
             return $this->getTagPriorityFromMethod($priorityMethod, $name, 'priority method', $context, true);
         }
@@ -174,33 +179,6 @@ trait TagsOnObjectDefinitionTrait
         return new DiDefinitionException(
             sprintf('%s Cannot get priority for tag name "%s" on class %s.', $exceptionMessage, $tag, $this->getDefinitionIdentifier()),
             previous: $e,
-        );
-    }
-
-    /**
-     * @phpstan-assert non-empty-string $priorityMethod
-     */
-    private function assertValidPriorityMethod(mixed $priorityMethod, string $tag): void
-    {
-        if (is_string($priorityMethod) && '' !== trim($priorityMethod)) {
-            return;
-        }
-
-        $definedVia = array_key_exists(TAG_PRIORITY_METHOD, $this->tagsByAttribute[$tag] ?? [])
-            ? sprintf('the parameter $priorityMethod via the PHP attribute %s', Tag::class)
-            : sprintf('the value with key "%s" in the $options parameter passed via method %s::bindTag()', TAG_PRIORITY_METHOD, DiDefinitionTagArgumentInterface::class);
-
-        $actualValue = is_string($priorityMethod)
-            ? 'an empty string'
-            : sprintf('"%s"', get_debug_type($priorityMethod));
-
-        throw $this->definitionException(
-            $tag,
-            sprintf(
-                'The priority method must be a non-empty string, got %s. The name of the priority method is specified by %s.',
-                $actualValue,
-                $definedVia,
-            ),
         );
     }
 
@@ -297,15 +275,12 @@ trait TagsOnObjectDefinitionTrait
      */
     private function resolveTagMetadata(string $tag, array $callable, string $humanReadableMethodDescription, mixed $context): array
     {
-        $tagMetadata = $this->getTag($tag) ?? [];
-        unset($tagMetadata[TAG_PRIORITY], $tagMetadata[TAG_PRIORITY_METHOD]);
-
         if (!$context instanceof TagMetadataResolver) {
-            return $tagMetadata;
+            return TagMetadataResolver::metadataForMethod($this, $tag);
         }
 
         try {
-            return $context->parameters->resolveValue($tagMetadata);
+            return $context->resolveMetadataForMethod($this, $tag);
         } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
             $message = sprintf(
                 'An error occurred while resolving tag metadata for callable type [\'%s\', \'%s\'] used as a %s.',

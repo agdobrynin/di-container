@@ -21,9 +21,14 @@ use const Kaspi\DiContainer\TAG_PRIORITY_METHOD;
  */
 final class TagMetadataResolver
 {
+    /**
+     * @param null|non-empty-string $priorityDefaultMethod valid string for method name
+     * @param non-empty-string      $entryId               entry container identifier
+     */
     public function __construct(
         public readonly SourceParametersMutableInterface $parameters,
         public readonly ?string $priorityDefaultMethod,
+        public readonly string $entryId,
     ) {}
 
     /**
