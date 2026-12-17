@@ -122,7 +122,7 @@ class KeyTest extends TestCase
     public function testGetKeyByMethodFailReturn(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('Cannot invoke method "Tests\TaggedAsKeys\Fixtures\One::getKeyFail()" from metadata "key.my_key"');
+        $this->expectExceptionMessage('the method "Tests\TaggedAsKeys\Fixtures\One::getKeyFail()" must return a non-empty string, type "array" returned.');
 
         $this->container->expects(self::once())
             ->method('findTaggedDefinitions')
@@ -142,7 +142,7 @@ class KeyTest extends TestCase
     public function testGetKeyByMethodFailMethodNotExist(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('Method "Tests\TaggedAsKeys\Fixtures\One::nonExistMethod()" must exist and be public static');
+        $this->expectExceptionMessage('got "self::nonExistMethod"');
 
         $this->container->expects(self::once())
             ->method('findTaggedDefinitions')

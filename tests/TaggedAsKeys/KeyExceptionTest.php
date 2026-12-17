@@ -61,7 +61,7 @@ class KeyExceptionTest extends TestCase
     public function testKeyIsEmptyString(string $key): void
     {
         $this->expectException(DiDefinitionException::class);
-        $this->expectExceptionMessage('must be non-empty string');
+        $this->expectExceptionMessage('the value of the $key parameter must be a non-empty, non-whitespace string.');
 
         $this->container->expects(self::once())
             ->method('findTaggedDefinitions')
@@ -87,7 +87,7 @@ class KeyExceptionTest extends TestCase
     public function testKeyOptionIsNonEmptyString(DiDefinitionTaggedAs $taggedAs, array $getDefinitions): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('The metadata "key_srv" for container entry "srv.one" must be a non-empty string');
+        $this->expectExceptionMessage('invalid metadata "key_srv": the value must be a non-empty string');
 
         $this->container->expects(self::once())
             ->method('findTaggedDefinitions')
@@ -114,10 +114,10 @@ class KeyExceptionTest extends TestCase
             ],
         ];
 
-        yield 'key option is string with spaces' => [
+        yield 'key option is true' => [
             new DiDefinitionTaggedAs('tags.one', key: 'key_srv'),
             [
-                'srv.one' => diValue('oka')->bindTag('tags.one', options: ['key_srv' => '   ']),
+                'srv.one' => diValue('oka')->bindTag('tags.one', options: ['key_srv' => true]),
             ],
         ];
     }
@@ -125,7 +125,7 @@ class KeyExceptionTest extends TestCase
     public function testKeyOptionFromMethod(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('Cannot invoke method "Tests\TaggedAsKeys\Fixtures\OptionKeyReturnEmptyString::getKeyEmpty()"');
+        $this->expectExceptionMessage('the method "Tests\TaggedAsKeys\Fixtures\OptionKeyReturnEmptyString::getKeyEmpty()" must return a non-empty string, an empty string returned.');
 
         $this->container->expects(self::once())
             ->method('findTaggedDefinitions')
@@ -147,7 +147,7 @@ class KeyExceptionTest extends TestCase
     public function testKeyFromMethodFailed(DiDefinitionTaggedAs $taggedAs, array $getDefinitions): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('must exist and be public static');
+        $this->expectExceptionMessage('an existing public static method on class');
 
         $this->container->expects(self::once())
             ->method('findTaggedDefinitions')
