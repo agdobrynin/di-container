@@ -112,14 +112,14 @@ class TagPriorityTest extends TestCase
     }
 
     #[DataProvider('dataProviderPlaceholderInPriorityFailed')]
-    public function testPlaceholderInPriorityOnNonObjectDefinitionFailed(string $priority, mixed $context): void
+    public function testPlaceholderInPriorityOnNonObjectDefinitionFailed(string $priority, mixed $context, string $expectCauseBy): void
     {
         $class = new class {
             use TagsTrait;
         };
 
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('Cannot resolve placeholder "'.$priority.'" for the priority of the container entry with identifier "foo" and tag "foo".');
+        $this->expectExceptionMessage('The container entry with identifier "services.foo" and tag "foo" has an invalid priority: '.$expectCauseBy);
 
         $class->bindTag('foo', priority: $priority);
         $class->getTagPriority('foo', $context);
@@ -137,26 +137,30 @@ class TagPriorityTest extends TestCase
             'param.unsupported' => new stdClass(),
         ]);
 
-        $context = new TagMetadataResolver($containerParameters, null, 'foo');
+        $context = new TagMetadataResolver($containerParameters, null, 'services.foo');
 
         yield 'exist parameter has sub placeholder for undefined parameter' => [
             '{foo.string}',
             $context,
+            'Container parameter not found when resolving placeholder',
         ];
 
         yield 'circular reference' => [
             '{foo.circular}',
             $context,
+            'An error occurred while resolving a container parameter',
         ];
 
         yield 'fail concatenate' => [
             '{foo.fail_concatenate}',
             $context,
+            'An error occurred while resolving a container parameter',
         ];
 
         yield 'unsupported parameter type' => [
             '{param.unsupported}',
             $context,
+            'An error occurred while resolving a container parameter',
         ];
     }
 
@@ -168,7 +172,7 @@ class TagPriorityTest extends TestCase
         };
 
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('The container entry with identifier "foo" has an invalid resolved priority for tag "foo". The priority value (represented by the placeholder "'.$priority.'") must be a non-empty string, an integer, or null, got '.$gotType);
+        $this->expectExceptionMessage('The container entry with identifier "services.foo" and tag "foo" has an invalid priority: The priority must be a non-empty string, an integer, or null, got '.$gotType);
 
         $class->bindTag('foo', priority: $priority);
         $class->getTagPriority('foo', $context);
@@ -182,18 +186,18 @@ class TagPriorityTest extends TestCase
             'foo.empty-string' => '',
         ]);
 
-        $context = new TagMetadataResolver($containerParameters, null, 'foo');
+        $context = new TagMetadataResolver($containerParameters, null, 'services.foo');
 
         yield 'placeholder resolved as ENUM' => [
             '{foo.enum}',
             $context,
-            'type "'.FooEnum::class.'"',
+            '"'.FooEnum::class.'"',
         ];
 
         yield 'placeholder resolved as bool' => [
             '{foo.bool}',
             $context,
-            'type "bool"',
+            '"bool"',
         ];
 
         yield 'placeholder resolved as empty string' => [
