@@ -66,6 +66,8 @@ final class TagsException extends DiDefinitionException
         );
     }
 
+    // TODO The code below hasn’t been refactored yet!
+
     public static function priorityMethodInvalidTypeByBindTag(string $tag, mixed $priorityMethod): self
     {
         return new self(
