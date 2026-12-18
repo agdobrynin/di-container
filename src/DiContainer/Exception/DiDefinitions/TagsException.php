@@ -12,7 +12,6 @@ use Throwable;
 
 use function get_debug_type;
 use function is_string;
-use function lcfirst;
 use function rtrim;
 use function sprintf;
 
@@ -60,9 +59,10 @@ final class TagsException extends DiDefinitionException
                 .'The priority was specified via placeholder "%s".',
                 $entryId,
                 $tag,
-                lcfirst(rtrim($e->getMessage(), '.')),
+                rtrim(self::causeBy($e), '.'),
                 $placeholder,
-            )
+            ),
+            previous: $e,
         );
     }
 
@@ -134,6 +134,19 @@ final class TagsException extends DiDefinitionException
                 self::nonEmptyStringOrType($resolvedPriority),
             )
         );
+    }
+
+    private static function causeBy(Throwable $e): string
+    {
+        if ($e instanceof ParameterNotFoundExceptionInterface) {
+            return 'Container parameter not found when resolving placeholder.';
+        }
+
+        if ($e instanceof ParameterExceptionInterface) {
+            return 'An error occurred while resolving a container parameter.';
+        }
+
+        return $e->getMessage();
     }
 
     private static function nonEmptyStringOrType(mixed $metadataValue): string
