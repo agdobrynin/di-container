@@ -8,23 +8,24 @@ use Kaspi\DiContainer\Attributes\Tag;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
+use Throwable;
 
 use function get_debug_type;
 use function is_string;
+use function lcfirst;
+use function rtrim;
 use function sprintf;
 
 use const Kaspi\DiContainer\TAG_PRIORITY_METHOD;
 
 /**
- * Formatted exceptions for traits associated with tagged definitions.
+ * @internal
+ *
+ * Formatted exceptions for traits associated with tagged definitions
  */
 final class TagsException extends DiDefinitionException
 {
-    /**
-     * @param non-empty-string      $tag
-     * @param null|non-empty-string $entryId
-     */
-    public static function priorityInvalidType(string $tag, mixed $priority, ?string $entryId): self
+    public static function priorityInvalidType(string $tag, ?string $entryId, mixed $priority): self
     {
         if (null === $entryId) {
             return new self(
@@ -38,10 +39,29 @@ final class TagsException extends DiDefinitionException
 
         return new self(
             sprintf(
-                'The container entry with identifier "%s" has invalid priority for tag "%s". The priority must be a non-empty string, an integer, or null, got %s.',
+                'The container entry with identifier "%s" and tag "%s" has an invalid priority: '
+                .'the priority must be a non-empty string, an integer, or null, got %s.',
                 $entryId,
                 $tag,
                 self::nonEmptyStringOrType($priority),
+            )
+        );
+    }
+
+    public static function resolvePriorityInvalidType(
+        string $tag,
+        string $entryId,
+        string $placeholder,
+        Throwable $e
+    ): self {
+        return new self(
+            sprintf(
+                'The container entry with identifier "%s" and tag "%s" has an invalid priority: %s. '
+                .'The priority was specified via placeholder "%s".',
+                $entryId,
+                $tag,
+                lcfirst(rtrim($e->getMessage(), '.')),
+                $placeholder,
             )
         );
     }

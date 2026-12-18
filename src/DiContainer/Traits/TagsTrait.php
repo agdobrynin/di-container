@@ -11,7 +11,9 @@ use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionTagArgumentInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
+use UnexpectedValueException;
 
+use function get_debug_type;
 use function is_int;
 use function is_string;
 use function sprintf;
@@ -79,7 +81,7 @@ trait TagsTrait
                 ? $context->entryId
                 : null;
 
-            throw TagsException::priorityInvalidType($name, $priority, $entryId);
+            throw TagsException::priorityInvalidType($name, $entryId, $priority);
         }
 
         if (!$context instanceof TagMetadataResolver) {
@@ -88,15 +90,21 @@ trait TagsTrait
 
         try {
             $resolvedPriority = $context->parameters->resolveValue($priority);
-        } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
-            throw TagsException::cannotResolvePlaceholder($name, $priority, 'priority', $context->entryId, $e);
-        }
 
-        if (null === $resolvedPriority || is_int($resolvedPriority)
-            || (is_string($resolvedPriority) && '' !== $resolvedPriority)) {
-            return $resolvedPriority;
-        }
+            if (null === $resolvedPriority || is_int($resolvedPriority)
+                || (is_string($resolvedPriority) && '' !== $resolvedPriority)) {
+                return $resolvedPriority;
+            }
 
-        throw TagsException::unsupportedTypeOfPriority($name, $priority, $resolvedPriority, $context->entryId);
+            $gotType = '' === $resolvedPriority
+                ? 'an empty string'
+                : '"'.get_debug_type($resolvedPriority).'"';
+
+            throw new UnexpectedValueException(
+                sprintf('The priority must be a non-empty string, an integer, or null, got %s', $gotType)
+            );
+        } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface|UnexpectedValueException $e) {
+            throw TagsException::resolvePriorityInvalidType($name, $context->entryId, $priority, $e);
+        }
     }
 }
