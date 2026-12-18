@@ -64,7 +64,7 @@ class TaggedByTest extends TestCase
     {
         $definitions = static function () {
             yield diAutowire(RuleA::class)
-                ->bindTag(name: 'tags.rules', options: ['priority' => 10])
+                ->bindTag(name: 'tags.rules', priority: 10)
             ;
 
             yield diAutowire(RuleB::class)
@@ -72,7 +72,7 @@ class TaggedByTest extends TestCase
             ;
 
             yield diAutowire(RuleC::class)
-                ->bindTag(name: 'tags.rules', options: ['priority' => 100])
+                ->bindTag(name: 'tags.rules', priority: 100)
             ;
 
             yield diAutowire(SrvRules::class)

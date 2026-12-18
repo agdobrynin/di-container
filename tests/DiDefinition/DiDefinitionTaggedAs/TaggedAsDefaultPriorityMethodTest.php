@@ -10,19 +10,21 @@ use Kaspi\DiContainer\Attributes\Tag;
 use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
+use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
+use Kaspi\DiContainer\Interfaces\SourceParametersMutableInterface;
 use Kaspi\DiContainer\Traits\TagsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Tests\DiDefinition\DiDefinitionTaggedAs\Fixtures\DefaultPriorityMethodWrong\Baz;
 use Tests\DiDefinition\DiDefinitionTaggedAs\Fixtures\DefaultPriorityMethodWrong\Foo;
 
 use function Kaspi\DiContainer\diAutowire;
-use function preg_quote;
 
 /**
  * @internal
@@ -35,6 +37,7 @@ use function preg_quote;
 #[CoversClass(DiDefinitionTaggedAs::class)]
 #[CoversClass(TagsTrait::class)]
 #[CoversClass(TaggedAsItem::class)]
+#[UsesClass(TagMetadataResolver::class)]
 class TaggedAsDefaultPriorityMethodTest extends TestCase
 {
     /**
@@ -44,7 +47,15 @@ class TaggedAsDefaultPriorityMethodTest extends TestCase
     public function testGetDefaultPriorityMethodWrongWithPhpAttribute(string $tagName, array $definitions, string $method): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessageMatches('/Cannot get priority for tag name "'.preg_quote($tagName).'" on class.+Caused by: The return type must be of type "int\|string\|null"/');
+        $this->expectExceptionMessage('default priority method must return type int, non-empty-string or null');
+
+        $paramsMock = $this->createMock(SourceParametersMutableInterface::class);
+        $paramsMock->method('resolveValue')
+            ->willReturnMap([
+                [$method, $method],
+                [[], []],
+            ])
+        ;
 
         $container = $this->createMock(DiContainerInterface::class);
         $container->method('getConfig')->willReturn(
@@ -52,6 +63,7 @@ class TaggedAsDefaultPriorityMethodTest extends TestCase
                 useAttribute: true,
             )
         );
+        $container->method('parameters')->willReturn($paramsMock);
 
         $container->method('findTaggedDefinitions')
             ->with($tagName)

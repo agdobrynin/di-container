@@ -9,11 +9,15 @@ use Kaspi\DiContainer\Attributes\Tag;
 use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
+use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\LazyDefinitionIterator;
+use Kaspi\DiContainer\Parameters\AbstractSourceParameters;
+use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
 use Kaspi\DiContainer\Traits\TagsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Tests\TaggedAsKeys\Fixtures\Attributes\One;
 use Tests\TaggedAsKeys\Fixtures\Attributes\Two;
@@ -29,6 +33,9 @@ use Tests\TaggedAsKeys\Fixtures\Attributes\Two;
 #[CoversClass(LazyDefinitionIterator::class)]
 #[CoversClass(TagsTrait::class)]
 #[CoversClass(TaggedAsItem::class)]
+#[CoversClass(TagMetadataResolver::class)]
+#[UsesClass(AbstractSourceParameters::class)]
+#[UsesClass(ImmediateSourceParameters::class)]
 class KeyOverrideTest extends TestCase
 {
     private ?object $container;
@@ -36,6 +43,10 @@ class KeyOverrideTest extends TestCase
     protected function setUp(): void
     {
         $this->container = $this->createMock(DiContainerInterface::class);
+        $params = new ImmediateSourceParameters();
+        $this->container->method('parameters')
+            ->willReturn($params)
+        ;
     }
 
     protected function tearDown(): void

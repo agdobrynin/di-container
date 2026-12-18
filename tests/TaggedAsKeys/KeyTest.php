@@ -10,13 +10,18 @@ use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionValue;
+use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
+use Kaspi\DiContainer\Exception\DiDefinitions\DiDefinitionTaggedAsException;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\LazyDefinitionIterator;
+use Kaspi\DiContainer\Parameters\AbstractSourceParameters;
+use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
 use Kaspi\DiContainer\Traits\TagsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Tests\TaggedAsKeys\Fixtures\One;
 use Tests\TaggedAsKeys\Fixtures\Two;
@@ -38,6 +43,10 @@ use function Kaspi\DiContainer\diValue;
 #[CoversClass(DiDefinitionValue::class)]
 #[CoversClass(TagsTrait::class)]
 #[CoversClass(TaggedAsItem::class)]
+#[CoversClass(DiDefinitionTaggedAsException::class)]
+#[UsesClass(TagMetadataResolver::class)]
+#[UsesClass(AbstractSourceParameters::class)]
+#[UsesClass(ImmediateSourceParameters::class)]
 class KeyTest extends TestCase
 {
     private ?object $container;
@@ -45,6 +54,10 @@ class KeyTest extends TestCase
     protected function setUp(): void
     {
         $this->container = $this->createMock(DiContainerInterface::class);
+        $params = new ImmediateSourceParameters();
+        $this->container->method('parameters')
+            ->willReturn($params)
+        ;
     }
 
     protected function tearDown(): void
@@ -109,7 +122,7 @@ class KeyTest extends TestCase
     public function testGetKeyByMethodFailReturn(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('Cannot get key for tag "tags.one" via method');
+        $this->expectExceptionMessage('the method "Tests\TaggedAsKeys\Fixtures\One::getKeyFail()" must return a non-empty string, type "array" returned.');
 
         $this->container->expects(self::once())
             ->method('findTaggedDefinitions')
@@ -129,7 +142,7 @@ class KeyTest extends TestCase
     public function testGetKeyByMethodFailMethodNotExist(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('Cannot get key for tag "tags.one" via method');
+        $this->expectExceptionMessage('got "self::nonExistMethod"');
 
         $this->container->expects(self::once())
             ->method('findTaggedDefinitions')
