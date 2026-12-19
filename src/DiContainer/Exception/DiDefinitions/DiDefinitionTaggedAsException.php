@@ -10,6 +10,7 @@ use Kaspi\DiContainer\Exception\DiDefinitionException;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
 use Throwable;
+use UnexpectedValueException;
 
 use function get_debug_type;
 use function is_string;
@@ -40,7 +41,7 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
         string $tag,
         string $metadataName,
         mixed $metadataValue,
-        ?string $placeholder = null,
+        ?string $placeholder,
     ): self {
         $placeHolderMessage = null !== $placeholder
             ? sprintf(' The metadata "%s" was resolved from placeholder "%s".', $metadataName, $placeholder)
@@ -53,75 +54,87 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
                 $entryId,
                 $tag,
                 $metadataName,
-                self::nonEmptyStringOrType($metadataValue),
+                self::gotType($metadataValue),
                 $placeHolderMessage,
             )
         );
     }
 
-    public static function invalidMetadata(string $entryId, string $tag, Throwable $e): self
-    {
+    public static function invalidMetadata(
+        string $entryId,
+        string $tag,
+        ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e
+    ): self {
         return new self(
             sprintf(
-                'The container entry with identifier "%s" and tag "%s" has invalid metadata: %s',
+                'The container entry with identifier "%s" and tag "%s" has invalid metadata: %s.',
                 $entryId,
                 $tag,
-                self::metadataCauseBy($e),
+                self::causedByMessage($e),
             ),
             previous: $e
         );
     }
 
-    public static function methodGettingItemId(
+    public static function keyMethodNotFound(
         string $entryId,
         string $tag,
         string $metadataName,
         string $metadataValue,
-        string $placeholder,
-        string $classString
+        string $callableName,
+        ?string $placeholder,
     ): self {
-        $placeHolderMessage = $metadataValue !== $placeholder
+        $placeHolderMessage = null !== $placeholder
             ? sprintf(' The metadata value was resolved from placeholder "%s".', $placeholder)
             : '';
 
         return new self(
             sprintf(
-                'The container entry with identifier "%s" with tag "%s" has invalid metadata "%s": '
-                .'the method name for getting the collection item identifier must be a string in the format "self::methodName", '
-                .'where "methodName" is an existing public static method on class "%s", got "%s".%s',
+                'The container entry with identifier "%s" and tag "%s" has invalid metadata "%s": '
+                .'the method for getting the collection item identifier must exist and be public and static, got "%s()".%s '
+                .'The metadata value "%s" must be a string in the format "self::methodName", '
+                .'where "methodName" is an existing public static method.',
                 $entryId,
                 $tag,
                 $metadataName,
-                $classString,
-                $metadataValue,
+                $callableName,
                 $placeHolderMessage,
+                $metadataValue,
             ),
         );
     }
 
-    public static function cannotExecMethodGettingItemId(
-        string $entryId,
-        string $tag,
-        string $metadataName,
-        string $metadataValue,
-        string $placeholder,
-        Throwable $e,
-    ): self {
-        $placeHolderMessage = $metadataValue !== $placeholder
-            ? sprintf(' The metadata value was resolved from placeholder "%s".', $placeholder)
-            : '';
+    public static function invalidReturnType(string $entryId, string $tag, UnexpectedValueException $e): self
+    {
+        $exceptionMessage = lcfirst($e->getMessage());
 
         return new self(
             sprintf(
-                'The container entry with identifier "%s" and tag "%s" '
-                .'cannot invoke method to get the collection item identifier: '
-                .'%s. The metadata "%s" has value "%s".%s',
+                'The method for getting the collection item identifier returned an unexpected value '
+                .'for the container entry with identifier "%s" and tag "%s": %s',
                 $entryId,
                 $tag,
-                lcfirst(rtrim($e->getMessage(), '.')),
-                $metadataName,
-                $metadataValue,
-                $placeHolderMessage,
+                $exceptionMessage,
+            ),
+            previous: $e,
+        );
+    }
+
+    public static function invokeMethod(
+        string $entryId,
+        string $tag,
+        string $callableName,
+        string $humanReadableMethodName,
+        Throwable $e
+    ): self {
+        return new self(
+            sprintf(
+                'Cannot invoke %s "%s()" for getting the collection item identifier '
+                .'on the container entry with identifier "%s" and tag "%s".',
+                $humanReadableMethodName,
+                $callableName,
+                $entryId,
+                $tag,
             ),
             previous: $e,
         );
@@ -131,57 +144,36 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
         string $entryId,
         string $tag,
         string $metadataValue,
-        Throwable $e,
+        ParameterExceptionInterface|ParameterNotFoundExceptionInterface|string $e,
     ): self {
         return new self(
             sprintf(
-                'The container entry with identifier "%s" and tag "%s" cannot resolve placeholder "%s" for '
-                .'the $keyDefaultMethod parameter: %s. '
+                'Cannot resolve placeholder "%s" for the default method for getting the collection item identifier: %s. '
+                .'The default method is needed for the container entry with identifier "%s" and tag "%s". '
                 .'The $keyDefaultMethod parameter may be defined via '
                 .'the helper function "\Kaspi\DiContainer\diTagged()" or the "%s" attribute '
-                .'and passed into the "%s" container definition.',
-                $entryId,
-                $tag,
+                .'and passed into a "%s" container definition.',
                 $metadataValue,
-                lcfirst(rtrim($e->getMessage(), '.')),
-                TaggedAs::class,
-                DiDefinitionTaggedAs::class,
-            ),
-            previous: $e,
-        );
-    }
-
-    public static function cannotExecDefaultMethodGettingItemId(
-        string $entryId,
-        string $tag,
-        string $keyDefaultMethod,
-        string $resolvedKeyDefaultMethod,
-        Throwable $e,
-    ): self {
-        $placeHolderMessage = $resolvedKeyDefaultMethod !== $keyDefaultMethod
-            ? sprintf(' The method name was resolved from placeholder "%s".', $keyDefaultMethod)
-            : '';
-
-        return new self(
-            sprintf(
-                'The container entry with identifier "%s" and tag "%s" '
-                .'cannot invoke default method "%s()" to get the collection item identifier: %s.%s'
-                .'The $keyDefaultMethod parameter may be defined via '
-                .'the helper function "\Kaspi\DiContainer\diTagged()" or the "%s" attribute '
-                .'and passed into the "%s" container definition.',
+                self::causedByMessage($e),
                 $entryId,
                 $tag,
-                $resolvedKeyDefaultMethod,
-                rtrim($e->getMessage(), '.'),
-                $placeHolderMessage,
                 TaggedAs::class,
                 DiDefinitionTaggedAs::class,
             ),
-            previous: $e,
+            previous: !is_string($e) ? $e : null,
         );
     }
 
-    private static function metadataCauseBy(Throwable $e): string
+    public static function gotType(mixed $value): string
+    {
+        return match (true) {
+            !is_string($value) => '"'.get_debug_type($value).'"',
+            '' === $value => 'an empty string',
+            default => 'a whitespace string',
+        };
+    }
+
+    private static function causedByMessage(ParameterExceptionInterface|ParameterNotFoundExceptionInterface|string $e): string
     {
         if ($e instanceof ParameterNotFoundExceptionInterface) {
             return 'a container parameter was not found while resolving a placeholder';
@@ -191,13 +183,6 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
             return 'an error occurred while resolving a container parameter';
         }
 
-        return lcfirst(rtrim($e->getMessage(), '.'));
-    }
-
-    private static function nonEmptyStringOrType(mixed $metadataValue): string
-    {
-        return is_string($metadataValue)
-            ? 'an empty string'
-            : 'type "'.get_debug_type($metadataValue).'"';
+        return lcfirst(rtrim($e, '.'));
     }
 }

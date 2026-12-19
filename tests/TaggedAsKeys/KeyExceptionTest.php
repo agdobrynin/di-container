@@ -147,7 +147,7 @@ class KeyExceptionTest extends TestCase
     public function testKeyFromMethodFailed(DiDefinitionTaggedAs $taggedAs, array $getDefinitions): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('an existing public static method on class');
+        $this->expectExceptionMessageMatches('/The metadata value "self::(\w+)" must be a string in the format "self::methodName", where "methodName" is an existing public static method./');
 
         $this->container->expects(self::once())
             ->method('findTaggedDefinitions')
