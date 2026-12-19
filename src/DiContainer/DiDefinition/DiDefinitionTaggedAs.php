@@ -280,9 +280,7 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
             try {
                 $resolvedKeyDefaultMethod = $context->parameters->resolveValue($this->keyDefaultMethod);
 
-                if (!is_string($resolvedKeyDefaultMethod)
-                    || '' === $resolvedKeyDefaultMethod
-                    || '' === trim($resolvedKeyDefaultMethod)) {
+                if (!is_string($resolvedKeyDefaultMethod) || '' === trim($resolvedKeyDefaultMethod)) {
                     $gotType = match (true) {
                         !is_string($resolvedKeyDefaultMethod) => '"'.get_debug_type($resolvedKeyDefaultMethod).'"',
                         '' === $resolvedKeyDefaultMethod => 'an empty string',
