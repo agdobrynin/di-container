@@ -113,42 +113,53 @@ trait TagsOnObjectDefinitionTrait
         $metadata = $this->getTag($name) ?? [];
 
         if (isset($metadata[TAG_PRIORITY_METHOD])) {
-            $priorityMethod = $metadata[TAG_PRIORITY_METHOD];
+            $priorityMethodSrc = $metadata[TAG_PRIORITY_METHOD];
+            $methodViaAttribute = array_key_exists(TAG_PRIORITY_METHOD, $this->tagsByAttribute[$name] ?? []);
 
-            if (!is_string($priorityMethod) || '' === trim($priorityMethod)) {
+            if (!is_string($priorityMethodSrc) || '' === trim($priorityMethodSrc)) {
                 $entryId = $context instanceof TagMetadataResolver
                     ? $context->entryId
                     : null;
 
-                throw array_key_exists(TAG_PRIORITY_METHOD, $this->tagsByAttribute[$name] ?? [])
-                    ? TagsException::priorityMethodInvalidTypeByTagAttr($name, $priorityMethod, $entryId)
-                    : TagsException::priorityMethodInvalidTypeByBindTag($name, $priorityMethod, $entryId);
+                throw TagsException::priorityMethodIsInvalidType(
+                    $name,
+                    $priorityMethodSrc,
+                    $methodViaAttribute,
+                    $entryId,
+                    null
+                );
             }
+
+            $priorityMethodValid = $priorityMethodSrc;
 
             if ($context instanceof TagMetadataResolver) {
                 try {
                     $metadataResolved = $context->parameters->resolveValue($metadata);
                     $priorityMethodResolved = $metadataResolved[TAG_PRIORITY_METHOD];
-
-                    if (!is_string($priorityMethodResolved) || '' === trim($priorityMethodResolved)) {
-                        throw new UnexpectedValueException(
-                            'Invalid resolved value for priority method.',
-                        );
-                    }
-                } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface|UnexpectedValueException $e) {
-                    throw new DiDefinitionException('fail metadata', previous: $e);
+                } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
+                    throw TagsException::metadataIsInvalid($name, $context->entryId, $e);
                 }
 
-                $priorityMethod = $priorityMethodResolved;
+                if (!is_string($priorityMethodResolved) || '' === trim($priorityMethodResolved)) {
+                    throw TagsException::priorityMethodIsInvalidType(
+                        $name,
+                        $priorityMethodResolved,
+                        $methodViaAttribute,
+                        $context->entryId,
+                        $priorityMethodValid,
+                    );
+                }
+
+                $priorityMethodValid = $priorityMethodResolved;
                 $metadata = $metadataResolved;
             }
 
-            if (!is_callable([$this->getDefinitionIdentifier(), $priorityMethod])) {
+            if (!is_callable([$this->getDefinitionIdentifier(), $priorityMethodValid])) {
                 throw new DiDefinitionException('not callable');
             }
 
             try {
-                return $this->getPriorityFromMethod([$this->getDefinitionIdentifier(), $priorityMethod], $name, $metadata);
+                return $this->getPriorityFromMethod([$this->getDefinitionIdentifier(), $priorityMethodValid], $name, $metadata);
             } catch (Throwable $e) {
                 throw new DiDefinitionException('Invalid priority: xxx', previous: $e);
             }
@@ -158,7 +169,7 @@ trait TagsOnObjectDefinitionTrait
             try {
                 $metadata = $context->parameters->resolveValue($metadata);
             } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
-                throw new DiDefinitionException('fail metadata', previous: $e);
+                throw TagsException::metadataIsInvalid($name, $context->entryId, $e);
             }
 
             try {
@@ -217,14 +228,6 @@ trait TagsOnObjectDefinitionTrait
         return $this->container;
     }
 
-    private function definitionException(string $tag, string $exceptionMessage, ?Throwable $e = null): DiDefinitionException
-    {
-        return new DiDefinitionException(
-            sprintf('%s Cannot get priority for tag name "%s" on class %s.', $exceptionMessage, $tag, $this->getDefinitionIdentifier()),
-            previous: $e,
-        );
-    }
-
     /**
      * @param array{class-string, non-empty-string}&callable $callable
      * @param non-empty-string                               $tag
@@ -234,7 +237,7 @@ trait TagsOnObjectDefinitionTrait
      *
      * @throws UnexpectedValueException
      */
-    private function getPriorityFromMethod(callable $callable, string $tag, array $metadata): int|string|null
+    private function getPriorityFromMethod(array $callable, string $tag, array $metadata): int|string|null
     {
         $priority = $callable($tag, $metadata);
 
