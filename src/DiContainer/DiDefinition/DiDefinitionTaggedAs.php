@@ -140,7 +140,7 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
     public function reset(): void
     {
         $this->callingByDefinition = null;
-        unset($this->keyValid, $this->flippedContainerIdExclude);
+        unset($this->keyValid, $this->flippedContainerIdExclude, $this->resolvedKeyDefaultMethod);
     }
 
     /**
