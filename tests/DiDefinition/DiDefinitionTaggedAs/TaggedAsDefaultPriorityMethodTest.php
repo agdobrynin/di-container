@@ -12,9 +12,11 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
+use Kaspi\DiContainer\Exception\DiDefinitions\TagsException;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
-use Kaspi\DiContainer\Interfaces\SourceParametersMutableInterface;
+use Kaspi\DiContainer\Parameters\AbstractSourceParameters;
+use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
 use Kaspi\DiContainer\Traits\TagsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
@@ -37,7 +39,10 @@ use function Kaspi\DiContainer\diAutowire;
 #[CoversClass(DiDefinitionTaggedAs::class)]
 #[CoversClass(TagsTrait::class)]
 #[CoversClass(TaggedAsItem::class)]
+#[CoversClass(TagsException::class)]
 #[UsesClass(TagMetadataResolver::class)]
+#[UsesClass(ImmediateSourceParameters::class)]
+#[UsesClass(AbstractSourceParameters::class)]
 class TaggedAsDefaultPriorityMethodTest extends TestCase
 {
     /**
@@ -47,15 +52,9 @@ class TaggedAsDefaultPriorityMethodTest extends TestCase
     public function testGetDefaultPriorityMethodWrongWithPhpAttribute(string $tagName, array $definitions, string $method): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('default priority method must return type int, non-empty-string or null');
+        $this->expectExceptionMessage('The default priority method returned an unexpected value');
 
-        $paramsMock = $this->createMock(SourceParametersMutableInterface::class);
-        $paramsMock->method('resolveValue')
-            ->willReturnMap([
-                [$method, $method],
-                [[], []],
-            ])
-        ;
+        $params = new ImmediateSourceParameters();
 
         $container = $this->createMock(DiContainerInterface::class);
         $container->method('getConfig')->willReturn(
@@ -63,7 +62,7 @@ class TaggedAsDefaultPriorityMethodTest extends TestCase
                 useAttribute: true,
             )
         );
-        $container->method('parameters')->willReturn($paramsMock);
+        $container->method('parameters')->willReturn($params);
 
         $container->method('findTaggedDefinitions')
             ->with($tagName)
@@ -106,10 +105,12 @@ class TaggedAsDefaultPriorityMethodTest extends TestCase
     public function testGetDefaultPriorityMethodWrong(string $tagName, array $definitions, string $method): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessageMatches('/Cannot get priority for tag name "tags.baz" on class.+Caused by: The return type must be of type "int|string|null"/');
+        $this->expectExceptionMessage('The default priority method returned an unexpected value');
 
         // Php attribute disabled.
         $container = $this->createMock(DiContainerInterface::class);
+        $params = new ImmediateSourceParameters();
+        $container->method('parameters')->willReturn($params);
 
         $container->method('findTaggedDefinitions')
             ->with($tagName)

@@ -8,6 +8,7 @@ use Generator;
 use Kaspi\DiContainer\Attributes\Tag;
 use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
+use Kaspi\DiContainer\Exception\DiDefinitions\TagsException;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionTagArgumentInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
@@ -16,6 +17,7 @@ use Kaspi\DiContainer\Interfaces\Exceptions\ParameterExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
 use Kaspi\DiContainer\Interfaces\SourceParametersMutableInterface;
 use Throwable;
+use UnexpectedValueException;
 
 use function array_key_exists;
 use function get_debug_type;
@@ -108,16 +110,80 @@ trait TagsOnObjectDefinitionTrait
             return $priority; // @phpstan-ignore return.type
         }
 
-        $priorityMethod = $this->getTag($name)[TAG_PRIORITY_METHOD] ?? null;
+        $metadataSrc = $this->getTag($name) ?? [];
 
-        if (null !== $priorityMethod) {
-            $this->assertValidPriorityMethod($priorityMethod, $name);
+        if (isset($metadataSrc[TAG_PRIORITY_METHOD])) {
+            $priorityMethodSrc = $metadataSrc[TAG_PRIORITY_METHOD];
+            $entryId = $context instanceof TagMetadataResolver
+                ? $context->entryId
+                : null;
 
-            return $this->getTagPriorityFromMethod($priorityMethod, $name, 'priority method', $context, true);
+            if ($context instanceof TagMetadataResolver) {
+                try {
+                    $metadata = $context->parameters->resolveValue($metadataSrc);
+                } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
+                    throw TagsException::metadataIsInvalid($name, $context, $e);
+                }
+            } else {
+                $metadata = $metadataSrc;
+            }
+
+            $priorityMethod = $metadata[TAG_PRIORITY_METHOD];
+            $methodViaAttribute = array_key_exists(TAG_PRIORITY_METHOD, $this->tagsByAttribute[$name] ?? []);
+
+            if (!is_string($priorityMethod) || '' === trim($priorityMethod)) {
+                throw TagsException::priorityMethodIsInvalidType(
+                    $name,
+                    $priorityMethod,
+                    $methodViaAttribute,
+                    $entryId,
+                    $priorityMethodSrc,
+                );
+            }
+
+            $callableName = '';
+
+            if (!is_callable([$this->getDefinitionIdentifier(), $priorityMethod], callable_name: $callableName)) {
+                throw TagsException::priorityMethodNotFound(
+                    $name,
+                    $callableName,
+                    $methodViaAttribute,
+                    $entryId,
+                );
+            }
+
+            try {
+                return $this->getPriorityFromMethod($callableName, $name, $metadata);
+            } catch (UnexpectedValueException $e) {
+                throw TagsException::invalidReturnType($name, 'the priority method', $entryId, $e);
+            } catch (Throwable $e) {
+                throw TagsException::invokeMethod($name, 'the priority method', $callableName, $entryId, $e);
+            }
         }
 
-        if ($context instanceof TagMetadataResolver && null !== $context->priorityDefaultMethod && '' !== trim($context->priorityDefaultMethod)) {
-            return $this->getTagPriorityFromMethod($context->priorityDefaultMethod, $name, 'default priority method', $context, false);
+        $callableName = '';
+
+        if ($context instanceof TagMetadataResolver
+            && is_callable([$this->getDefinitionIdentifier(), $context->priorityDefaultMethod], callable_name: $callableName)) {
+            try {
+                $metadata = $context->parameters->resolveValue($metadataSrc);
+            } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
+                throw TagsException::metadataIsInvalid($name, $context, $e);
+            }
+
+            try {
+                return $this->getPriorityFromMethod($callableName, $name, $metadata);
+            } catch (UnexpectedValueException $e) {
+                throw TagsException::invalidReturnType($name, 'the default priority method', $context->entryId, $e);
+            } catch (Throwable $e) {
+                throw TagsException::invokeMethod(
+                    $name,
+                    'the default priority method',
+                    $callableName,
+                    $context->entryId,
+                    $e,
+                );
+            }
         }
 
         return null;
@@ -169,152 +235,27 @@ trait TagsOnObjectDefinitionTrait
         return $this->container;
     }
 
-    private function definitionException(string $tag, string $exceptionMessage, ?Throwable $e = null): DiDefinitionException
-    {
-        return new DiDefinitionException(
-            sprintf('%s Cannot get priority for tag name "%s" on class %s.', $exceptionMessage, $tag, $this->getDefinitionIdentifier()),
-            previous: $e,
-        );
-    }
-
     /**
-     * @phpstan-assert non-empty-string $priorityMethod
-     */
-    private function assertValidPriorityMethod(mixed $priorityMethod, string $tag): void
-    {
-        if (is_string($priorityMethod) && '' !== trim($priorityMethod)) {
-            return;
-        }
-
-        $definedVia = array_key_exists(TAG_PRIORITY_METHOD, $this->tagsByAttribute[$tag] ?? [])
-            ? sprintf('the parameter $priorityMethod via the PHP attribute %s', Tag::class)
-            : sprintf('the value with key "%s" in the $options parameter passed via method %s::bindTag()', TAG_PRIORITY_METHOD, DiDefinitionTagArgumentInterface::class);
-
-        $actualValue = is_string($priorityMethod)
-            ? 'an empty string'
-            : sprintf('"%s"', get_debug_type($priorityMethod));
-
-        throw $this->definitionException(
-            $tag,
-            sprintf(
-                'The priority method must be a non-empty string, got %s. The name of the priority method is specified by %s.',
-                $actualValue,
-                $definedVia,
-            ),
-        );
-    }
-
-    /**
-     * @param non-empty-string $method
-     * @param non-empty-string $tag
+     * @param callable-string          $callable
+     * @param non-empty-string         $tag
+     * @param ArraySourceParameterType $metadata
      *
      * @return null|int|non-empty-string
      *
-     * @throws DiDefinitionExceptionInterface
+     * @throws UnexpectedValueException
      */
-    private function getTagPriorityFromMethod(string $method, string $tag, string $humanReadableMethodDescription, mixed $context, bool $throwIsNotCallable): int|string|null
+    private function getPriorityFromMethod(callable $callable, string $tag, array $metadata): int|string|null
     {
-        $resolvedMethod = $this->resolvePriorityMethodName($method, $tag, $humanReadableMethodDescription, $context);
-        $callable = [$this->getDefinitionIdentifier(), $resolvedMethod];
+        $priority = $callable($tag, $metadata);
 
-        if (!is_callable($callable)) {
-            if (!$throwIsNotCallable) {
-                return null;
-            }
-
-            $message = sprintf(
-                'The %s must be declared with public and static modifiers. Got callable type [\'%s\', \'%s\'].',
-                $humanReadableMethodDescription,
-                $callable[0],
-                $callable[1],
-            );
-
-            throw $this->definitionException($tag, $message);
-        }
-
-        $tagMetadata = $this->resolveTagMetadata($tag, $callable, $humanReadableMethodDescription, $context);
-        $priority = $callable($tag, $tagMetadata);
-
-        if (null === $priority || is_int($priority) || (is_string($priority) && '' !== $priority)) {
+        if (is_int($priority) || null === $priority || (is_string($priority) && '' !== $priority)) {
             return $priority;
         }
 
-        $message = sprintf(
-            'Callable type [\'%s\', \'%s\'] used as a %s must return type int, non-empty-string or null, but the return type is "%s".',
-            $callable[0],
-            $callable[1],
-            $humanReadableMethodDescription,
-            get_debug_type($priority),
-        );
+        $actualValue = is_string($priority)
+            ? 'an empty string'
+            : '"'.get_debug_type($priority).'"';
 
-        throw $this->definitionException($tag, $message);
-    }
-
-    /**
-     * @param non-empty-string $method
-     * @param non-empty-string $tag
-     *
-     * @return non-empty-string
-     *
-     * @throws DiDefinitionExceptionInterface
-     */
-    private function resolvePriorityMethodName(string $method, string $tag, string $humanReadableMethodDescription, mixed $context): string
-    {
-        if (!$context instanceof TagMetadataResolver) {
-            return $method;
-        }
-
-        try {
-            $resolvedMethod = $context->parameters->resolveValue($method);
-        } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
-            $message = sprintf('An error occurred while resolving placeholder "%s" for %s.', $method, $humanReadableMethodDescription);
-
-            throw $this->definitionException($tag, $message, $e);
-        }
-
-        if (is_string($resolvedMethod) && '' !== trim($resolvedMethod)) {
-            return $resolvedMethod;
-        }
-
-        $actual = is_string($resolvedMethod) ? 'an empty string' : sprintf('"%s"', get_debug_type($resolvedMethod));
-        $message = sprintf(
-            'The %s is represented by the placeholder "%s". The result of getting the value must be a non-empty string, got %s.',
-            $humanReadableMethodDescription,
-            $method,
-            $actual,
-        );
-
-        throw $this->definitionException($tag, $message);
-    }
-
-    /**
-     * @param non-empty-string      $tag
-     * @param array{string, string} $callable
-     *
-     * @return ($context is TagMetadataResolver ? ArraySourceParameterType : TagOptions)
-     *
-     * @throws DiDefinitionExceptionInterface
-     */
-    private function resolveTagMetadata(string $tag, array $callable, string $humanReadableMethodDescription, mixed $context): array
-    {
-        $tagMetadata = $this->getTag($tag) ?? [];
-        unset($tagMetadata[TAG_PRIORITY], $tagMetadata[TAG_PRIORITY_METHOD]);
-
-        if (!$context instanceof TagMetadataResolver) {
-            return $tagMetadata;
-        }
-
-        try {
-            return $context->parameters->resolveValue($tagMetadata);
-        } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
-            $message = sprintf(
-                'An error occurred while resolving tag metadata for callable type [\'%s\', \'%s\'] used as a %s.',
-                $callable[0],
-                $callable[1],
-                $humanReadableMethodDescription,
-            );
-
-            throw $this->definitionException($tag, $message, $e);
-        }
+        throw new UnexpectedValueException(sprintf('"%s()" must return a non-empty string, an integer, or null, %s returned.', $callable, $actualValue));
     }
 }
