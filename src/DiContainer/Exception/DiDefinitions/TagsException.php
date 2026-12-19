@@ -51,7 +51,7 @@ final class TagsException extends DiDefinitionException
         );
     }
 
-    public static function resolvePriorityInvalidType(
+    public static function resolvePriorityIsInvalidType(
         string $tag,
         string $entryId,
         string $placeholder,

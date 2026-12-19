@@ -104,7 +104,7 @@ trait TagsTrait
                 sprintf('The priority must be a non-empty string, an integer, or null, got %s', $gotType)
             );
         } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface|UnexpectedValueException $e) {
-            throw TagsException::resolvePriorityInvalidType($name, $context->entryId, $priority, $e);
+            throw TagsException::resolvePriorityIsInvalidType($name, $context->entryId, $priority, $e);
         }
     }
 }

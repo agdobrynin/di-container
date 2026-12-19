@@ -7,6 +7,8 @@ namespace Kaspi\DiContainer\Exception\DiDefinitions;
 use Kaspi\DiContainer\Attributes\TaggedAs;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
+use Kaspi\DiContainer\Interfaces\Exceptions\ParameterExceptionInterface;
+use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
 use Throwable;
 
 use function get_debug_type;
@@ -64,7 +66,7 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
                 'The container entry with identifier "%s" and tag "%s" has invalid metadata: %s',
                 $entryId,
                 $tag,
-                $e->getMessage(),
+                self::metadataCauseBy($e),
             ),
             previous: $e
         );
@@ -177,6 +179,19 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
             ),
             previous: $e,
         );
+    }
+
+    private static function metadataCauseBy(Throwable $e): string
+    {
+        if ($e instanceof ParameterNotFoundExceptionInterface) {
+            return 'a container parameter was not found while resolving a placeholder';
+        }
+
+        if ($e instanceof ParameterExceptionInterface) {
+            return 'an error occurred while resolving a container parameter';
+        }
+
+        return lcfirst(rtrim($e->getMessage(), '.'));
     }
 
     private static function nonEmptyStringOrType(mixed $metadataValue): string
