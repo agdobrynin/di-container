@@ -81,7 +81,7 @@ trait TagsTrait
                 ? $context->entryId
                 : null;
 
-            throw TagsException::priorityInvalidType($name, $entryId, $priority);
+            throw TagsException::priorityIsInvalidType($name, $entryId, $priority);
         }
 
         if (!$context instanceof TagMetadataResolver) {

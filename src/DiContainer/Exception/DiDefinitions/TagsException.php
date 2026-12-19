@@ -24,7 +24,7 @@ use const Kaspi\DiContainer\TAG_PRIORITY_METHOD;
  */
 final class TagsException extends DiDefinitionException
 {
-    public static function priorityInvalidType(string $tag, ?string $entryId, mixed $priority): self
+    public static function priorityIsInvalidType(string $tag, ?string $entryId, mixed $priority): self
     {
         if (null === $entryId) {
             return new self(
@@ -66,6 +66,37 @@ final class TagsException extends DiDefinitionException
         );
     }
 
+    public static function priorityMethodInvalidTypeByTagAttr(string $tag, mixed $priorityMethod, ?string $entryId): self
+    {
+        $gotType = match (true) {
+            !is_string($priorityMethod) => '"'.get_debug_type($priorityMethod).'"',
+            '' === $priorityMethod => 'an empty string',
+            default => 'whitespace string',
+        };
+
+        $causedBy = sprintf(
+            'the value was passed via the $priorityMethod parameter of the "%s" attribute '
+            .'be a non-empty, non-whitespace string, got %s.',
+            Tag::class,
+            $gotType,
+        );
+
+        if (null === $entryId) {
+            return new self(
+                sprintf('Priority method name for tag "%s" is invalid: %s', $tag, $causedBy)
+            );
+        }
+
+        return new self(
+            sprintf(
+                'The container entry with identifier "%s" and tag "%s" has an invalid priority method: %s',
+                $entryId,
+                $tag,
+                $causedBy,
+            )
+        );
+    }
+
     // TODO The code below hasn’t been refactored yet!
 
     public static function priorityMethodInvalidTypeByBindTag(string $tag, mixed $priorityMethod): self
@@ -77,19 +108,6 @@ final class TagsException extends DiDefinitionException
                 $tag,
                 self::nonEmptyStringOrType($priorityMethod),
                 TAG_PRIORITY_METHOD,
-            )
-        );
-    }
-
-    public static function priorityMethodInvalidTypeByTagAttr(string $tag, mixed $priorityMethod): self
-    {
-        return new self(
-            sprintf(
-                'Priority method name for tag "%s" must be a non-empty string, got %s.'
-                .' The value was passed via the $priorityMethod parameter of the "%s" attribute.',
-                $tag,
-                self::nonEmptyStringOrType($priorityMethod),
-                Tag::class,
             )
         );
     }

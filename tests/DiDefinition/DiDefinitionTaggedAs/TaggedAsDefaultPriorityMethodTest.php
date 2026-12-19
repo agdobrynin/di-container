@@ -14,7 +14,8 @@ use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
-use Kaspi\DiContainer\Interfaces\SourceParametersMutableInterface;
+use Kaspi\DiContainer\Parameters\AbstractSourceParameters;
+use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
 use Kaspi\DiContainer\Traits\TagsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
@@ -38,6 +39,8 @@ use function Kaspi\DiContainer\diAutowire;
 #[CoversClass(TagsTrait::class)]
 #[CoversClass(TaggedAsItem::class)]
 #[UsesClass(TagMetadataResolver::class)]
+#[UsesClass(ImmediateSourceParameters::class)]
+#[UsesClass(AbstractSourceParameters::class)]
 class TaggedAsDefaultPriorityMethodTest extends TestCase
 {
     /**
@@ -49,13 +52,7 @@ class TaggedAsDefaultPriorityMethodTest extends TestCase
         $this->expectException(DiDefinitionExceptionInterface::class);
         $this->expectExceptionMessage('default priority method must return type int, non-empty-string or null');
 
-        $paramsMock = $this->createMock(SourceParametersMutableInterface::class);
-        $paramsMock->method('resolveValue')
-            ->willReturnMap([
-                [$method, $method],
-                [[], []],
-            ])
-        ;
+        $params = new ImmediateSourceParameters();
 
         $container = $this->createMock(DiContainerInterface::class);
         $container->method('getConfig')->willReturn(
@@ -63,7 +60,7 @@ class TaggedAsDefaultPriorityMethodTest extends TestCase
                 useAttribute: true,
             )
         );
-        $container->method('parameters')->willReturn($paramsMock);
+        $container->method('parameters')->willReturn($params);
 
         $container->method('findTaggedDefinitions')
             ->with($tagName)
