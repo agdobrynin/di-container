@@ -18,6 +18,7 @@ use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\LazyDefinitionIterator;
 use Kaspi\DiContainer\Parameters\AbstractSourceParameters;
 use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
+use Kaspi\DiContainer\Parameters\SourceParameterItem;
 use Kaspi\DiContainer\Traits\TagsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
@@ -47,22 +48,24 @@ use function Kaspi\DiContainer\diValue;
 #[UsesClass(TagMetadataResolver::class)]
 #[UsesClass(AbstractSourceParameters::class)]
 #[UsesClass(ImmediateSourceParameters::class)]
+#[UsesClass(SourceParameterItem::class)]
 class KeyTest extends TestCase
 {
     private ?object $container;
+    private ?ImmediateSourceParameters $params;
 
     protected function setUp(): void
     {
         $this->container = $this->createMock(DiContainerInterface::class);
-        $params = new ImmediateSourceParameters();
+        $this->params = new ImmediateSourceParameters();
         $this->container->method('parameters')
-            ->willReturn($params)
+            ->willReturn($this->params)
         ;
     }
 
     protected function tearDown(): void
     {
-        $this->container = null;
+        $this->container = $this->params = null;
     }
 
     public function testGetKeyAsString(): void
@@ -210,6 +213,8 @@ class KeyTest extends TestCase
             ->willReturn(new DiContainerConfig())
         ;
 
+        $this->params->set('two_service.key_method', 'self::getKey');
+
         $this->container->expects(self::once())
             ->method('findTaggedDefinitions')
             ->with('tags.some-service')
@@ -239,6 +244,8 @@ class KeyTest extends TestCase
         $this->container->method('getConfig')
             ->willReturn(new DiContainerConfig())
         ;
+
+        $this->params->set('two_service.key_method', 'self::getKey');
 
         $this->container->expects(self::once())
             ->method('findTaggedDefinitions')
