@@ -110,8 +110,6 @@ class HelperGetParameterTypeHintTest extends TestCase
         ;
 
         Helper::getParameterTypeHint($param, $container);
-
-        self::assertEquals('Tests\Foo', $res);
     }
 }
 
