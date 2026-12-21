@@ -20,4 +20,14 @@ final class One
     {
         return ['ok', 'yap'];
     }
+
+    public static function getKeyFail2(mixed $tag): string
+    {
+        return $tag::class;
+    }
+
+    public static function getKeyAsEmptyStr(): string
+    {
+        return '';
+    }
 }
