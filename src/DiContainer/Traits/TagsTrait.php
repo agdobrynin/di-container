@@ -11,9 +11,7 @@ use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionTagArgumentInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
-use UnexpectedValueException;
 
-use function get_debug_type;
 use function is_int;
 use function is_string;
 use function sprintf;
@@ -90,21 +88,20 @@ trait TagsTrait
 
         try {
             $resolvedPriority = $context->parameters->resolveValue($priority);
-
-            if (null === $resolvedPriority || is_int($resolvedPriority)
-                || (is_string($resolvedPriority) && '' !== $resolvedPriority)) {
-                return $resolvedPriority;
-            }
-
-            $gotType = '' === $resolvedPriority
-                ? 'an empty string'
-                : '"'.get_debug_type($resolvedPriority).'"';
-
-            throw new UnexpectedValueException(
-                sprintf('The priority must be a non-empty string, an integer, or null, got %s', $gotType)
-            );
-        } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface|UnexpectedValueException $e) {
+        } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
             throw TagsException::resolvePriorityIsInvalidType($name, $context->entryId, $priority, $e);
         }
+
+        if (null === $resolvedPriority || is_int($resolvedPriority)
+            || (is_string($resolvedPriority) && '' !== $resolvedPriority)) {
+            return $resolvedPriority;
+        }
+
+        $message = sprintf(
+            'The priority must be a non-empty string, an integer, or null, got %s',
+            TagsException::gotType($resolvedPriority)
+        );
+
+        throw TagsException::resolvePriorityIsInvalidType($name, $context->entryId, $priority, $message);
     }
 }

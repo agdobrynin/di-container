@@ -12,14 +12,14 @@ use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
 use Throwable;
 use UnexpectedValueException;
 
-use function get_debug_type;
 use function is_string;
 use function lcfirst;
-use function rtrim;
 use function sprintf;
 
 final class DiDefinitionTaggedAsException extends DiDefinitionException
 {
+    use ExceptionTrait;
+
     public static function paramKey(string $entryId, string $tag): self
     {
         return new self(
@@ -162,27 +162,5 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
             ),
             previous: !is_string($e) ? $e : null,
         );
-    }
-
-    public static function gotType(mixed $value): string
-    {
-        return match (true) {
-            !is_string($value) => '"'.get_debug_type($value).'"',
-            '' === $value => 'an empty string',
-            default => 'a whitespace string',
-        };
-    }
-
-    private static function causedByMessage(ParameterExceptionInterface|ParameterNotFoundExceptionInterface|string $e): string
-    {
-        if ($e instanceof ParameterNotFoundExceptionInterface) {
-            return 'a container parameter was not found while resolving a placeholder';
-        }
-
-        if ($e instanceof ParameterExceptionInterface) {
-            return 'an error occurred while resolving a container parameter';
-        }
-
-        return lcfirst(rtrim($e, '.'));
     }
 }

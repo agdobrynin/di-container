@@ -12,10 +12,8 @@ use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
 use Throwable;
 use UnexpectedValueException;
 
-use function get_debug_type;
 use function is_string;
 use function lcfirst;
-use function rtrim;
 use function sprintf;
 use function ucfirst;
 
@@ -28,6 +26,8 @@ use const Kaspi\DiContainer\TAG_PRIORITY_METHOD;
  */
 final class TagsException extends DiDefinitionException
 {
+    use ExceptionTrait;
+
     public static function priorityIsInvalidType(string $tag, ?string $entryId, mixed $priority): self
     {
         if (null === $entryId) {
@@ -55,7 +55,7 @@ final class TagsException extends DiDefinitionException
         string $tag,
         string $entryId,
         string $placeholder,
-        Throwable $e
+        ParameterExceptionInterface|ParameterNotFoundExceptionInterface|string $e
     ): self {
         return new self(
             sprintf(
@@ -63,21 +63,24 @@ final class TagsException extends DiDefinitionException
                 .'The priority was specified via placeholder "%s".',
                 $entryId,
                 $tag,
-                self::metadataCauseBy($e),
+                self::causedByMessage($e),
                 $placeholder,
             ),
-            previous: $e,
+            previous: is_string($e) ? null : $e,
         );
     }
 
-    public static function metadataIsInvalid(string $tag, TagMetadataResolver $context, Throwable $e): self
-    {
+    public static function metadataIsInvalid(
+        string $tag,
+        TagMetadataResolver $context,
+        ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e,
+    ): self {
         return new self(
             sprintf(
                 'The container entry with identifier "%s" and tag "%s" has invalid metadata: %s.',
                 $context->entryId,
                 $tag,
-                self::metadataCauseBy($e),
+                self::causedByMessage($e),
             ),
             previous: $e
         );
@@ -219,27 +222,5 @@ final class TagsException extends DiDefinitionException
         return $viaAttribute
             ? sprintf('The value for the priority method was passed via the $priorityMethod parameter of the "%s" attribute', Tag::class)
             : sprintf('The value for the priority method was passed via the "%s" key in the $options parameter of "bindTag()"', TAG_PRIORITY_METHOD);
-    }
-
-    private static function gotType(mixed $value): string
-    {
-        return match (true) {
-            !is_string($value) => '"'.get_debug_type($value).'"',
-            '' === $value => 'an empty string',
-            default => 'a whitespace string',
-        };
-    }
-
-    private static function metadataCauseBy(Throwable $e): string
-    {
-        if ($e instanceof ParameterNotFoundExceptionInterface) {
-            return 'a container parameter was not found while resolving a placeholder';
-        }
-
-        if ($e instanceof ParameterExceptionInterface) {
-            return 'an error occurred while resolving a container parameter';
-        }
-
-        return lcfirst(rtrim($e->getMessage(), '.'));
     }
 }
