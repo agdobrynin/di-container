@@ -142,25 +142,25 @@ class TagPriorityTest extends TestCase
         yield 'exist parameter has sub placeholder for undefined parameter' => [
             '{foo.string}',
             $context,
-            'a container parameter was not found while resolving a placeholder',
+            'a container parameter was not found.',
         ];
 
         yield 'circular reference' => [
             '{foo.circular}',
             $context,
-            'an error occurred while resolving a container parameter',
+            'an error occurred while resolving a container parameter.',
         ];
 
         yield 'fail concatenate' => [
             '{foo.fail_concatenate}',
             $context,
-            'an error occurred while resolving a container parameter',
+            'an error occurred while resolving a container parameter.',
         ];
 
         yield 'unsupported parameter type' => [
             '{param.unsupported}',
             $context,
-            'an error occurred while resolving a container parameter',
+            'an error occurred while resolving a container parameter.',
         ];
     }
 
