@@ -61,7 +61,7 @@ class ImmediateSourceParametersTest extends TestCase
     public function testCircularParameters(string $name, array $params, array $addParams = []): void
     {
         $this->expectException(ParameterExceptionInterface::class);
-        $this->expectExceptionMessage('Trying call cyclical parameter name');
+        $this->expectExceptionMessage('Circular reference detected while resolving container parameters:');
 
         $p = new ImmediateSourceParameters($params);
 
@@ -180,7 +180,7 @@ class ImmediateSourceParametersTest extends TestCase
 
         self::assertEquals('bar', $params->key());
         self::assertInstanceOf(ParameterExceptionInterface::class, $params->current());
-        self::assertStringContainsString('unsupported value type: "stdClass".', $params->current()->getMessage());
+        self::assertStringContainsString('parameter "bar" has an unsupported value type "stdClass"', $params->current()->getMessage());
     }
 
     public function testFallbackDisabledForGetParameters(): void
