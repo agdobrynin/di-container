@@ -29,6 +29,7 @@ use function preg_match;
 use function preg_replace_callback;
 use function sprintf;
 use function str_contains;
+use function var_export;
 
 /**
  * @phpstan-import-type SourceParameterType from SourceParametersMutableInterface
@@ -131,7 +132,7 @@ abstract class AbstractSourceParameters implements SourceParametersMutableInterf
 
             foreach ($value as $k => $v) {
                 if (!is_array($v) && !is_scalar($v) && null !== $v && !($v instanceof UnitEnum)) {
-                    throw $this->unsupportedValueType($v);
+                    throw $this->unsupportedValueType($v, $value);
                 }
 
                 $rK = is_string($k) ? $this->resolveString($k) : $k;
@@ -149,7 +150,7 @@ abstract class AbstractSourceParameters implements SourceParametersMutableInterf
         }
 
         if (!is_scalar($value) && null !== $value && !($value instanceof UnitEnum)) {
-            throw $this->unsupportedValueType($value);
+            throw $this->unsupportedValueType($value, $value);
         }
 
         return $value;
@@ -201,20 +202,33 @@ abstract class AbstractSourceParameters implements SourceParametersMutableInterf
         return (string) preg_replace_callback('/{([^{\s]+)}|{{/', $replaceCallback, $value);
     }
 
-    protected function unsupportedValueType(mixed $value): ParameterException
+    protected function unsupportedValueType(mixed $value, mixed $srcValue): ParameterException
     {
         $resolvingName = array_key_last($this->nameCircularCallWatcher);
 
+        if (null === $resolvingName) {
+            $prefix = is_array($srcValue)
+                ? sprintf('The array contains an unsupported type "%s". The array must contain scalar, enum, or null values.', get_debug_type($value))
+                : sprintf('Unsupported container parameter type "%s": expected scalar, enum, or null.', get_debug_type($value));
+
+            return new ParameterException(
+                sprintf(
+                    $prefix.' Raw value passed for resolution: %s',
+                    var_export($srcValue, true)
+                )
+            );
+        }
+
         return new ParameterException(
-            sprintf('%s: the parameter "%s" has unsupported value type: "%s". The parameter value can be scalar, enumerated, or null.', $this->getExceptionPartMessage(), $resolvingName, get_debug_type($value))
+            sprintf('%s: parameter "%s" has an unsupported value type "%s". The parameter value can be scalar, enum, or null.', $this->getExceptionPartMessage(), $resolvingName, get_debug_type($value))
         );
     }
 
     protected function getExceptionPartMessage(): string
     {
         return 1 < count($this->nameCircularCallWatcher)
-            ? sprintf('An error occurred when resolving container parameters "%s"', implode('" -> "', array_keys($this->nameCircularCallWatcher)))
-            : sprintf('An error occurred when resolving the container parameter "%s"', array_key_first($this->nameCircularCallWatcher));
+            ? sprintf('Failed to resolve container parameters "%s"', implode('" -> "', array_keys($this->nameCircularCallWatcher)))
+            : sprintf('Failed to resolve container parameter "%s"', array_key_first($this->nameCircularCallWatcher));
     }
 
     /**
