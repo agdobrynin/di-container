@@ -16,12 +16,12 @@ final class Foo
         return 'key_four';
     }
 
-    private static function getKeyStaticProtected(): string
+    protected static function getKeyStaticProtected(): string
     {
         return 'key_three';
     }
 
-    private function getKeyNoneStaticProtected(): string
+    protected function getKeyNoneStaticProtected(): string
     {
         return 'key_two';
     }
