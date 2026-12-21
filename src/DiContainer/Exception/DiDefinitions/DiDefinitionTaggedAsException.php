@@ -148,11 +148,11 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
     ): self {
         return new self(
             sprintf(
-                'Cannot resolve placeholder "%s" for the default method for getting the collection item identifier: %s. '
+                'The default method for getting the collection item identifier cannot be resolved from placeholder "%s": %s. '
                 .'The default method is needed for the container entry with identifier "%s" and tag "%s". '
                 .'The $keyDefaultMethod parameter may be defined via '
-                .'the helper function "\Kaspi\DiContainer\diTagged()" or the "%s" attribute '
-                .'and passed into a "%s" container definition.',
+                .'the helper function "\Kaspi\DiContainer\diTagged()" or the "\%s" attribute '
+                .'and passed into a "\%s" container definition.',
                 $metadataValue,
                 self::causedByMessage($e),
                 $entryId,

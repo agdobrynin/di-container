@@ -26,7 +26,7 @@ trait ExceptionTrait
     private static function causedByMessage(ParameterExceptionInterface|ParameterNotFoundExceptionInterface|string $e): string
     {
         if ($e instanceof ParameterNotFoundExceptionInterface) {
-            return 'a container parameter was not found while resolving a placeholder';
+            return 'a container parameter was not found';
         }
 
         if ($e instanceof ParameterExceptionInterface) {
