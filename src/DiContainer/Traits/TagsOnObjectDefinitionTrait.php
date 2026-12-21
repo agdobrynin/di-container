@@ -129,9 +129,11 @@ trait TagsOnObjectDefinitionTrait
             }
 
             $priorityMethod = $metadata[TAG_PRIORITY_METHOD];
-            $methodViaAttribute = array_key_exists(TAG_PRIORITY_METHOD, $this->tagsByAttribute[$name] ?? []);
 
             if (!is_string($priorityMethod) || '' === trim($priorityMethod)) {
+                // Where is the value for the priority method set? A variable required for the exception message.
+                $methodViaAttribute = array_key_exists(TAG_PRIORITY_METHOD, $this->tagsByAttribute[$name] ?? []);
+
                 throw TagsException::priorityMethodIsInvalidType(
                     $name,
                     $priorityMethod,
@@ -144,6 +146,9 @@ trait TagsOnObjectDefinitionTrait
             $callableName = '';
 
             if (!is_callable([$this->getDefinitionIdentifier(), $priorityMethod], callable_name: $callableName)) {
+                // Where is the value for the priority method set? A variable required for the exception message.
+                $methodViaAttribute = array_key_exists(TAG_PRIORITY_METHOD, $this->tagsByAttribute[$name] ?? []);
+
                 throw TagsException::priorityMethodNotFound(
                     $name,
                     $callableName,
