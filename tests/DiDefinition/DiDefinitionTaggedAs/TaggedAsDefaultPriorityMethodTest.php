@@ -10,19 +10,27 @@ use Kaspi\DiContainer\Attributes\Tag;
 use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
+use Kaspi\DiContainer\DiDefinition\Tags\TagDefaultMethodsResolver;
 use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
+use Kaspi\DiContainer\Exception\DiDefinitions\DiDefinitionTaggedAsException;
 use Kaspi\DiContainer\Exception\DiDefinitions\TagsException;
+use Kaspi\DiContainer\Exception\NotFoundException;
+use Kaspi\DiContainer\Exception\ParameterCallCircularException;
+use Kaspi\DiContainer\Exception\ParameterNotFoundException;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Parameters\AbstractSourceParameters;
 use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
+use Kaspi\DiContainer\Parameters\SourceParameterItem;
 use Kaspi\DiContainer\Traits\TagsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 use Tests\DiDefinition\DiDefinitionTaggedAs\Fixtures\DefaultPriorityMethodWrong\Baz;
 use Tests\DiDefinition\DiDefinitionTaggedAs\Fixtures\DefaultPriorityMethodWrong\Foo;
 
@@ -40,9 +48,15 @@ use function Kaspi\DiContainer\diAutowire;
 #[CoversClass(TagsTrait::class)]
 #[CoversClass(TaggedAsItem::class)]
 #[CoversClass(TagsException::class)]
+#[CoversClass(TagDefaultMethodsResolver::class)]
+#[CoversClass(DiDefinitionTaggedAsException::class)]
 #[UsesClass(TagMetadataResolver::class)]
 #[UsesClass(ImmediateSourceParameters::class)]
 #[UsesClass(AbstractSourceParameters::class)]
+#[UsesClass(NotFoundException::class)]
+#[UsesClass(ParameterNotFoundException::class)]
+#[UsesClass(ParameterCallCircularException::class)]
+#[UsesClass(SourceParameterItem::class)]
 class TaggedAsDefaultPriorityMethodTest extends TestCase
 {
     /**
@@ -154,5 +168,30 @@ class TaggedAsDefaultPriorityMethodTest extends TestCase
             ],
             'getPriorityDefaultTwo',
         ];
+    }
+
+    #[TestWith(['{method}', [], 'a container parameter was not found.'])]
+    #[TestWith(['{method}', ['method' => '{foo}', 'foo' => '{method}'], 'an error occurred while resolving a container parameter.'])]
+    #[TestWith(['{method}', ['method' => new stdClass()], 'an error occurred while resolving a container parameter.'])]
+    #[TestWith(['{method}', ['method' => true], 'the $priorityDefaultMethod parameter must be a non-empty, non-whitespace string, got "bool".'])]
+    #[TestWith(['{method}', ['method' => ''], 'the $priorityDefaultMethod parameter must be a non-empty, non-whitespace string, got an empty string.'])]
+    #[TestWith(['{method}', ['method' => '{foo}', 'foo' => '   '], 'the $priorityDefaultMethod parameter must be a non-empty, non-whitespace string, got a whitespace string.'])]
+    public function testInvalidDefaultPriorityMethodViaPlaceholder(string $method, array $params, string $expectMessage): void
+    {
+        $this->expectException(DiDefinitionExceptionInterface::class);
+        $this->expectExceptionMessage($expectMessage);
+
+        $container = $this->createMock(DiContainerInterface::class);
+        $container->method('parameters')->willReturn(new ImmediateSourceParameters($params));
+
+        $container->method('findTaggedDefinitions')
+            ->with('foo')
+            ->willReturn([
+                diAutowire(Foo::class),
+            ])
+        ;
+
+        $t = new DiDefinitionTaggedAs('foo', isLazy: false, priorityDefaultMethod: $method);
+        $t->resolve($container);
     }
 }
