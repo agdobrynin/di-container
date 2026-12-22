@@ -24,7 +24,7 @@ trait ExceptionTrait
         };
     }
 
-    private static function causedByMessage(ParameterExceptionInterface|ParameterNotFoundExceptionInterface|string|UnexpectedValueException $e): string
+    private static function causedByMessage(ParameterExceptionInterface|ParameterNotFoundExceptionInterface|UnexpectedValueException $e): string
     {
         if ($e instanceof ParameterNotFoundExceptionInterface) {
             return 'a container parameter was not found';
@@ -34,10 +34,6 @@ trait ExceptionTrait
             return 'an error occurred while resolving a container parameter';
         }
 
-        if ($e instanceof UnexpectedValueException) {
-            return lcfirst(rtrim($e->getMessage(), '.'));
-        }
-
-        return lcfirst(rtrim($e, '.'));
+        return lcfirst(rtrim($e->getMessage(), '.'));
     }
 }

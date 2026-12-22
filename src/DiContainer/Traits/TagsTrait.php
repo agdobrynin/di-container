@@ -11,6 +11,7 @@ use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionTagArgumentInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
+use UnexpectedValueException;
 
 use function is_int;
 use function is_string;
@@ -87,21 +88,33 @@ trait TagsTrait
         }
 
         try {
-            $resolvedPriority = $context->parameters->resolveValue($priority);
-        } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
+            return $this->resolvePriority($context, $priority);
+        } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface|UnexpectedValueException $e) {
             throw TagsException::resolvePriorityIsInvalidType($name, $context->entryId, $priority, $e);
         }
+    }
+
+    /**
+     * @return null|int|non-empty-string
+     *
+     * @throws ParameterExceptionInterface
+     * @throws ParameterNotFoundExceptionInterface
+     * @throws UnexpectedValueException
+     */
+    private function resolvePriority(TagMetadataResolver $context, string $placeholder): int|string|null
+    {
+        $resolvedPriority = $context->parameters->resolveValue($placeholder);
 
         if (null === $resolvedPriority || is_int($resolvedPriority)
             || (is_string($resolvedPriority) && '' !== $resolvedPriority)) {
             return $resolvedPriority;
         }
 
-        $message = sprintf(
-            'The priority must be a non-empty string, an integer, or null, got %s',
-            TagsException::gotType($resolvedPriority)
+        throw new UnexpectedValueException(
+            sprintf(
+                'The priority must be a non-empty string, an integer, or null, got %s',
+                TagsException::gotType($resolvedPriority)
+            )
         );
-
-        throw TagsException::resolvePriorityIsInvalidType($name, $context->entryId, $priority, $message);
     }
 }

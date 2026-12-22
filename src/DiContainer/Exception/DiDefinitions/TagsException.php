@@ -55,7 +55,7 @@ final class TagsException extends DiDefinitionException
         string $tag,
         string $entryId,
         string $placeholder,
-        ParameterExceptionInterface|ParameterNotFoundExceptionInterface|string $e
+        ParameterExceptionInterface|ParameterNotFoundExceptionInterface|UnexpectedValueException $e
     ): self {
         return new self(
             sprintf(
@@ -66,7 +66,7 @@ final class TagsException extends DiDefinitionException
                 self::causedByMessage($e),
                 $placeholder,
             ),
-            previous: is_string($e) ? null : $e,
+            previous: $e,
         );
     }
 
