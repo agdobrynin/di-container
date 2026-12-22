@@ -7,6 +7,7 @@ namespace Tests\TaggedAsKeys;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionValue;
+use Kaspi\DiContainer\DiDefinition\Tags\TagDefaultMethodsResolver;
 use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Exception\DiDefinitions\DiDefinitionTaggedAsException;
@@ -35,9 +36,10 @@ use Tests\TaggedAsKeys\Fixtures\Three;
 #[CoversClass(DiDefinitionTaggedAs::class)]
 #[CoversClass(DiDefinitionTaggedAsException::class)]
 #[CoversClass(TagMetadataResolver::class)]
+#[CoversClass(AbstractSourceParameters::class)]
+#[CoversClass(TagDefaultMethodsResolver::class)]
 #[UsesClass(DiDefinitionValue::class)]
 #[UsesClass(ImmediateSourceParameters::class)]
-#[UsesClass(AbstractSourceParameters::class)]
 #[UsesClass(TagsTrait::class)]
 #[UsesClass(NotFoundException::class)]
 #[UsesClass(ParameterNotFoundException::class)]
@@ -275,5 +277,33 @@ class KeyWithPlaceholderTest extends TestCase
 
         $def = new DiDefinitionTaggedAs('tags.foo', keyDefaultMethod: $keyDefaultMethod);
         [...$def->resolve($container)];
+    }
+
+    #[TestWith([
+        new ImmediateSourceParameters(['foo' => 'getKey']), '{foo}', 'something',
+    ])]
+    #[TestWith([
+        new ImmediateSourceParameters(['foo' => '{bar}', 'bar' => 'getKey']), '{foo}', 'something',
+    ])]
+    public function testKeyDefaultMethodViaPlaceholder(ImmediateSourceParameters $parameters, string $keyDefaultMethod, string $expectKey): void
+    {
+        $container = $this->createMock(DiContainerInterface::class);
+        $container->method('findTaggedDefinitions')->willReturn([
+            'id_foo' => (new DiDefinitionAutowire(One::class))
+                ->bindTag('tags.foo')
+                ->setContainer($container),
+        ]);
+
+        $container->method('parameters')->willReturn($parameters);
+
+        $def = new DiDefinitionTaggedAs('tags.foo', keyDefaultMethod: $keyDefaultMethod);
+
+        self::assertArrayHasKey($expectKey, [...$def->resolve($container)]);
+
+        // resole again
+
+        $def->reset();
+
+        self::assertArrayHasKey($expectKey, [...$def->resolve($container)]);
     }
 }
