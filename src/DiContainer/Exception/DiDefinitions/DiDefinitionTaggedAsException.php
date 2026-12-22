@@ -12,7 +12,6 @@ use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
 use Throwable;
 use UnexpectedValueException;
 
-use function is_string;
 use function lcfirst;
 use function sprintf;
 
@@ -141,26 +140,41 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
     }
 
     public static function resolvePlaceholderKeyDefaultMethod(
-        string $entryId,
         string $tag,
-        string $metadataValue,
-        ParameterExceptionInterface|ParameterNotFoundExceptionInterface|string $e,
+        string $methodName,
+        ParameterExceptionInterface|ParameterNotFoundExceptionInterface|UnexpectedValueException $e,
     ): self {
         return new self(
             sprintf(
-                'The default method for getting the collection item identifier cannot be resolved from placeholder "%s": %s. '
-                .'The default method is needed for the container entry with identifier "%s" and tag "%s". '
+                'Cannot resolve the default method name for getting the collection item identifier from placeholder "%s" '
+                .'for items with tag "%s": %s. '
                 .'The $keyDefaultMethod parameter may be defined via '
-                .'the helper function "\Kaspi\DiContainer\diTagged()" or the "\%s" attribute '
-                .'and passed into a "\%s" container definition.',
-                $metadataValue,
-                self::causedByMessage($e),
-                $entryId,
+                .'the helper function "\Kaspi\DiContainer\diTagged()" or the "\%s" attribute.',
+                $methodName,
                 $tag,
+                self::causedByMessage($e),
                 TaggedAs::class,
-                DiDefinitionTaggedAs::class,
             ),
-            previous: !is_string($e) ? $e : null,
+            previous: $e,
+        );
+    }
+
+    public static function resolvePlaceholderPriorityDefaultMethod(
+        string $tag,
+        string $methodName,
+        ParameterExceptionInterface|ParameterNotFoundExceptionInterface|UnexpectedValueException $e,
+    ): self {
+        return new self(
+            sprintf(
+                'Cannot resolve the default priority method name for the collection with tag "%s" from placeholder "%s": %s. '
+                .'The $priorityDefaultMethod parameter may be defined via '
+                .'the helper function "\Kaspi\DiContainer\diTagged()" or the "\%s" attribute.',
+                $tag,
+                $methodName,
+                self::causedByMessage($e),
+                TaggedAs::class,
+            ),
+            previous: $e,
         );
     }
 }

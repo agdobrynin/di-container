@@ -6,6 +6,7 @@ namespace Kaspi\DiContainer\Exception\DiDefinitions;
 
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
+use UnexpectedValueException;
 
 use function get_debug_type;
 use function is_string;
@@ -23,7 +24,7 @@ trait ExceptionTrait
         };
     }
 
-    private static function causedByMessage(ParameterExceptionInterface|ParameterNotFoundExceptionInterface|string $e): string
+    private static function causedByMessage(ParameterExceptionInterface|ParameterNotFoundExceptionInterface|string|UnexpectedValueException $e): string
     {
         if ($e instanceof ParameterNotFoundExceptionInterface) {
             return 'a container parameter was not found';
@@ -31,6 +32,10 @@ trait ExceptionTrait
 
         if ($e instanceof ParameterExceptionInterface) {
             return 'an error occurred while resolving a container parameter';
+        }
+
+        if ($e instanceof UnexpectedValueException) {
+            return lcfirst(rtrim($e->getMessage(), '.'));
         }
 
         return lcfirst(rtrim($e, '.'));

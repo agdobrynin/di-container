@@ -16,12 +16,12 @@ use Kaspi\DiContainer\Interfaces\SourceParametersMutableInterface;
 final class TagMetadataResolver
 {
     /**
-     * @param null|non-empty-string $priorityDefaultMethod valid string for method name
-     * @param non-empty-string      $entryId               entry container identifier
+     * @param false|non-empty-string $priorityDefaultMethod valid string for method name or false value
+     * @param non-empty-string       $entryId               entry container identifier
      */
     public function __construct(
         public readonly SourceParametersMutableInterface $parameters,
-        public readonly ?string $priorityDefaultMethod,
+        public readonly false|string $priorityDefaultMethod,
         public readonly string $entryId,
     ) {}
 }

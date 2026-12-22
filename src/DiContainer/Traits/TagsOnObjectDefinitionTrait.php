@@ -168,30 +168,32 @@ trait TagsOnObjectDefinitionTrait
 
         $callableName = '';
 
-        if ($context instanceof TagMetadataResolver
-            && is_callable([$this->getDefinitionIdentifier(), $context->priorityDefaultMethod], callable_name: $callableName)) {
-            try {
-                $metadata = $context->parameters->resolveValue($metadataSrc);
-            } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
-                throw TagsException::metadataIsInvalid($name, $context, $e);
-            }
-
-            try {
-                return $this->getPriorityFromMethod($callableName, $name, $metadata);
-            } catch (UnexpectedValueException $e) {
-                throw TagsException::invalidReturnType($name, 'the default priority method', $context->entryId, $e);
-            } catch (Throwable $e) {
-                throw TagsException::invokeMethod(
-                    $name,
-                    'the default priority method',
-                    $callableName,
-                    $context->entryId,
-                    $e,
-                );
-            }
+        if (!$context instanceof TagMetadataResolver
+            || false === $context->priorityDefaultMethod
+            || !is_callable([$this->getDefinitionIdentifier(), $context->priorityDefaultMethod], callable_name: $callableName)
+        ) {
+            return null;
         }
 
-        return null;
+        try {
+            $metadata = $context->parameters->resolveValue($metadataSrc);
+        } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
+            throw TagsException::metadataIsInvalid($name, $context, $e);
+        }
+
+        try {
+            return $this->getPriorityFromMethod($callableName, $name, $metadata);
+        } catch (UnexpectedValueException $e) {
+            throw TagsException::invalidReturnType($name, 'the default priority method', $context->entryId, $e);
+        } catch (Throwable $e) {
+            throw TagsException::invokeMethod(
+                $name,
+                'the default priority method',
+                $callableName,
+                $context->entryId,
+                $e,
+            );
+        }
     }
 
     public function getTagsByAttribute(): array

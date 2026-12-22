@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kaspi\DiContainer\DiDefinition;
 
 use Generator;
+use Kaspi\DiContainer\DiDefinition\Tags\TagDefaultMethodsResolver;
 use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Exception\DiDefinitions\DiDefinitionTaggedAsException as ExTaggedAs;
@@ -48,14 +49,11 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
     private readonly bool $isUseKeys;
 
     /**
-     * @var non-empty-string
-     */
-    private string $resolvedKeyDefaultMethod;
-
-    /**
      * @var array<non-empty-string, int>|false
      */
     private array|false $flippedContainerIdExclude;
+
+    private readonly TagDefaultMethodsResolver $defaultMethodsResolver;
 
     private ?DiTaggedObjectDefinitionInterface $callingByDefinition = null;
 
@@ -70,14 +68,15 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
     public function __construct(
         private readonly string $tag,
         private readonly bool $isLazy = true,
-        private readonly ?string $priorityDefaultMethod = null,
+        ?string $priorityDefaultMethod = null,
         bool $useKeys = true,
         private readonly ?string $key = null,
-        private readonly ?string $keyDefaultMethod = null,
+        ?string $keyDefaultMethod = null,
         private readonly array|string $containerIdExclude = '',
         private readonly bool $selfExclude = true,
     ) {
         $this->isUseKeys = $useKeys || null !== $key || null !== $keyDefaultMethod;
+        $this->defaultMethodsResolver = new TagDefaultMethodsResolver($tag, $priorityDefaultMethod, $keyDefaultMethod);
     }
 
     public function resolve(DiContainerInterface $container, mixed $context = null): iterable
@@ -142,7 +141,7 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
     public function reset(): void
     {
         $this->callingByDefinition = null;
-        unset($this->keyValid, $this->flippedContainerIdExclude, $this->resolvedKeyDefaultMethod);
+        unset($this->keyValid, $this->flippedContainerIdExclude);
     }
 
     /**
@@ -164,16 +163,19 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
         $TaggedAsItemCollection = [];
         $index = 0;
 
+        $priorityDefaultMethod = $this->defaultMethodsResolver->getPriorityDefaultMethod($parameters);
+        $keyDefaultMethod = $this->defaultMethodsResolver->getKeyDefaultMethod($parameters);
+
         foreach ($definitions as $entryId => $definition) {
             if (isset($this->flippedContainerIdExclude[$entryId])) {
                 continue;
             }
 
-            $context = new TagMetadataResolver($parameters, $this->priorityDefaultMethod, $entryId);
+            $context = new TagMetadataResolver($parameters, $priorityDefaultMethod, $entryId);
             $priority = $definition->getTagPriority($this->tag, $context);
 
             $collectionKey = $this->isUseKeys
-                ? $this->getTagKeyFromTagOptionsOrFromClassMethod($entryId, $definition, $context)
+                ? $this->getTagKeyFromTagOptionsOrFromClassMethod($entryId, $definition, $context, $keyDefaultMethod)
                 : $index++;
 
             $TaggedAsItemCollection[] = new TaggedAsItem($priority, $collectionKey, $entryId);
@@ -209,7 +211,8 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
     }
 
     /**
-     * @param non-empty-string $entryId
+     * @param non-empty-string       $entryId
+     * @param false|non-empty-string $keyDefaultMethod
      *
      * @return non-empty-string
      *
@@ -218,7 +221,8 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
     private function getTagKeyFromTagOptionsOrFromClassMethod(
         string $entryId,
         DiTaggedDefinitionInterface|DiTaggedObjectDefinitionInterface $taggedAs,
-        TagMetadataResolver $context
+        TagMetadataResolver $context,
+        false|string $keyDefaultMethod,
     ): string {
         if (null !== $this->key) {
             if (!isset($this->keyValid)) {
@@ -281,36 +285,12 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
             }
         }
 
-        if (!($taggedAs instanceof DiTaggedObjectDefinitionInterface)
-            || null === $this->keyDefaultMethod || '' === trim($this->keyDefaultMethod)) {
-            return $entryId;
-        }
-
-        if (!isset($this->resolvedKeyDefaultMethod)) {
-            try {
-                $methodName = $context->parameters->resolveValue($this->keyDefaultMethod);
-            } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
-                throw ExTaggedAs::resolvePlaceholderKeyDefaultMethod($entryId, $this->tag, $this->keyDefaultMethod, $e);
-            }
-
-            if (!is_string($methodName) || '' === trim($methodName)) {
-                $message = sprintf(
-                    'The $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got %s.',
-                    ExTaggedAs::gotType($methodName)
-                );
-
-                throw ExTaggedAs::resolvePlaceholderKeyDefaultMethod($entryId, $this->tag, $this->keyDefaultMethod, $message);
-            }
-
-            $this->resolvedKeyDefaultMethod = $methodName;
-        }
-
         $callableName = '';
 
-        if (!is_callable(
-            [$taggedAs->getDefinitionIdentifier(), $this->resolvedKeyDefaultMethod],
-            callable_name: $callableName
-        )) {
+        if (false === $keyDefaultMethod
+            || !($taggedAs instanceof DiTaggedObjectDefinitionInterface)
+            || !is_callable([$taggedAs->getDefinitionIdentifier(), $keyDefaultMethod], callable_name: $callableName)
+        ) {
             return $entryId;
         }
 

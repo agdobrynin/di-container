@@ -55,7 +55,7 @@ class TagPriorityTest extends TestCase
             'foo.null' => null,
         ]);
 
-        $context = new TagMetadataResolver($containerParameters, null, 'foo');
+        $context = new TagMetadataResolver($containerParameters, false, 'foo');
 
         yield 'without context' => [
             'priority' => '{params.bar}',
@@ -137,7 +137,7 @@ class TagPriorityTest extends TestCase
             'param.unsupported' => new stdClass(),
         ]);
 
-        $context = new TagMetadataResolver($containerParameters, null, 'services.foo');
+        $context = new TagMetadataResolver($containerParameters, false, 'services.foo');
 
         yield 'exist parameter has sub placeholder for undefined parameter' => [
             '{foo.string}',
@@ -186,7 +186,7 @@ class TagPriorityTest extends TestCase
             'foo.empty-string' => '',
         ]);
 
-        $context = new TagMetadataResolver($containerParameters, null, 'services.foo');
+        $context = new TagMetadataResolver($containerParameters, false, 'services.foo');
 
         yield 'placeholder resolved as ENUM' => [
             '{foo.enum}',
@@ -202,6 +202,12 @@ class TagPriorityTest extends TestCase
 
         yield 'placeholder resolved as empty string' => [
             '{foo.empty-string}',
+            $context,
+            'an empty string',
+        ];
+
+        yield 'priority is empty string' => [
+            '',
             $context,
             'an empty string',
         ];
