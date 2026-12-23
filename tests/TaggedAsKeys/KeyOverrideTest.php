@@ -9,6 +9,7 @@ use Kaspi\DiContainer\Attributes\Tag;
 use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
+use Kaspi\DiContainer\DiDefinition\Tags\TagDefaultMethodsResolver;
 use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Interfaces\DiContainerConfigInterface;
@@ -37,6 +38,7 @@ use Tests\TaggedAsKeys\Fixtures\Attributes\Two;
 #[CoversClass(TagMetadataResolver::class)]
 #[UsesClass(AbstractSourceParameters::class)]
 #[UsesClass(ImmediateSourceParameters::class)]
+#[UsesClass(TagDefaultMethodsResolver::class)]
 class KeyOverrideTest extends TestCase
 {
     public function testKeyOverrideLazyPhpAttribute(): void

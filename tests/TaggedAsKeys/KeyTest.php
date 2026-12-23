@@ -10,6 +10,7 @@ use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionValue;
+use Kaspi\DiContainer\DiDefinition\Tags\TagDefaultMethodsResolver;
 use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Exception\DiDefinitions\DiDefinitionTaggedAsException;
@@ -49,6 +50,7 @@ use function Kaspi\DiContainer\diValue;
 #[UsesClass(AbstractSourceParameters::class)]
 #[UsesClass(ImmediateSourceParameters::class)]
 #[UsesClass(SourceParameterItem::class)]
+#[UsesClass(TagDefaultMethodsResolver::class)]
 class KeyTest extends TestCase
 {
     private ?object $container;

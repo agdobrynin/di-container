@@ -27,6 +27,7 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionParameterRuntime;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionParameterWithContextAbstract;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionProxyClosure;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
+use Kaspi\DiContainer\DiDefinition\Tags\TagDefaultMethodsResolver;
 use Kaspi\DiContainer\DTO\AutowirePriorityBoundConfiguration;
 use Kaspi\DiContainer\DTO\PriorityBoundArguments;
 use Kaspi\DiContainer\Exception\NotFoundException;
@@ -98,6 +99,7 @@ use function Kaspi\DiContainer\diTaggedAs;
 #[UsesClass(PriorityBoundArguments::class)]
 #[UsesClass(AutowirePriorityBoundConfiguration::class)]
 #[UsesClass(NotFoundException::class)]
+#[UsesClass(TagDefaultMethodsResolver::class)]
 class BuildArgumentsByPhpAttributeTest extends TestCase
 {
     use BindArgumentsTrait;

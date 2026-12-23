@@ -11,6 +11,7 @@ use Kaspi\DiContainer\DiContainerFactory;
 use Kaspi\DiContainer\DiDefinition\Arguments\ArgumentBuilder;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionCallable;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
+use Kaspi\DiContainer\DiDefinition\Tags\TagDefaultMethodsResolver;
 use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Helper;
@@ -47,6 +48,7 @@ use function Kaspi\DiContainer\diTaggedAs;
 #[CoversClass(FreezeTrait::class)]
 #[CoversClass(TaggedAsItem::class)]
 #[UsesClass(TagMetadataResolver::class)]
+#[UsesClass(TagDefaultMethodsResolver::class)]
 class TaggedAsVariadicTest extends TestCase
 {
     public function testTaggedAsForVariadicByIndex(): void

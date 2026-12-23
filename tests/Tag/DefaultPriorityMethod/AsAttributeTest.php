@@ -13,6 +13,7 @@ use Kaspi\DiContainer\DiContainerFactory;
 use Kaspi\DiContainer\DiDefinition\Arguments\ArgumentBuilder;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
+use Kaspi\DiContainer\DiDefinition\Tags\TagDefaultMethodsResolver;
 use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Helper;
@@ -27,6 +28,7 @@ use Kaspi\DiContainer\Traits\FreezeTrait;
 use Kaspi\DiContainer\Traits\TagsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use Tests\Tag\DefaultPriorityMethod\Fixtures\TaggedCollectionOne;
@@ -64,6 +66,7 @@ use function Kaspi\DiContainer\diAutowire;
 #[CoversClass(TaggedAsItem::class)]
 #[CoversClass(TagMetadataResolver::class)]
 #[CoversClass(AbstractSourceParameters::class)]
+#[UsesClass(TagDefaultMethodsResolver::class)]
 class AsAttributeTest extends TestCase
 {
     public function testCollectionByInterface(): void
