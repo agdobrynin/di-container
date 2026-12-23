@@ -138,8 +138,18 @@ abstract class AbstractSourceParameters implements SourceParametersMutableInterf
                 $rK = is_string($k) ? $this->resolveString($k) : $k;
 
                 if (!is_int($rK) && !is_string($rK)) {
+                    $suffix = null === array_key_last($this->nameCircularCallWatcher)
+                        ? sprintf(' Raw value passed for resolution: %s', var_export($value, true))
+                        : '';
+
                     throw new ParameterException(
-                        sprintf('%s: Resolved array key "%s" got type "%s". Array key must be resolve as integer or string type.', $this->getExceptionPartMessage(), $k, get_debug_type($rK))
+                        sprintf(
+                            '%s: array key "%s" must resolve to an integer or a string, got "%s".%s',
+                            $this->getExceptionPartMessage(),
+                            $k,
+                            get_debug_type($rK),
+                            $suffix
+                        )
                     );
                 }
 
@@ -226,9 +236,15 @@ abstract class AbstractSourceParameters implements SourceParametersMutableInterf
 
     protected function getExceptionPartMessage(): string
     {
-        return 1 < count($this->nameCircularCallWatcher)
-            ? sprintf('Failed to resolve container parameters "%s"', implode('" -> "', array_keys($this->nameCircularCallWatcher)))
-            : sprintf('Failed to resolve container parameter "%s"', array_key_first($this->nameCircularCallWatcher));
+        if (1 < count($this->nameCircularCallWatcher)) {
+            return sprintf('Failed to resolve container parameters "%s"', implode('" -> "', array_keys($this->nameCircularCallWatcher)));
+        }
+
+        $paramName = array_key_first($this->nameCircularCallWatcher);
+
+        return is_string($paramName)
+            ? sprintf('Failed to resolve container parameter "%s"', $paramName)
+            : 'Failed to resolve value from container parameters';
     }
 
     /**
