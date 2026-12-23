@@ -89,18 +89,14 @@ final class TagDefaultMethodsResolver
     }
 
     /**
-     * @return false|non-empty-string
+     * @return non-empty-string
      *
      * @throws ParameterExceptionInterface
      * @throws ParameterNotFoundExceptionInterface
      * @throws UnexpectedValueException
      */
-    private function resolveMethod(SourceParametersMutableInterface $parameters, ?string $placeholder, string $paramName): false|string
+    private function resolveMethod(SourceParametersMutableInterface $parameters, string $placeholder, string $paramName): string
     {
-        if (null === $placeholder) {
-            return false;
-        }
-
         $resolvedMethod = $parameters->resolveValue($placeholder);
 
         if (!is_string($resolvedMethod) || '' === trim($resolvedMethod)) {
