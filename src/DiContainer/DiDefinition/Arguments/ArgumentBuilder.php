@@ -443,14 +443,14 @@ final class ArgumentBuilder implements ArgumentBuilderInterface
         if (Inject::class === $value::class) {
             $containerIdentifier = $value->id;
 
-            if (null === $reflectionParameter && '' === $containerIdentifier) {
-                throw $this->invalidTailArgument(
-                    sprintf('The $id parameter for the %s attribute must be a non-empty string.', Inject::class),
-                    null,
-                );
-            }
+            if ('' === $containerIdentifier) {
+                if (null === $reflectionParameter) {
+                    throw $this->invalidTailArgument(
+                        sprintf('The $id parameter for the %s attribute must be a non-empty string.', Inject::class),
+                        null,
+                    );
+                }
 
-            if (null !== $reflectionParameter && '' === $containerIdentifier) {
                 try {
                     $containerIdentifier = $paramType ??= Helper::getParameterTypeHint($reflectionParameter, $this->container);
                 } catch (AutowireParameterTypeException|NotFoundException $e) {
