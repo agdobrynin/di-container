@@ -229,7 +229,7 @@ class SourceParametersOnCompiledContainerTest extends TestCase
         self::assertTrue($params->has('baz'));
 
         $this->expectException(ParameterExceptionInterface::class);
-        $this->expectExceptionMessage('the parameter "baz" has unsupported value type: "stdClass".');
+        $this->expectExceptionMessage('parameter "baz" has an unsupported value type "stdClass"');
 
         $params->get('baz');
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Tag\DefaultPriorityMethod;
 
 use Kaspi\DiContainer\AttributeReader;
+use Kaspi\DiContainer\Attributes\Tag;
 use Kaspi\DiContainer\Attributes\TaggedAs;
 use Kaspi\DiContainer\DiContainer;
 use Kaspi\DiContainer\DiContainerConfig;
@@ -12,9 +13,12 @@ use Kaspi\DiContainer\DiContainerFactory;
 use Kaspi\DiContainer\DiDefinition\Arguments\ArgumentBuilder;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
+use Kaspi\DiContainer\DiDefinition\Tags\TagDefaultMethodsResolver;
+use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\LazyDefinitionIterator;
+use Kaspi\DiContainer\Parameters\AbstractSourceParameters;
 use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
 use Kaspi\DiContainer\SourceDefinitions\AbstractSourceDefinitionsMutable;
 use Kaspi\DiContainer\SourceDefinitions\ImmediateSourceDefinitionsMutable;
@@ -24,6 +28,7 @@ use Kaspi\DiContainer\Traits\FreezeTrait;
 use Kaspi\DiContainer\Traits\TagsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use Tests\Tag\DefaultPriorityMethod\Fixtures\TaggedCollectionOne;
@@ -41,7 +46,7 @@ use function Kaspi\DiContainer\diAutowire;
  */
 #[CoversFunction('\Kaspi\DiContainer\diAutowire')]
 #[CoversClass(AttributeReader::class)]
-#[CoversClass(\Kaspi\DiContainer\Attributes\Tag::class)]
+#[CoversClass(Tag::class)]
 #[CoversClass(TaggedAs::class)]
 #[CoversClass(DiContainer::class)]
 #[CoversClass(DiContainerConfig::class)]
@@ -59,6 +64,9 @@ use function Kaspi\DiContainer\diAutowire;
 #[CoversClass(SourceDefinitionItem::class)]
 #[CoversClass(FreezeTrait::class)]
 #[CoversClass(TaggedAsItem::class)]
+#[CoversClass(TagMetadataResolver::class)]
+#[CoversClass(AbstractSourceParameters::class)]
+#[UsesClass(TagDefaultMethodsResolver::class)]
 class AsAttributeTest extends TestCase
 {
     public function testCollectionByInterface(): void
@@ -126,7 +134,7 @@ class AsAttributeTest extends TestCase
         ;
 
         // must return value defined in "priority" argument in `#[Tag]`
-        self::assertEquals(10, $def->geTagPriority('tags.priority_vs_method_priority'));
+        self::assertEquals(10, $def->getTagPriority('tags.priority_vs_method_priority'));
     }
 
     public function testPriorityVsMethodPriorityByPhpDefinition(): void
@@ -148,6 +156,6 @@ class AsAttributeTest extends TestCase
 
         // must return value defined in "priority" set by `bingTag`
         // option "priority.method" must be ignored.
-        self::assertEquals(200, $def->geTagPriority('tags.priority_vs_method_priority'));
+        self::assertEquals(200, $def->getTagPriority('tags.priority_vs_method_priority'));
     }
 }

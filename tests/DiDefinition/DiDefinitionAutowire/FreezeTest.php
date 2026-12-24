@@ -111,7 +111,7 @@ class FreezeTest extends TestCase
 
         $this->definition->bindTag('tags.foo');
 
-        self::assertEquals(['tags.foo' => []], $this->definition->getTags());
+        self::assertEquals(['tags.foo' => ['priority' => null]], $this->definition->getTags());
 
         $this->definition->freeze();
 

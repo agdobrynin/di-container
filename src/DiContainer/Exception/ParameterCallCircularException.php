@@ -8,8 +8,9 @@ use Kaspi\DiContainer\Interfaces\Exceptions\ParameterExceptionInterface;
 use Throwable;
 
 use function implode;
-use function ltrim;
+use function rtrim;
 use function sprintf;
+use function trim;
 
 final class ParameterCallCircularException extends ContainerException implements ParameterExceptionInterface
 {
@@ -19,10 +20,11 @@ final class ParameterCallCircularException extends ContainerException implements
     public function __construct(string $message = '', int $code = 0, ?Throwable $previous = null, array $names = [])
     {
         if ([] !== $names) {
-            $message = ltrim(
-                sprintf('%s Trying call cyclical parameter name. Call name stack: "%s".', $message, implode('" -> "', $names)),
-                ' '
-            );
+            $circularMessage = sprintf('Circular reference detected while resolving container parameters: "%s".', implode('" -> "', $names));
+
+            $message = '' !== trim($message)
+                ? rtrim($message, '.').'. '.$circularMessage
+                : $circularMessage;
         }
 
         parent::__construct($message, $code, $previous);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\SourceParameters;
 
+use ArrayIterator;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Exception\ParameterCallCircularException;
 use Kaspi\DiContainer\Exception\ParameterException;
@@ -61,7 +62,7 @@ class ImmediateSourceParametersTest extends TestCase
     public function testCircularParameters(string $name, array $params, array $addParams = []): void
     {
         $this->expectException(ParameterExceptionInterface::class);
-        $this->expectExceptionMessage('Trying call cyclical parameter name');
+        $this->expectExceptionMessage('Circular reference detected while resolving container parameters:');
 
         $p = new ImmediateSourceParameters($params);
 
@@ -110,7 +111,7 @@ class ImmediateSourceParametersTest extends TestCase
     #[TestWith([['foo' => new stdClass()]])]
     #[TestWith([['foo' => ['bar' => ['baz' => new stdClass()]]]])]
     #[TestWith([['foo' => ['bar' => ['baz' => '{qux}']], 'qux' => new stdClass()]])]
-    #[TestWith([['foo' => ['{bar}' => true], 'bar' => null], 'Array key must be resolve as integer or string type'])]
+    #[TestWith([['foo' => ['{bar}' => true], 'bar' => null], 'array key "{bar}" must resolve to an integer or a string, got "null".'])]
     public function testUnsupportedParameterValue(array $params, string $expectMessage = 'unsupported value type'): void
     {
         $this->expectException(ParameterExceptionInterface::class);
@@ -180,7 +181,7 @@ class ImmediateSourceParametersTest extends TestCase
 
         self::assertEquals('bar', $params->key());
         self::assertInstanceOf(ParameterExceptionInterface::class, $params->current());
-        self::assertStringContainsString('unsupported value type: "stdClass".', $params->current()->getMessage());
+        self::assertStringContainsString('parameter "bar" has an unsupported value type "stdClass"', $params->current()->getMessage());
     }
 
     public function testFallbackDisabledForGetParameters(): void
@@ -199,5 +200,25 @@ class ImmediateSourceParametersTest extends TestCase
         $this->expectExceptionMessage('Parameter name "none-exist-param-name" not found.');
 
         $params->next();
+    }
+
+    #[TestWith([
+        new ArrayIterator(), [],
+        'Unsupported container parameter type "ArrayIterator": expected scalar, enum, or null. Raw value passed for resolution: ArrayIterator::__set_state',
+    ])]
+    #[TestWith([
+        ['foo', new ArrayIterator()], [],
+        'The array contains an unsupported type "ArrayIterator". The array must contain scalar, enum, or null values. Raw value passed for resolution: array (',
+    ])]
+    #[TestWith([
+        ['{foo}' => true], ['foo' => true],
+        'Failed to resolve value from container parameters: array key "{foo}" must resolve to an integer or a string, got "bool". Raw value passed for resolution: array (',
+    ])]
+    public function testExceptionForUnsupportedValueTypeViaResolveValue(mixed $val, array $params, string $expectMessage): void
+    {
+        $this->expectException(ParameterExceptionInterface::class);
+        $this->expectExceptionMessage($expectMessage);
+
+        (new ImmediateSourceParameters($params))->resolveValue($val);
     }
 }
