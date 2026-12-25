@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kaspi\DiContainer\Parameters;
 
 use Iterator;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\ParameterCallCircularException;
 use Kaspi\DiContainer\Exception\ParameterException;
 use Kaspi\DiContainer\Exception\ParameterNotFoundException;
@@ -29,7 +30,6 @@ use function preg_match;
 use function preg_replace_callback;
 use function sprintf;
 use function str_contains;
-use function var_export;
 
 /**
  * @phpstan-import-type SourceParameterType from SourceParametersMutableInterface
@@ -92,7 +92,7 @@ abstract class AbstractSourceParameters implements SourceParametersMutableInterf
     {
         if ($this->has($name)) {
             throw new ParameterException(
-                sprintf('The container parameter "%s" already defined.', $name)
+                sprintf('The container parameter "%s" is already defined.', $name)
             );
         }
 
@@ -139,7 +139,7 @@ abstract class AbstractSourceParameters implements SourceParametersMutableInterf
 
                 if (!is_int($rK) && !is_string($rK)) {
                     $suffix = null === array_key_last($this->nameCircularCallWatcher)
-                        ? sprintf(' Raw value passed for resolution: %s', var_export($value, true))
+                        ? sprintf(' Raw value passed for resolution: %s', ExceptionValueFormatter::formatValue($value))
                         : '';
 
                     throw new ParameterException(
@@ -217,20 +217,33 @@ abstract class AbstractSourceParameters implements SourceParametersMutableInterf
         $resolvingName = array_key_last($this->nameCircularCallWatcher);
 
         if (null === $resolvingName) {
-            $prefix = is_array($srcValue)
-                ? sprintf('The array contains an unsupported type "%s". The array must contain scalar, enum, or null values.', get_debug_type($value))
-                : sprintf('Unsupported container parameter type "%s": expected scalar, enum, or null.', get_debug_type($value));
+            if (!is_array($srcValue)) {
+                return new ParameterException(
+                    sprintf(
+                        'Unsupported container parameter type: expected scalar, enum, or null, got %s.',
+                        ExceptionValueFormatter::formatValue($srcValue)
+                    )
+                );
+            }
 
             return new ParameterException(
                 sprintf(
-                    $prefix.' Raw value passed for resolution: %s',
-                    var_export($srcValue, true)
+                    'The array contains an unsupported type "%s". '
+                    .'It must contain scalar, enum, or null values, got %s.',
+                    get_debug_type($value),
+                    ExceptionValueFormatter::formatValue($srcValue)
                 )
             );
         }
 
         return new ParameterException(
-            sprintf('%s: parameter "%s" has an unsupported value type "%s". The parameter value can be scalar, enum, or null.', $this->getExceptionPartMessage(), $resolvingName, get_debug_type($value))
+            sprintf(
+                '%s: parameter "%s" has an unsupported value type "%s". '
+                .'The parameter value can be scalar, enum, or null.',
+                $this->getExceptionPartMessage(),
+                $resolvingName,
+                get_debug_type($value)
+            )
         );
     }
 

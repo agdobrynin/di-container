@@ -12,6 +12,7 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitions\ExceptionTrait;
 use Kaspi\DiContainer\Exception\DiDefinitions\TagsException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Exception\ParameterCallCircularException;
 use Kaspi\DiContainer\Exception\ParameterNotFoundException;
@@ -38,6 +39,7 @@ use Tests\Tag\DefaultPriorityMethod\Fixtures\FooPriorityDefaultMethod;
 #[CoversClass(TagsException::class)]
 #[CoversClass(ParameterNotFoundException::class)]
 #[CoversClass(ParameterCallCircularException::class)]
+#[CoversClass(ExceptionValueFormatter::class)]
 #[UsesClass(DiDefinitionAutowire::class)]
 #[UsesClass(Autowire::class)]
 #[UsesClass(Tag::class)]

@@ -13,6 +13,7 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionRuntime;
 use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitions\ExceptionTrait;
 use Kaspi\DiContainer\Exception\DiDefinitions\TagsException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Exception\ParameterCallCircularException;
 use Kaspi\DiContainer\Exception\ParameterNotFoundException;
@@ -51,6 +52,7 @@ use const Kaspi\DiContainer\TAG_PRIORITY_METHOD;
 #[UsesClass(DiContainerConfig::class)]
 #[UsesClass(Autowire::class)]
 #[UsesClass(Tag::class)]
+#[UsesClass(ExceptionValueFormatter::class)]
 class TagPriorityMethodTest extends TestCase
 {
     public function testResolveMetadataUnsupportedValueViaBindTagIsInvalid(): void

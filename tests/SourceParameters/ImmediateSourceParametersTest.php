@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\SourceParameters;
 
 use ArrayIterator;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Exception\ParameterCallCircularException;
 use Kaspi\DiContainer\Exception\ParameterException;
@@ -33,6 +34,7 @@ use function next;
 #[CoversClass(ParameterNotFoundException::class)]
 #[CoversClass(NotFoundException::class)]
 #[CoversClass(SourceParameterItem::class)]
+#[CoversClass(ExceptionValueFormatter::class)]
 class ImmediateSourceParametersTest extends TestCase
 {
     #[TestWith([
@@ -175,7 +177,7 @@ class ImmediateSourceParametersTest extends TestCase
 
         self::assertEquals('baz', $params->key());
         self::assertInstanceOf(ParameterNotFoundExceptionInterface::class, $params->current());
-        self::assertStringContainsString('Parameter name "none-exist-param-name" not found.', $params->current()->getMessage());
+        self::assertStringContainsString('Parameter name "none-exist-param-name" was not found.', $params->current()->getMessage());
 
         $params->next();
 
@@ -197,22 +199,22 @@ class ImmediateSourceParametersTest extends TestCase
         self::assertEquals('Lorem ipsum', $params->current());
 
         $this->expectException(ParameterNotFoundExceptionInterface::class);
-        $this->expectExceptionMessage('Parameter name "none-exist-param-name" not found.');
+        $this->expectExceptionMessage('Parameter name "none-exist-param-name" was not found.');
 
         $params->next();
     }
 
     #[TestWith([
         new ArrayIterator(), [],
-        'Unsupported container parameter type "ArrayIterator": expected scalar, enum, or null. Raw value passed for resolution: ArrayIterator::__set_state',
+        'Unsupported container parameter type: expected scalar, enum, or null, got \ArrayIterator.',
     ])]
     #[TestWith([
         ['foo', new ArrayIterator()], [],
-        'The array contains an unsupported type "ArrayIterator". The array must contain scalar, enum, or null values. Raw value passed for resolution: array (',
+        'The array contains an unsupported type "ArrayIterator". It must contain scalar, enum, or null values, got [\'foo\', \ArrayIterator]',
     ])]
     #[TestWith([
         ['{foo}' => true], ['foo' => true],
-        'Failed to resolve value from container parameters: array key "{foo}" must resolve to an integer or a string, got "bool". Raw value passed for resolution: array (',
+        'Failed to resolve value from container parameters: array key "{foo}" must resolve to an integer or a string, got "bool". Raw value passed for resolution: [\'{foo}\' => true]',
     ])]
     public function testExceptionForUnsupportedValueTypeViaResolveValue(mixed $val, array $params, string $expectMessage): void
     {
