@@ -1,15 +1,17 @@
 ---
 outline: [2,4]
-title: References to the names of other container parameters
+title: Container parameter placeholder
 ---
-### References to the names of other container parameters { #title }
+### Container parameter placeholder { #title }
 
-To reference another previously added container parameter, you must specify the parameter name between the `{` and `}` characters.
+A placeholder allows you to substitute values from other container parameters. To include a placeholder in a parameter value, you must specify the parameter name by enclosing it in `{` and `}` characters.
 
-The value `'{emails.admin}'` will be interpreted as a request to retrieve the value of the container parameter named `'emails.admin'`.
+The value `'{emails.admin}'` will be interpreted as retrieving the value of a container parameter named `'emails.admin'`.
+
+You can combine placeholders within the value of a container parameter.
 
 > [!TIP]
-> When combining links within a string parameter, it is permissible to include both numeric and string parameter values.
+> When combining placeholders within a string parameter, it is permissible to combine both numeric and string parameter values.
 > 
 > ```php
 > <?php
@@ -23,7 +25,7 @@ The value `'{emails.admin}'` will be interpreted as a request to retrieve the va
 > Значение параметра `'api.url'` будет приведено к строке `'api.example.com:8080'`.
 
 
-### An example of using links in container parameters { #example }
+### Example of using placeholders { #example }
 
 PHP classes:
 
@@ -45,7 +47,7 @@ final class Foo
 }
 ```
 
-Inject values ​​into the constructor of the PHP class `\App\Services\Foo` via container parameters.
+Inject values into the constructor of the PHP class `\App\Services\Foo` via container parameters.
 
 Container parameter configuration files:
 
@@ -54,11 +56,11 @@ Container parameter configuration files:
 <<< @/_code/config/dev_params.php
 :::
 
+The container parameter configuration file `app_params.php` contains the primary scalar values for parameters, while `dev_params.php` uses placeholders to construct the appropriate values for specific parameters.
+
 #### Declarations of implementation in the configuration file { #example-php-definition }
 
 In the `services.php` configuration file, declare an injection into the constructor of the PHP class `\App\Services\Foo` using the [`diParameter()`](../php-definition/di-parameter.md) helper function.
-
-The `app_params.php` configuration file contains the primary parameter values for the container, while the `dev_params.php` file uses references to other container parameters to derive the required values for specific parameters.
 
 ::: code-group
 
@@ -109,7 +111,7 @@ return static function (): Generator {
 ```
 <<< @/_code/config/app_params.php
 <<< @/_code/config/dev_params.php
-::: 
+:::
 
 Run the following command in the terminal:
 
@@ -212,9 +214,9 @@ array(2) {
 
 ### Character escaping { { #escape-symbol }
 
-To escape the `{` character within a string, you must double it <code v-pre>{{</code> to prevent it from being interpreted as a reference to a parameter name.
+To escape the `{` character within a string, you must double it — `<code v-pre>{{</code> — to prevent it from being interpreted as a container parameter placeholder.
 
-Consider this example: a container parameter `'params.foo'` needs to be represented by the string `'foo{bar}baz'`. Since the `{` character is reserved for syntax—specifically for referencing other container parameters it must be escaped; therefore, the value should be written as <code v-pre>'foo{{bar}baz'</code>.
+Let's look at an example: the container parameter `'params.foo'` should be represented by the string `'foo{bar}baz'`. Since the `{` character is reserved for the container parameter placeholder, it must be escaped, to do this the value must be represented by the string <code v-pre>'foo{{bar}baz'</code>.
 
 ```php
 <?php

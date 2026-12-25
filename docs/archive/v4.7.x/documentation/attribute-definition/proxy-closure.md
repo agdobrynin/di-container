@@ -51,7 +51,7 @@ namespace App\Services;
 final class Foo
 {
     public function __construct(
-        private readonly bar $bar
+        private readonly Bar $bar
     ) {}
 
     public function getBar(): Bar
@@ -87,7 +87,7 @@ final class Foo
      * @param Closure(): Bar $barProxy
      */
     public function __construct(
-        private readonly bar $bar//[!code --]
+        private readonly Bar $bar//[!code --]
         #[ProxyClosure(Bar::class)]//[!code ++]
         private readonly Closure $barProxy//[!code ++]
     ) {}
