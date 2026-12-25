@@ -17,6 +17,7 @@ use Kaspi\DiContainer\Exception\CallCircularDependencyException;
 use Kaspi\DiContainer\Exception\ContainerException;
 use Kaspi\DiContainer\Exception\ContainerIdentifierAlreadyRegisteredException;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
+use Kaspi\DiContainer\Exception\DiDefinitions\InvokeMethodException;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Interfaces\DiContainerCallInterface;
 use Kaspi\DiContainer\Interfaces\DiContainerConfigInterface;
@@ -56,16 +57,13 @@ use function array_map;
 use function class_exists;
 use function count;
 use function explode;
-use function get_debug_type;
 use function implode;
 use function interface_exists;
 use function is_array;
 use function is_callable;
 use function is_object;
-use function is_string;
 use function sprintf;
 use function str_contains;
-use function strpos;
 use function trigger_error;
 use function var_export;
 
@@ -200,10 +198,9 @@ class DiContainer implements DiContainerInterface, DiContainerSetterInterface, D
 
     public function invoke(array|callable|string $definition, array $arguments = []): mixed
     {
-        $callableName = null;
-        $isCallable = is_callable($definition, callable_name: $callableName);
+        $callableName = '';
 
-        if ($isCallable && is_string($callableName)) {
+        if (is_callable($definition, callable_name: $callableName)) {
             $reflection = match (true) {
                 $definition instanceof Closure => new ReflectionFunction($definition),
                 !str_contains($callableName, '::') => new ReflectionFunction($callableName),
@@ -227,57 +224,72 @@ class DiContainer implements DiContainerInterface, DiContainerSetterInterface, D
 
         $reflection = null;
 
-        if (is_array($definition) && isset($definition[0], $definition[1])
-            && (is_string($definition[0]) && '' !== $definition[0])
-            && (is_string($definition[1]) && '' !== $definition[1])
+        if (is_array($definition)
+            && isset($definition[0], $definition[1])
+            && Helper::isValidClassName($definition[0])
+            && Helper::isValidMethodName($definition[1])
         ) {
             try {
                 $reflection = new ReflectionMethod($definition[0], $definition[1]);
             } catch (ReflectionException $e) {
                 throw new DiDefinitionException(
-                    message: sprintf('Cannot create callable from %s.', var_export($definition, true)),
+                    sprintf('Cannot create callable from ["%s", "%s"].', $definition[0], $definition[1]),
                     previous: $e,
                 );
             }
-        } elseif (is_string($definition) && '' !== $definition) {
-            [$class, $method] = strpos($definition, '::') > 0
-                ? explode('::', $definition, 2)
-                : [$definition, '__invoke'];
+        } elseif (Helper::isValidClassName($definition)) {
+            [$class, $method] = [$definition, '__invoke'];
 
             try {
                 $reflection = new ReflectionMethod($class, $method);
             } catch (ReflectionException $e) {
                 throw new DiDefinitionException(
-                    message: sprintf('Cannot create callable from %s.', var_export($definition, true)),
-                    previous: $e,
+                    sprintf('Cannot create callable from "%s".', $definition),
+                    previous: $e
+                );
+            }
+        } elseif (Helper::isValidClassMethodNames($definition)) {
+            [$class, $method] = explode('::', $definition, 2);
+
+            try {
+                $reflection = new ReflectionMethod($class, $method);
+            } catch (ReflectionException $e) {
+                throw new DiDefinitionException(
+                    sprintf('Cannot create callable from "%s".', $definition),
+                    previous: $e
                 );
             }
         }
 
         if (null === $reflection) {
-            throw new DiDefinitionException(
-                sprintf('Cannot create callable from %s.', var_export($definition, true))
-            );
+            throw InvokeMethodException::invalidDefinition($definition);
         }
 
         try {
             $object = $this->get($reflection->class);
         } catch (ContainerExceptionInterface $e) {
             throw new DiDefinitionException(
-                message: sprintf('Cannot get entry via container identifier %s for create callable definition.', var_export($reflection->class, true)),
+                sprintf(
+                    'Cannot get entry via container identifier "%s" for create callable definition.',
+                    $reflection->class
+                ),
                 previous: $e
             );
         }
 
         if (!is_object($object)) {
-            throw new DiDefinitionException(
-                sprintf('The entry retrieved from the container via the identifier %s must be an object. Got: %s as %s', var_export($reflection->class, true), var_export($object, true), get_debug_type($object))
-            );
+            throw InvokeMethodException::invalidClassObject($reflection->class, $object);
         }
 
         if ($object::class !== $reflection->class) {
             throw new DiDefinitionException(
-                sprintf('The entry retrieved from the container via the identifier %s must be an instance of the class %s. Got: %s', var_export($reflection->class, true), $reflection->class, $object::class)
+                sprintf(
+                    'The entry retrieved from the container via the identifier "%s" '
+                    .'must be an instance of the class "%s", got "%s".',
+                    $reflection->class,
+                    $reflection->class,
+                    $object::class
+                )
             );
         }
 

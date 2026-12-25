@@ -10,6 +10,7 @@ use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiDefinition\Arguments\ArgumentBuilder;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionCallable;
+use Kaspi\DiContainer\Exception\DiDefinitions\InvokeMethodException;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
@@ -17,6 +18,7 @@ use Kaspi\DiContainer\SourceDefinitions\AbstractSourceDefinitionsMutable;
 use Kaspi\DiContainer\SourceDefinitions\ImmediateSourceDefinitionsMutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
@@ -24,14 +26,15 @@ use stdClass;
  * @internal
  */
 #[CoversClass(DiContainer::class)]
-#[CoversClass(DiContainerConfig::class)]
-#[CoversClass(ArgumentBuilder::class)]
-#[CoversClass(DiDefinitionAutowire::class)]
-#[CoversClass(DiDefinitionCallable::class)]
+#[CoversClass(InvokeMethodException::class)]
 #[CoversClass(Helper::class)]
-#[CoversClass(AbstractSourceDefinitionsMutable::class)]
-#[CoversClass(ImmediateSourceDefinitionsMutable::class)]
-#[CoversClass(ImmediateSourceParameters::class)]
+#[UsesClass(DiContainerConfig::class)]
+#[UsesClass(ArgumentBuilder::class)]
+#[UsesClass(DiDefinitionAutowire::class)]
+#[UsesClass(DiDefinitionCallable::class)]
+#[UsesClass(AbstractSourceDefinitionsMutable::class)]
+#[UsesClass(ImmediateSourceDefinitionsMutable::class)]
+#[UsesClass(ImmediateSourceParameters::class)]
 class MainTest extends TestCase
 {
     /**

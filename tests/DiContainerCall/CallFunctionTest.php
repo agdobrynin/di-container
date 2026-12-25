@@ -15,6 +15,7 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionCallable;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionGet;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionValue;
 use Kaspi\DiContainer\Exception\AutowireParameterTypeException;
+use Kaspi\DiContainer\Exception\DiDefinitions\InvokeMethodException;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\Exceptions\ArgumentBuilderExceptionInterface;
@@ -57,6 +58,7 @@ use function round;
 #[CoversClass(ImmediateSourceParameters::class)]
 #[CoversClass(SourceDefinitionItem::class)]
 #[CoversClass(FreezeTrait::class)]
+#[CoversClass(InvokeMethodException::class)]
 class CallFunctionTest extends TestCase
 {
     public function testBuiltinFunction(): void
@@ -227,7 +229,7 @@ class CallFunctionTest extends TestCase
     public function testClassButContainerIdentifierReturnNoneObject(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('The entry retrieved from the container via the identifier \'Tests\\\DiContainerCall\\\Fixtures\\\Foo\' must be an object');
+        $this->expectExceptionMessage('The entry retrieved from the container via the identifier "Tests\DiContainerCall\Fixtures\Foo" must be an object, got string "aaaa".');
 
         $container = new DiContainer(
             definitions: [

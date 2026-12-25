@@ -102,7 +102,7 @@ class CallClassDefinitionTest extends TestCase
     public function testContainerReturnedObjectDiffersFromTheOneSpecifiedInInvokeMethod(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('must be an instance of the class '.Foo::class);
+        $this->expectExceptionMessage('The entry retrieved from the container via the identifier "Tests\DiContainerCall\Fixtures\Foo" must be an instance of the class "Tests\DiContainerCall\Fixtures\Foo", got "Tests\DiContainerCall\Fixtures\ClassWithSimplePublicProperty".');
 
         $container = new DiContainer([
             Foo::class => diAutowire(ClassWithSimplePublicProperty::class)
