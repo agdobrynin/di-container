@@ -9,6 +9,10 @@ title: Атрибут DiRuntime
 
 Такой PHP-класс в рамках контейнера зависимостей называется **«[Runtime Definition](../runtime-definition/index.md)»**.
 
+> [!TIP]
+> Для внедрения «Runtime Definition» в параметры методов или вызываемых типов[^CallableType] используйте [атрибут `\Kaspi\DiContainer\Attributes\Inject`](inject.md)
+
+
 Конфигурация атрибута:
 - `\Attribute::TARGET_CLASS`
 - `\Attribute::IS_REPEATABLE`

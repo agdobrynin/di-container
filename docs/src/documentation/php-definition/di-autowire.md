@@ -1,6 +1,7 @@
 ---
 outline: [2,5]
 title: Хелпер функция diAutowire()
+hideExampleInListBindArgs: true
 ---
 ### Хелпер функция diAutowire()
 
@@ -25,7 +26,7 @@ use Kaspi\DiContainer\Interfaces\DiDefinition\{
 Параметры:
 - `$definition` – FQCN [^FQCN] объявляемого PHP-класса.
 - `$isSingleton` – возвращать один и тот же объект (паттерн singleton). Если значение `null`, то значение будет выбрано на основе [настройки контейнера](../container-config/index.md#is-singleton-service-default).
-- `$isLazy` – объявить «ленивый объект».
+- `$isLazy` – объявить «ленивый объект».<Badge type="tip" text="requires PHP >=8.4"/>
 
 > [!TIP]
 > Изучите разделы документации:

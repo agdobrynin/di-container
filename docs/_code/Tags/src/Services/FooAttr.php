@@ -12,9 +12,7 @@ final class Foo
     public function __construct(
         #[TaggedAs(//[!code highlight]
             'tags.internal_service',//[!code highlight]
-            containerIdExclude: [// [!code ++]
-                Baz::class// [!code ++]
-            ],// [!code ++]
+            containerIdExclude: Baz::class,// [!code ++]
         )]//[!code highlight]
         public readonly iterable $services
     ) {}

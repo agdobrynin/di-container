@@ -120,7 +120,7 @@ php /app/src/container_build.php
 A message like the following will appear:
 
 ```console
-string(16) "App\Services\Bar"
+string(6) "id_bar"
 string(16) "App\Services\Baz"
 int(2)
 ```
@@ -218,7 +218,7 @@ php /app/src/container_build.php
 A message like the following will appear:
 
 ```console
-string(16) "App\Services\Bar"
+string(6) "id_bar"
 string(16) "App\Services\Baz"
 int(2)
 ```

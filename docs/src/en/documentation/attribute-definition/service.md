@@ -149,7 +149,7 @@ bool(true)
 
 ### Configuration of third-party interfaces { #inject-vendor-interface }
 
-When configuring dependency injection for a parameter typed as an interface—such as one provided by a third-party PHP package — you must specify the implementation of that interface via [configuration files](../container-builder/methods/load-definitions-from-file.md) or a [collection](../container-builder/methods/load-definitions-from-collection.md) during the container-building process.
+When configuring dependency injection for a parameter typed as an interface – such as one provided by a third-party PHP package — you must specify the implementation of that interface via [configuration files](../container-builder/methods/load-definitions-from-file.md) or a [collection](../container-builder/methods/load-definitions-from-collection.md) during the container-building process.
 
 ```php
 <?php

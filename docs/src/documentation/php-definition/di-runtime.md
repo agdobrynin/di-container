@@ -30,7 +30,7 @@ use Kaspi\DiContainer\Interfaces\DiDefinition\{
 
 - `$containerIdentifierOrClass` – идентификатора контейнера[^ContainerId] для «runtime definition».
 - `$message` – сообщение при возникновении ошибки.
-- `$classDefinition` – резервное объявление FQCN[^FQCN] объекта.
+- `$classDefinition` – дополнительно указывает FQCN[^FQCN] в тех случаях, когда `$containerIdentifier` не является FQCN.
 
 Функция `diRuntime()` возвращает объект предоставляющий методы:
 

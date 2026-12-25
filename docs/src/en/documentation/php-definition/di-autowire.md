@@ -1,6 +1,7 @@
 ---
 outline: [2,5]
 title: Helper function diAutowire()
+hideExampleInListBindArgs: true
 ---
 ### Helper function diAutowire()
 
@@ -25,7 +26,7 @@ use Kaspi\DiContainer\Interfaces\DiDefinition\{
 Parameters:
 - `$definition` – The FQCN [^FQCN] of the PHP class being declared.
 - `$isSingleton` – The container will return the same object instance (singleton pattern). If set to `null`, the value will be determined based on the [container configuration](../container-config/index.md#is-singleton-service-default).
-- `$isLazy` – declare a PHP class as lazy object.
+- `$isLazy` – declare a PHP class as lazy object.<Badge type="tip" text="requires PHP >=8.4"/>
 
 > [!TIP]
 > Review the following sections of the documentation:

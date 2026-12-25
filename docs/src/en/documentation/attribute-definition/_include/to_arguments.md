@@ -1,13 +1,16 @@
-::: details You can use classes from other container definitions within the arguments.
+:::: details Injection into a specific parameter can be declared via other attributes.
 
-- `Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire` – PHP class.
-- `Kaspi\DiContainer\DiDefinition\DiDefinitionCallable` – injects a dependency by invoking a `callable` type.
-- `Kaspi\DiContainer\DiDefinition\DiDefinitionFactory` – [factory](/en/documentation/factories/index.md) for dependency injection.
-- `Kaspi\DiContainer\DiDefinition\DiDefinitionGet` – dependency injection via a reference to a container identifier.
-- `Kaspi\DiContainer\DiDefinition\DiDefinitionParameter` – dependency injection from [container parameters](/en/documentation/container-parameters/index.md).
-- `Kaspi\DiContainer\DiDefinition\DiDefinitionParameterRutime` – dependency injection from [runtime container parameters](/en/documentation/container-parameters/inject_runtime_params.md).
-- `Kaspi\DiContainer\DiDefinition\DiDefinitionProxyClosure` – dependency injection via "lazy loading".
-- `Kaspi\DiContainer\DiDefinition\DiDefinitionRuntime` – runtime object injection.
-- `Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs` – dependency injection - [collection by tag](/en/documentation/tags/index.md).
+<!--@include: attr_to_arg.md-->
 
+<div v-if="!$frontmatter.hideExampleInListArgViaAttr">
+<Badge type="warning" text="Example" />
+
+::: code-group
+<<< @/_code/bind_arguments/Foo.php
+<<< @/_code/bind_arguments/Bar.php
+<<< @/_code/bind_arguments/Baz.php
+<<< @/_code/bind_arguments/Interfaces/QuxInterface.php
+<<< @/_code/bind_arguments/Interfaces/BatInterface.php
 :::
+</div>
+::::

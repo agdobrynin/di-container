@@ -53,5 +53,6 @@ title: Теги
 - 🚫 [Исключение элементов из коллекции](exclide-from-collection.md).
 - ⬆️ [Приоритет элементов коллекции](collection-priority/index.md).
 - 🔑 [Идентификаторы элементов коллекции](using-collecton-key/index.md).
+- 🎛️ [Метаданные тега](tag-metadata.md).
 
 <!--@include: ../_include/term_notes.md-->

@@ -108,7 +108,7 @@ The `\App\Rules\RuleB` class is not included in the collection because it is mar
 
 ### Dependency injection into a parameter of type array { #inject-by-di-tagged-array-param }
 
-When injecting a collection of elements from a container—identified by a specific tag — into a parameter of type `array`, you must set the `$isLazy` argument to `false` within the [`diTaggedAs()` helper function](../php-definition/di-tagged-as.md).
+When injecting a collection of elements from a container – identified by a specific tag — into a parameter of type `array`, you must set the `$isLazy` argument to `false` within the [`diTaggedAs()` helper function](../php-definition/di-tagged-as.md).
 
 PHP classes:
 

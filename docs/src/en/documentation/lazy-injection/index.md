@@ -4,7 +4,7 @@ title: Inject lazy objects by the container
 ---
 ### Inject lazy objects by the container { #title }
 
-Lazy dependency injection allows for deferring the creation of an object's dependencies until the moment they are actually used—and not a moment sooner. To implement this functionality, the container utilizes "Virtual Proxies," as described in the PHP documentation [here](https://www.php.net/manual/en/language.oop5.lazy-objects.php).
+Lazy dependency injection allows for deferring the creation of an object's dependencies until the moment they are actually used – and not a moment sooner. To implement this functionality, the container utilizes "Virtual Proxies," as described in the PHP documentation [here](https://www.php.net/manual/en/language.oop5.lazy-objects.php).
 
 > [!IMPORTANT]
 > The mechanism for implementing lazy dependencies **is available only for PHP 8.4 and higher**.

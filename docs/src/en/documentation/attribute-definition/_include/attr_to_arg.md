@@ -1,0 +1,8 @@
+- [`Autowire`](/en/documentation/attribute-definition/autowire.md) – a PHP class.
+- [`InjectBycallable`](/en/documentation/attribute-definition/inject-by-callable.md) – a `callable` type.
+- [`DiFactory`](/en/documentation/attribute-definition/di-factory.md) – PHP factory class. [<Badge type="tip small" text="➡️ Learn more" />](/en/documentation/factories/index.md)
+- [`Inject`](/en/documentation/attribute-definition/inject.md) – retrieve a value by container identifier.
+- [`Parameter`](/en/documentation/attribute-definition/parameter.md) – container parameter. [<Badge type="tip small" text="➡️ Learn more" />](/en/documentation/container-parameters/index.md)
+- [`ParameterRuntime`](/en/documentation/attribute-definition/parameter-runtime.md) – runtime container parameter. [<Badge type="tip small" text="➡️ Learn more" />](/en/documentation/container-parameters/inject_runtime_params.md)
+- [`ProxyClosure`](/en/documentation/attribute-definition/proxy-closure.md) – "lazy" dependency.
+- [`TaggedAs`](/en/documentation/attribute-definition/tagged-as.md) – collection injection. [<Badge type="tip small" text="➡️ Learn more" />](/en/documentation/tags/index.md)

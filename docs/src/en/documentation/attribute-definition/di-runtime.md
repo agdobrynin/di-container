@@ -9,6 +9,10 @@ The `\Kaspi\DiContainer\Attributes\DiRuntime` attribute declares a PHP class wit
 
 In the context of a dependency container, such a PHP class is called a **“[Runtime Definition](../runtime-definition/index.md)”**.
 
+> [!TIP]
+> To inject a “Runtime Definition” into method parameters or callable types[^CallableType], use the [`\Kaspi\DiContainer\Attributes\Inject` attribute](inject.md).
+
+
 Attribute configuration:
 - `\Attribute::TARGET_CLASS`
 - `\Attribute::IS_REPEATABLE`

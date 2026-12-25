@@ -32,7 +32,7 @@ Below, we will look at ways to declare an interface implementation using various
 The `services.php` configuration file uses the [`diAutowire()`](../../documentation/php-definition/di-autowire.md) helper function to declare a PHP class, with the `\App\Interfaces\QuxInterface` interface specified as the container identifier.
 
 > [!NOTE]
-> This is a simple example of a declaration; however, when declaring a PHP class, all methods of this helper function are available—including those for [defining constructor injection](../../documentation/php-definition/di-autowire.md#bindarguments) and injection via [setter methods](../../documentation/php-definition/di-autowire.md#di-autowire-setter-method).
+> This is a simple example of a declaration; however, when declaring a PHP class, all methods of this helper function are available – including those for [defining constructor injection](../../documentation/php-definition/di-autowire.md#bindarguments) and injection via [setter methods](../../documentation/php-definition/di-autowire.md#di-autowire-setter-method).
 
 ::: code-group
 <<< @/_code/cookbook/inject-interface/container.php
@@ -102,7 +102,7 @@ return static function (): Generator {
 
 ##### diGet()
 
-If a PHP class definition—complete with all necessary injections and configurations—already exists within the container, you can simply reference the existing container identifier for that PHP class when declaring an implementation of an interface.
+If a PHP class definition – complete with all necessary injections and configurations – already exists within the container, you can simply reference the existing container identifier for that PHP class when declaring an implementation of an interface.
 
 The `services.php` configuration file uses the helper function [`diGet()`](../../documentation/php-definition/di-get.md) to register a PHP class as an implementation of the `\App\Interfaces\QuxInterface` interface.
 
