@@ -68,7 +68,7 @@ class MainTest extends TestCase
     public function testCircularInjectByAttribute(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('Cannot get entry via container identifier \'Tests\\\DiContainerCall\\\CircularReference\\\Fixtures\\\FirstClass\' for create callable definition.');
+        $this->expectExceptionMessage('Cannot get entry via container identifier "Tests\DiContainerCall\CircularReference\Fixtures\FirstClass" for create callable definition.');
 
         $definitions = [
             diAutowire(FirstClass::class),
@@ -101,7 +101,7 @@ class MainTest extends TestCase
     public function testCircularWithoutAttribute(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('Cannot get entry via container identifier \'Tests\\\DiContainerCall\\\CircularReference\\\Fixtures\\\FirstClass\' for create callable definition.');
+        $this->expectExceptionMessage('Cannot get entry via container identifier "Tests\DiContainerCall\CircularReference\Fixtures\FirstClass" for create callable definition.');
 
         $definitions = [
             diAutowire(FirstClass::class),

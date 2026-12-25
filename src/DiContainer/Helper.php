@@ -19,6 +19,7 @@ use ReflectionUnionType;
 use function count;
 use function get_debug_type;
 use function is_string;
+use function preg_match;
 use function sprintf;
 
 final class Helper
@@ -98,5 +99,31 @@ final class Helper
         throw new ContainerIdentifierException(
             sprintf('Definition identifier must be a non-empty string. Definition type "%s".', get_debug_type($definition))
         );
+    }
+
+    /**
+     * @phpstan-assert-if-true non-empty-string $value
+     */
+    public static function isValidMethodName(mixed $value): bool
+    {
+        return is_string($value) && 1 === preg_match('/^[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*$/', $value);
+    }
+
+    /**
+     * @phpstan-assert-if-true non-empty-string $value
+     */
+    public static function isValidClassName(mixed $value): bool
+    {
+        return is_string($value)
+            && 1 === preg_match('/^\\\?[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*(?:\\\[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*)*$/', $value);
+    }
+
+    /**
+     * @phpstan-assert-if-true non-empty-string $value
+     */
+    public static function isValidClassMethodNames(mixed $value): bool
+    {
+        return is_string($value)
+            && 1 === preg_match('/^\\\?[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*(?:\\\[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*)*::[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*$/', $value);
     }
 }
