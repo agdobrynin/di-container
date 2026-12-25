@@ -214,7 +214,12 @@ final class DiDefinitionAutowire implements DiDefinitionAutowireInterface, DiDef
 
         if (PHP_VERSION_ID < 80400) {
             throw new DiDefinitionException(
-                sprintf('Lazy object require PHP 8.4 or higher. Current PHP version: %s.', PHP_VERSION_ID)
+                sprintf(
+                    'Using lazy objects requires PHP 8.4 or higher, and the current PHP version is %s. '
+                    .'For PHP versions below 8.4, you can implement lazy objects using the helper function '
+                    .'"\Kaspi\DiContainer\diProxyClosure()" or the "\Kaspi\DiContainer\Attributes\ProxyClosure" attribute.',
+                    PHP_VERSION,
+                )
             );
         }
 
