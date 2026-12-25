@@ -9,7 +9,7 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionValue;
 use Kaspi\DiContainer\DiDefinition\Tags\TagDefaultMethodsResolver;
-use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
+use Kaspi\DiContainer\DTO\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
 use Kaspi\DiContainer\Exception\DiDefinitions\DiDefinitionTaggedAsException;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;

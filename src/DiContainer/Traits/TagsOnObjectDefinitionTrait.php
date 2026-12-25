@@ -6,7 +6,7 @@ namespace Kaspi\DiContainer\Traits;
 
 use Generator;
 use Kaspi\DiContainer\Attributes\Tag;
-use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
+use Kaspi\DiContainer\DTO\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
 use Kaspi\DiContainer\Exception\DiDefinitions\TagsException;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
