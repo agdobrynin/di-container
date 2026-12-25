@@ -50,7 +50,7 @@ final class ExceptionValueFormatter
         }
 
         return sprintf(
-            '%s',
+            'string %s',
             var_export(mb_strlen($value) > 50 ? mb_substr($value, 0, 50).'...' : $value, true),
         );
     }
@@ -80,15 +80,24 @@ final class ExceptionValueFormatter
                 break;
             }
 
-            $formattedItem = self::formatValue($item, $depth + 1);
+            $formattedItem = self::formatValueForArray($item, $depth + 1);
 
             $items[] = $isList
                 ? $formattedItem
-                : sprintf('%s => %s', self::formatValue($key, $depth + 1), $formattedItem);
+                : sprintf('%s => %s', self::formatValueForArray($key, $depth + 1), $formattedItem);
 
             ++$count;
         }
 
         return sprintf('[%s]', implode(', ', $items));
+    }
+
+    private static function formatValueForArray(mixed $value, int $depth = 0): string
+    {
+        return match (true) {
+            is_string($value) => var_export(sprintf('%s', mb_strlen($value) > 50 ? mb_substr($value, 0, 50).'...' : $value), true),
+            is_array($value) => self::formatArray($value, $depth),
+            default => self::formatValue($value),
+        };
     }
 }

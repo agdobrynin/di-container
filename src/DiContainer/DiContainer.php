@@ -17,7 +17,7 @@ use Kaspi\DiContainer\Exception\CallCircularDependencyException;
 use Kaspi\DiContainer\Exception\ContainerException;
 use Kaspi\DiContainer\Exception\ContainerIdentifierAlreadyRegisteredException;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
-use Kaspi\DiContainer\Exception\DiDefinitions\InvokeMethodException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Interfaces\DiContainerCallInterface;
 use Kaspi\DiContainer\Interfaces\DiContainerConfigInterface;
@@ -262,7 +262,9 @@ class DiContainer implements DiContainerInterface, DiContainerSetterInterface, D
         }
 
         if (null === $reflection) {
-            throw InvokeMethodException::invalidDefinition($definition);
+            throw new DiDefinitionException(
+                sprintf('Cannot create callable from %s.', ExceptionValueFormatter::formatValue($definition))
+            );
         }
 
         try {
@@ -278,7 +280,13 @@ class DiContainer implements DiContainerInterface, DiContainerSetterInterface, D
         }
 
         if (!is_object($object)) {
-            throw InvokeMethodException::invalidClassObject($reflection->class, $object);
+            throw new DiDefinitionException(
+                sprintf(
+                    'The entry retrieved from the container via the identifier "%s" must be an object, got %s.',
+                    $reflection->class,
+                    ExceptionValueFormatter::formatValue($object)
+                )
+            );
         }
 
         if ($object::class !== $reflection->class) {
