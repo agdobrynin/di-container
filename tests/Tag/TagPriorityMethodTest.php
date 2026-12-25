@@ -10,7 +10,7 @@ use Kaspi\DiContainer\Attributes\Tag;
 use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionRuntime;
-use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
+use Kaspi\DiContainer\DTO\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitions\ExceptionTrait;
 use Kaspi\DiContainer\Exception\DiDefinitions\TagsException;
 use Kaspi\DiContainer\Exception\ExceptionValueFormatter;

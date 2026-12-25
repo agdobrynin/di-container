@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\DiDefinition\DiDefinitionTaggedAs;
 
 use Generator;
-use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
+use Kaspi\DiContainer\DTO\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitions\TagsException;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Exception\ParameterCallCircularException;
