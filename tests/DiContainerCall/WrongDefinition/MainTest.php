@@ -10,7 +10,7 @@ use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiDefinition\Arguments\ArgumentBuilder;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionCallable;
-use Kaspi\DiContainer\Exception\DiDefinitions\InvokeMethodException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
@@ -26,7 +26,7 @@ use stdClass;
  * @internal
  */
 #[CoversClass(DiContainer::class)]
-#[CoversClass(InvokeMethodException::class)]
+#[CoversClass(ExceptionValueFormatter::class)]
 #[CoversClass(Helper::class)]
 #[UsesClass(DiContainerConfig::class)]
 #[UsesClass(ArgumentBuilder::class)]
