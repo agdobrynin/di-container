@@ -197,7 +197,7 @@ class SourceParametersOnCompiledContainerTest extends TestCase
         self::assertFalse($params->has('qux'));
 
         $this->expectException(ParameterNotFoundExceptionInterface::class);
-        $this->expectExceptionMessage('Parameter name "qux" not found');
+        $this->expectExceptionMessage('Parameter name "qux" was not found.');
 
         $params->get('baz');
     }

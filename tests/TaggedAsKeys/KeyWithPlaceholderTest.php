@@ -11,6 +11,7 @@ use Kaspi\DiContainer\DiDefinition\Tags\TagDefaultMethodsResolver;
 use Kaspi\DiContainer\DiDefinition\Tags\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\Exception\DiDefinitions\DiDefinitionTaggedAsException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Exception\ParameterCallCircularException;
 use Kaspi\DiContainer\Exception\ParameterNotFoundException;
@@ -49,6 +50,7 @@ use Tests\TaggedAsKeys\Fixtures\Three;
 #[UsesClass(TagsOnObjectDefinitionTrait::class)]
 #[UsesClass(TaggedAsItem::class)]
 #[UsesClass(LazyDefinitionIterator::class)]
+#[UsesClass(ExceptionValueFormatter::class)]
 class KeyWithPlaceholderTest extends TestCase
 {
     #[TestWith([

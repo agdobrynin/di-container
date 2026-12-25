@@ -6,6 +6,7 @@ namespace Tests\DiDefinition\DiDefinitionParameter;
 
 use Kaspi\DiContainer\DiDefinition\DiDefinitionParameter;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionParameterWithContextAbstract;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Exception\ParameterException;
 use Kaspi\DiContainer\Exception\ParameterNotFoundException;
@@ -26,6 +27,7 @@ use ReflectionParameter;
 #[CoversClass(NotFoundException::class)]
 #[CoversClass(ParameterNotFoundException::class)]
 #[CoversClass(DiDefinitionParameterWithContextAbstract::class)]
+#[CoversClass(ExceptionValueFormatter::class)]
 class DiDefinitionParameterTest extends TestCase
 {
     #[TestWith(['name' => '', 'expect' => ''])]
@@ -38,9 +40,9 @@ class DiDefinitionParameterTest extends TestCase
     public function testResolveExceptionEmptyNameEmptyContext(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('Parameter name must be non-empty string');
+        $this->expectExceptionMessage('The parameter name must be a non-empty string.');
 
-        $container = self::createMock(DiContainerInterface::class);
+        $container = $this->createMock(DiContainerInterface::class);
         (new DiDefinitionParameter(''))->resolve($container);
     }
 
@@ -48,9 +50,9 @@ class DiDefinitionParameterTest extends TestCase
     {
         $context = new ReflectionParameter(static fn (int $port) => $port, 0);
 
-        $parameters = self::createMock(SourceParametersMutableInterface::class);
+        $parameters = $this->createMock(SourceParametersMutableInterface::class);
         $parameters->method('get')->with('port')->willReturn(8080);
-        $container = self::createMock(DiContainerInterface::class);
+        $container = $this->createMock(DiContainerInterface::class);
         $container->method('parameters')->willReturn($parameters);
 
         $paramValue = (new DiDefinitionParameter(''))->resolve($container, $context->name);
@@ -62,10 +64,10 @@ class DiDefinitionParameterTest extends TestCase
     {
         $this->expectException(ParameterExceptionInterface::class);
 
-        $parameters = self::createMock(SourceParametersMutableInterface::class);
+        $parameters = $this->createMock(SourceParametersMutableInterface::class);
         $parameters->method('get')->with('foo.bar')->willThrowException(new ParameterException());
 
-        $container = self::createMock(DiContainerInterface::class);
+        $container = $this->createMock(DiContainerInterface::class);
         $container->method('parameters')->willReturn($parameters);
 
         (new DiDefinitionParameter('foo.bar'))->resolve($container);
@@ -75,10 +77,10 @@ class DiDefinitionParameterTest extends TestCase
     {
         $this->expectException(ParameterNotFoundExceptionInterface::class);
 
-        $parameters = self::createMock(SourceParametersMutableInterface::class);
+        $parameters = $this->createMock(SourceParametersMutableInterface::class);
         $parameters->method('get')->with('foo.bar')->willThrowException(new ParameterNotFoundException());
 
-        $container = self::createMock(DiContainerInterface::class);
+        $container = $this->createMock(DiContainerInterface::class);
         $container->method('parameters')->willReturn($parameters);
 
         (new DiDefinitionParameter('foo.bar'))->resolve($container);

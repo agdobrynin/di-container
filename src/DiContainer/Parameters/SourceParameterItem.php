@@ -58,7 +58,7 @@ final class SourceParameterItem implements ResetInterface
     {
         return $this->isResolved
             ? $this->resolved
-            : throw new ParameterException(sprintf('Container parameter "%s" is not resolve yet.', $this->name));
+            : throw new ParameterException(sprintf('The container parameter "%s" is not resolved yet.', $this->name));
     }
 
     public function reset(): void

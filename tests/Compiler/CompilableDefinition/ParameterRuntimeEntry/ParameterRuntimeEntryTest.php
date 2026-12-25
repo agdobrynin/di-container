@@ -31,7 +31,7 @@ class ParameterRuntimeEntryTest extends TestCase
     public function testEmptyParameterName(string $methodDefinition, mixed $methodWillReturn): void
     {
         $this->expectException(DefinitionCompileExceptionInterface::class);
-        $this->expectExceptionMessage('Parameter name must be non-empty string.');
+        $this->expectExceptionMessage('The parameter name must be a non-empty string.');
 
         $parameter = $this->createMock(DiDefinitionParameterRuntimeInterface::class);
         $parameter->method($methodDefinition)->willReturn($methodWillReturn);
