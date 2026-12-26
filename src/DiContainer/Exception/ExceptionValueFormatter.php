@@ -34,7 +34,7 @@ final class ExceptionValueFormatter
             is_string($value) => self::formatString($value),
             $value instanceof UnitEnum => sprintf('\%s::%s', $value::class, $value->name),
             is_array($value) => self::formatArray($value, $depth),
-            is_object($value) => sprintf('\%s', $value::class),
+            is_object($value) => sprintf('object(\%s)', $value::class),
             default => get_debug_type($value),
         };
     }
