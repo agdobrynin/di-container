@@ -6,8 +6,8 @@ namespace Tests\DiDefinition\DiDefinitionTaggedAs;
 
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DiDefinition\Tags\TagDefaultMethodsResolver;
-use Kaspi\DiContainer\DTO\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
+use Kaspi\DiContainer\DTO\TagMetadataResolver;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedObjectDefinitionInterface;
 use PHPUnit\Framework\Attributes\CoversClass;

@@ -6,8 +6,8 @@ namespace Kaspi\DiContainer\DiDefinition;
 
 use Generator;
 use Kaspi\DiContainer\DiDefinition\Tags\TagDefaultMethodsResolver;
-use Kaspi\DiContainer\DTO\TagMetadataResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
+use Kaspi\DiContainer\DTO\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitions\DiDefinitionTaggedAsException as ExTaggedAs;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionNoArgumentsInterface;
