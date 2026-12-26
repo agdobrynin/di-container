@@ -175,7 +175,7 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
             $priority = $definition->getTagPriority($this->tag, $context);
 
             $collectionKey = $this->isUseKeys
-                ? $this->getTagKeyFromTagOptionsOrFromClassMethod($entryId, $definition, $context, $keyDefaultMethod)
+                ? $this->getTagKeyFromMetadataOrFromClassMethod($entryId, $definition, $context, $keyDefaultMethod)
                 : $index++;
 
             $TaggedAsItemCollection[] = new TaggedAsItem($priority, $collectionKey, $entryId);
@@ -218,7 +218,7 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
      *
      * @throws DiDefinitionExceptionInterface
      */
-    private function getTagKeyFromTagOptionsOrFromClassMethod(
+    private function getTagKeyFromMetadataOrFromClassMethod(
         string $entryId,
         DiTaggedDefinitionInterface|DiTaggedObjectDefinitionInterface $taggedAs,
         TagMetadataResolver $context,
