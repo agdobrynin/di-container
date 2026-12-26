@@ -229,7 +229,7 @@ class CallFunctionTest extends TestCase
     public function testClassButContainerIdentifierReturnNoneObject(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('The entry retrieved from the container via the identifier "Tests\DiContainerCall\Fixtures\Foo" must be an object, got string \'aaaa\'.');
+        $this->expectExceptionMessage('The entry retrieved from the container via the identifier "Tests\DiContainerCall\Fixtures\Foo" must be an object, got string "aaaa".');
 
         $container = new DiContainer(
             definitions: [

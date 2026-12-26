@@ -15,6 +15,7 @@ use Kaspi\DiContainer\DTO\AutowirePriorityBoundConfiguration;
 use Kaspi\DiContainer\DTO\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitions\TagsException;
 use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
+use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Parameters\AbstractSourceParameters;
@@ -48,6 +49,7 @@ use function array_keys;
 #[CoversClass(SetupAttributeTrait::class)]
 #[CoversClass(ExceptionValueFormatter::class)]
 #[CoversClass(TagsException::class)]
+#[CoversClass(Helper::class)]
 #[UsesClass(TagMetadataResolver::class)]
 #[UsesClass(AbstractSourceParameters::class)]
 #[UsesClass(ImmediateSourceParameters::class)]
@@ -198,7 +200,7 @@ class TagTest extends TestCase
     public function testGetPriorityByPriorityTagMethodByOptionsWrongType(array $options, string $gotType): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('the value for the priority method must be a non-empty, non-whitespace string, got '.$gotType.'. The value for the priority method was passed via the "priority.method" key in the $options parameter of "bindTag()".');
+        $this->expectExceptionMessage('the value for the priority method must be a valid PHP method name, got '.$gotType.'. The value for the priority method was passed via the "priority.method" key in the $options parameter of "bindTag()".');
 
         $mockContainer = $this->createMock(DiContainerInterface::class);
         $def = (new DiDefinitionAutowire(TaggedClassBindTagOne::class))

@@ -15,6 +15,7 @@ use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Exception\ParameterCallCircularException;
 use Kaspi\DiContainer\Exception\ParameterNotFoundException;
+use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\LazyDefinitionIterator;
@@ -51,6 +52,7 @@ use Tests\TaggedAsKeys\Fixtures\Three;
 #[UsesClass(TaggedAsItem::class)]
 #[UsesClass(LazyDefinitionIterator::class)]
 #[UsesClass(ExceptionValueFormatter::class)]
+#[UsesClass(Helper::class)]
 class KeyWithPlaceholderTest extends TestCase
 {
     #[TestWith([
@@ -189,15 +191,19 @@ class KeyWithPlaceholderTest extends TestCase
 
     #[TestWith([
         new ImmediateSourceParameters(['method_name' => true]), '{method_name}',
-        'Cannot resolve the default method name for getting the collection item identifier from placeholder "{method_name}" for items with tag "tags.foo": the $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got true.',
+        'Cannot resolve the default method name for getting the collection item identifier from placeholder "{method_name}" for items with tag "tags.foo": the $keyDefaultMethod parameter must be a valid PHP method name, got true.',
     ])]
     #[TestWith([
         new ImmediateSourceParameters(['method_name' => '']), '{method_name}',
-        'the $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got empty string.',
+        'the $keyDefaultMethod parameter must be a valid PHP method name, got empty string.',
     ])]
     #[TestWith([
         new ImmediateSourceParameters(['method_name' => '    ']), '{method_name}',
-        'the $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got whitespace string (length: 4).',
+        '$keyDefaultMethod parameter must be a valid PHP method name, got whitespace string (length: 4).',
+    ])]
+    #[TestWith([
+        new ImmediateSourceParameters(['method_name' => '123MethodName']), '{method_name}',
+        '$keyDefaultMethod parameter must be a valid PHP method name, got string "123MethodName".',
     ])]
     public function testInvalidTypeFromPlaceHolderForKeyDefaultMethod(ImmediateSourceParameters $parameters, string $keyDefaultMethod, string $expectMessage): void
     {

@@ -95,7 +95,7 @@ final class TagsException extends DiDefinitionException
         mixed $priorityMethodSrc,
     ): self {
         $causedBy = sprintf(
-            'the value for the priority method must be a non-empty, non-whitespace string, got %s. %s',
+            'the value for the priority method must be a valid PHP method name, got %s. %s',
             ExceptionValueFormatter::formatValue($priorityMethod),
             self::wherePriorityMethodDefined($viaAttribute),
         );

@@ -6,15 +6,14 @@ namespace Kaspi\DiContainer\DiDefinition\Tags;
 
 use Kaspi\DiContainer\Exception\DiDefinitions\DiDefinitionTaggedAsException as ExTaggedAs;
 use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
+use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
 use Kaspi\DiContainer\Interfaces\SourceParametersMutableInterface;
 use UnexpectedValueException;
 
-use function is_string;
 use function sprintf;
-use function trim;
 
 /**
  * @internal
@@ -100,10 +99,10 @@ final class TagDefaultMethodsResolver
     {
         $resolvedMethod = $parameters->resolveValue($placeholder);
 
-        if (!is_string($resolvedMethod) || '' === trim($resolvedMethod)) {
+        if (!Helper::isValidMethodName($resolvedMethod)) {
             throw new UnexpectedValueException(
                 sprintf(
-                    'The %s parameter must be a non-empty, non-whitespace string, got %s.',
+                    'The %s parameter must be a valid PHP method name, got %s.',
                     $paramName,
                     ExceptionValueFormatter::formatValue($resolvedMethod)
                 )

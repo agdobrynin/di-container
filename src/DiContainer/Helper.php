@@ -106,7 +106,7 @@ final class Helper
      */
     public static function isValidMethodName(mixed $value): bool
     {
-        return is_string($value) && 1 === preg_match('/^[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*$/', $value);
+        return is_string($value) && 1 === preg_match('/^[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*$/D', $value);
     }
 
     /**
@@ -115,7 +115,7 @@ final class Helper
     public static function isValidClassName(mixed $value): bool
     {
         return is_string($value)
-            && 1 === preg_match('/^\\\?[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*(?:\\\[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*)*$/', $value);
+            && 1 === preg_match('/^\\\?[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*(?:\\\[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*)*$/D', $value);
     }
 
     /**
@@ -124,6 +124,6 @@ final class Helper
     public static function isValidClassMethodNames(mixed $value): bool
     {
         return is_string($value)
-            && 1 === preg_match('/^\\\?[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*(?:\\\[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*)*::[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*$/', $value);
+            && 1 === preg_match('/^\\\?[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*(?:\\\[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*)*::[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*$/D', $value);
     }
 }
