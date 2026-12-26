@@ -12,6 +12,7 @@ use Kaspi\DiContainer\DiDefinition\Tags\TagDefaultMethodsResolver;
 use Kaspi\DiContainer\DTO\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
 use Kaspi\DiContainer\Exception\DiDefinitions\DiDefinitionTaggedAsException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Parameters\AbstractSourceParameters;
@@ -36,6 +37,7 @@ use function Kaspi\DiContainer\diValue;
 #[CoversClass(DiDefinitionValue::class)]
 #[CoversClass(TagsTrait::class)]
 #[CoversClass(DiDefinitionTaggedAsException::class)]
+#[CoversClass(ExceptionValueFormatter::class)]
 #[UsesClass(TagMetadataResolver::class)]
 #[UsesClass(AbstractSourceParameters::class)]
 #[UsesClass(ImmediateSourceParameters::class)]
@@ -127,7 +129,7 @@ class KeyExceptionTest extends TestCase
     public function testKeyOptionFromMethod(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('the method "Tests\TaggedAsKeys\Fixtures\OptionKeyReturnEmptyString::getKeyEmpty()" must return a non-empty string, an empty string returned.');
+        $this->expectExceptionMessage('the method "Tests\TaggedAsKeys\Fixtures\OptionKeyReturnEmptyString::getKeyEmpty()" must return a non-empty string, empty string returned.');
 
         $this->container->expects(self::once())
             ->method('findTaggedDefinitions')

@@ -14,6 +14,7 @@ use Kaspi\DiContainer\DiDefinition\Tags\TagDefaultMethodsResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\DTO\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitions\DiDefinitionTaggedAsException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\LazyDefinitionIterator;
@@ -46,6 +47,7 @@ use function Kaspi\DiContainer\diValue;
 #[CoversClass(TagsTrait::class)]
 #[CoversClass(TaggedAsItem::class)]
 #[CoversClass(DiDefinitionTaggedAsException::class)]
+#[CoversClass(ExceptionValueFormatter::class)]
 #[UsesClass(TagMetadataResolver::class)]
 #[UsesClass(AbstractSourceParameters::class)]
 #[UsesClass(ImmediateSourceParameters::class)]
@@ -127,7 +129,7 @@ class KeyTest extends TestCase
     public function testGetKeyByMethodFailReturn(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('The method for getting the collection item identifier returned an unexpected value for the container entry with identifier "Tests\TaggedAsKeys\Fixtures\One" and tag "tags.one": the method "Tests\TaggedAsKeys\Fixtures\One::getKeyFail()" must return a non-empty string, "array" returned.');
+        $this->expectExceptionMessage('The method for getting the collection item identifier returned an unexpected value for the container entry with identifier "Tests\TaggedAsKeys\Fixtures\One" and tag "tags.one": the method "Tests\TaggedAsKeys\Fixtures\One::getKeyFail()" must return a non-empty string, [\'ok\', \'yap\'] returned.');
 
         $this->container->expects(self::once())
             ->method('findTaggedDefinitions')

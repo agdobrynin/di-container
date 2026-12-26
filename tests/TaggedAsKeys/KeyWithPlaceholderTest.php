@@ -111,11 +111,11 @@ class KeyWithPlaceholderTest extends TestCase
     ])]
     #[TestWith([
         'key_of', One::class, ['key_of' => '{method_key}'], new ImmediateSourceParameters(['method_key' => 'self::getKeyFail']),
-        'the method "Tests\TaggedAsKeys\Fixtures\One::getKeyFail()" must return a non-empty string, "array" returned.',
+        'the method "Tests\TaggedAsKeys\Fixtures\One::getKeyFail()" must return a non-empty string, [\'ok\', \'yap\'] returned.',
     ])]
     #[TestWith([
         'key_of', One::class, ['key_of' => '{method_key}'], new ImmediateSourceParameters(['method_key' => 'self::getKeyAsEmptyStr']),
-        'the method "Tests\TaggedAsKeys\Fixtures\One::getKeyAsEmptyStr()" must return a non-empty string, an empty string returned.',
+        'the method "Tests\TaggedAsKeys\Fixtures\One::getKeyAsEmptyStr()" must return a non-empty string, empty string returned.',
     ])]
     #[TestWith([
         'key_of', One::class, ['key_of' => '{method_key}'], new ImmediateSourceParameters(['method_key' => 'self::getKeyFail2']),
@@ -253,11 +253,11 @@ class KeyWithPlaceholderTest extends TestCase
 
     #[TestWith([
         new ImmediateSourceParameters(), 'getKeyFail',
-        'the method "Tests\TaggedAsKeys\Fixtures\One::getKeyFail()" must return a non-empty string, "array" returned.',
+        'the method "Tests\TaggedAsKeys\Fixtures\One::getKeyFail()" must return a non-empty string, [\'ok\', \'yap\'] returned.',
     ])]
     #[TestWith([
         new ImmediateSourceParameters(), 'getKeyAsEmptyStr',
-        'the method "Tests\TaggedAsKeys\Fixtures\One::getKeyAsEmptyStr()" must return a non-empty string, an empty string returned.',
+        'the method "Tests\TaggedAsKeys\Fixtures\One::getKeyAsEmptyStr()" must return a non-empty string, empty string returned.',
     ])]
     #[TestWith([
         new ImmediateSourceParameters(), 'getKeyFail2',
