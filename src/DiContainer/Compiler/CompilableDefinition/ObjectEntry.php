@@ -44,7 +44,14 @@ final class ObjectEntry implements CompilableDefinitionInterface
     {
         if (PHP_VERSION_ID < 80400 && $this->definition->isLazy()) {
             throw new DefinitionCompileException(
-                sprintf('The definition “%s” is a lazy object. Lazy object require PHP 8.4 or higher. Current PHP version: %s.', $this->definition->getIdentifier(), PHP_VERSION_ID)
+                sprintf(
+                    'The definition "%s" is a lazy object. '
+                    .'Lazy objects require PHP 8.4 or higher, and the current PHP version is %s. '
+                    .'For PHP versions below 8.4, you can implement lazy objects using the helper function '
+                    .'"\Kaspi\DiContainer\diProxyClosure()" or the "\Kaspi\DiContainer\Attributes\ProxyClosure" attribute.',
+                    $this->definition->getIdentifier(),
+                    PHP_VERSION,
+                )
             );
         }
 
