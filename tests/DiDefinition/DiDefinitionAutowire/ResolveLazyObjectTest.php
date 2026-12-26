@@ -25,7 +25,7 @@ class ResolveLazyObjectTest extends TestCase
     public function testLazyNotAvailable(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('Lazy object require PHP 8.4 or higher');
+        $this->expectExceptionMessage('Using lazy objects requires PHP 8.4 or higher, and the current PHP version is');
 
         (new DiDefinitionAutowire(FooLazy::class, isLazy: true))
             ->resolve($this->createMock(DiContainerInterface::class))
