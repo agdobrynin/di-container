@@ -6,6 +6,7 @@ namespace Tests\DiDefinition\DiDefinitionParameterRuntime;
 
 use Kaspi\DiContainer\DiDefinition\DiDefinitionParameterRuntime;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionParameterWithContextAbstract;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Interfaces\SourceParametersMutableInterface;
@@ -17,6 +18,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(DiDefinitionParameterRuntime::class)]
 #[CoversClass(DiDefinitionParameterWithContextAbstract::class)]
+#[CoversClass(ExceptionValueFormatter::class)]
 class DiDefinitionRuntimeTest extends TestCase
 {
     private SourceParametersMutableInterface $sourceParams;
@@ -37,7 +39,7 @@ class DiDefinitionRuntimeTest extends TestCase
     public function testParameterNameNotDefined(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('Parameter name must be non-empty string');
+        $this->expectExceptionMessage('The parameter name must be a non-empty string.');
 
         $this->sourceParams->expects(self::never())
             ->method('has')

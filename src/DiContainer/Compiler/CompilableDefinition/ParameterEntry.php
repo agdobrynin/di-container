@@ -38,7 +38,7 @@ final class ParameterEntry implements CompilableDefinitionInterface
             ;
         } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
             throw new DefinitionCompileException(
-                sprintf('An error occurred when receiving the value of the container parameter "%s".', $parameterName),
+                sprintf('An error occurred while retrieving the value of the container parameter "%s".', $parameterName),
                 previous: $e,
             );
         }
@@ -78,7 +78,7 @@ final class ParameterEntry implements CompilableDefinitionInterface
         }
 
         throw new DefinitionCompileException(
-            'Cannot compile container parameter definition. Parameter name must be non-empty string.'
+            'Cannot compile container parameter definition. The parameter name must be a non-empty string.'
         );
     }
 }

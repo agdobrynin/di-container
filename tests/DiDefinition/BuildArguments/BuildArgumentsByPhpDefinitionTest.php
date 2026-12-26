@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\DiDefinition\BuildArguments;
 
 use ArrayIterator;
+use Kaspi\DiContainer\Attributes\Autowire;
 use Kaspi\DiContainer\Attributes\Inject;
 use Kaspi\DiContainer\Attributes\ParameterRuntime;
 use Kaspi\DiContainer\DiContainerConfig;
@@ -22,7 +23,6 @@ use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionParameterRuntimeInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ArgumentBuilderExceptionInterface;
-use Kaspi\DiContainer\Reflection\ReflectionMethodByDefinition;
 use Kaspi\DiContainer\Traits\BindArgumentsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
@@ -33,6 +33,7 @@ use ReflectionFunction;
 use ReflectionMethod;
 use stdClass;
 use Tests\DiDefinition\BuildArguments\Fixtures\Bar;
+use Tests\DiDefinition\BuildArguments\Fixtures\Bat;
 use Tests\DiDefinition\BuildArguments\Fixtures\BatFactory;
 use Tests\DiDefinition\BuildArguments\Fixtures\Baz;
 use Tests\DiDefinition\BuildArguments\Fixtures\BazInterface;
@@ -57,7 +58,6 @@ use function Kaspi\DiContainer\diValue;
 #[CoversFunction('\Kaspi\DiContainer\diValue')]
 #[CoversFunction('\Kaspi\DiContainer\diGet')]
 #[CoversClass(BindArgumentsTrait::class)]
-#[CoversClass(ReflectionMethodByDefinition::class)]
 #[CoversClass(Helper::class)]
 #[CoversClass(DiDefinitionAutowire::class)]
 #[CoversClass(ArgumentBuilder::class)]
@@ -72,13 +72,15 @@ use function Kaspi\DiContainer\diValue;
 #[CoversFunction('Kaspi\DiContainer\diParameterRuntime')]
 #[UsesClass(SetupArgumentBuilder::class)]
 #[UsesClass(SetupTypeWithArguments::class)]
+#[UsesClass(Autowire::class)]
+#[UsesClass(Inject::class)]
 class BuildArgumentsByPhpDefinitionTest extends TestCase
 {
     use BindArgumentsTrait;
 
     private DiContainerInterface $mockContainer;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         $this->bindArguments();
         $this->mockContainer = $this->createMock(DiContainerInterface::class);
@@ -89,6 +91,11 @@ class BuildArgumentsByPhpDefinitionTest extends TestCase
                 )
             )
         ;
+    }
+
+    protected function tearDown(): void
+    {
+        unset($this->mockContainer, $this->bindArguments);
     }
 
     public function testGetWithoutParameters(): void
@@ -548,5 +555,42 @@ class BuildArgumentsByPhpDefinitionTest extends TestCase
         self::assertInstanceOf(DiDefinitionParameterRuntimeInterface::class, $arg[3]);
         self::assertEquals('', $arg[3]->getDefinition());
         self::assertEquals('baz', $arg[3]->getContext());
+    }
+
+    public function testTailArgsSuccess(): void
+    {
+        $fn = static fn () => null;
+        $this->bindArguments(diAutowire('qux'));
+        $ba = new ArgumentBuilder($this->getBindArguments(), new ReflectionFunction($fn), $this->mockContainer, false);
+
+        $args = $ba->build();
+
+        self::assertCount(1, $args);
+        self::assertEquals('qux', $args[0]->getIdentifier());
+    }
+
+    public function testTailArgsAsAttribute(): void
+    {
+        /*
+         * For a container with the configuration $useAttribute = false,
+         * all object will return as-is
+         */
+        $fn = static fn (QuuxInterface $quux) => $quux;
+
+        $this->bindArguments(
+            new Inject('services.foo'),
+            new Autowire(Bat::class),
+            new Inject(Baz::class),
+        );
+
+        $ba = new ArgumentBuilder($this->getBindArguments(), new ReflectionFunction($fn), $this->mockContainer, true);
+
+        $args = $ba->build();
+
+        self::assertCount(3, $args);
+
+        self::assertInstanceOf(Inject::class, $args[0]);
+        self::assertInstanceOf(Autowire::class, $args[1]);
+        self::assertInstanceOf(Inject::class, $args[2]);
     }
 }

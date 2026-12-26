@@ -20,6 +20,7 @@ use Kaspi\DiContainer\DiContainerBuilder;
 use Kaspi\DiContainer\DiContainerNullConfig;
 use Kaspi\DiContainer\Enum\InvalidBehaviorCompileEnum;
 use Kaspi\DiContainer\EventListener;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Exception\ParameterNotFoundException;
 use Kaspi\DiContainer\Finder\FinderClosureCode;
@@ -69,6 +70,7 @@ use function random_bytes;
 #[CoversClass(ParameterNotFoundException::class)]
 #[CoversClass(EventListener::class)]
 #[CoversClass(DefinitionsConfigurator::class)]
+#[CoversClass(ExceptionValueFormatter::class)]
 class SourceParametersOnCompiledContainerTest extends TestCase
 {
     private DiContainerBuilder $containerBuilder;
@@ -197,7 +199,7 @@ class SourceParametersOnCompiledContainerTest extends TestCase
         self::assertFalse($params->has('qux'));
 
         $this->expectException(ParameterNotFoundExceptionInterface::class);
-        $this->expectExceptionMessage('Parameter name "qux" not found');
+        $this->expectExceptionMessage('Parameter name "qux" was not found.');
 
         $params->get('baz');
     }
@@ -229,7 +231,7 @@ class SourceParametersOnCompiledContainerTest extends TestCase
         self::assertTrue($params->has('baz'));
 
         $this->expectException(ParameterExceptionInterface::class);
-        $this->expectExceptionMessage('the parameter "baz" has unsupported value type: "stdClass".');
+        $this->expectExceptionMessage('Failed to resolve container parameter "baz": unsupported value type. Expected scalar, an enum, or null, got object(\stdClass).');
 
         $params->get('baz');
     }

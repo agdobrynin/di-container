@@ -12,6 +12,7 @@ use Kaspi\DiContainer\DefinitionsLoader;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionValue;
+use Kaspi\DiContainer\DiDefinition\Tags\TagDefaultMethodsResolver;
 use Kaspi\DiContainer\DTO\AutowirePriorityBoundConfiguration;
 use Kaspi\DiContainer\EventListener;
 use Kaspi\DiContainer\Exception\NotFoundDefinition;
@@ -64,6 +65,7 @@ use function Kaspi\DiContainer\diValue;
 #[CoversClass(EventListener::class)]
 #[CoversClass(DefinitionsConfigurator::class)]
 #[UsesClass(AutowirePriorityBoundConfiguration::class)]
+#[UsesClass(TagDefaultMethodsResolver::class)]
 class DefinitionsLoaderWithConfiguratorTest extends TestCase
 {
     public function testCircularLoadFromFile(): void

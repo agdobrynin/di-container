@@ -6,10 +6,11 @@ namespace Kaspi\DiContainer\Traits;
 
 use Kaspi\DiContainer\DTO\SetupTypeWithArguments;
 use Kaspi\DiContainer\Exception\AutowireAttributeException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
+use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionArgumentsInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\AutowireExceptionInterface;
 
-use function preg_match;
 use function sprintf;
 
 /**
@@ -47,9 +48,13 @@ trait SetupAttributeTrait
      */
     public function setMethod(string $method): void
     {
-        // @see https://www.php.net/manual/en/language.variables.basics.php
-        if (1 !== preg_match('/^[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*$/', $method)) {
-            throw new AutowireAttributeException(sprintf('The $method parameter must be a valid method name. Got: %s', $method));
+        if (!Helper::isValidMethodName($method)) {
+            throw new AutowireAttributeException(
+                sprintf(
+                    'The $method parameter must be a valid method name, got %s.',
+                    ExceptionValueFormatter::formatString($method),
+                )
+            );
         }
 
         $this->method = $method;

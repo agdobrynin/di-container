@@ -30,13 +30,13 @@ class GetEntryTest extends TestCase
     private DiContainerDefinitionsInterface $mockContainerDefinitions;
     private DiDefinitionLinkInterface $mockDefinition;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         $this->mockContainerDefinitions = $this->createMock(DiContainerDefinitionsInterface::class);
         $this->mockDefinition = $this->createMock(DiDefinitionLinkInterface::class);
     }
 
-    public function tearDown(): void
+    protected function tearDown(): void
     {
         unset($this->mockDefinition, $this->mockContainerDefinitions);
     }

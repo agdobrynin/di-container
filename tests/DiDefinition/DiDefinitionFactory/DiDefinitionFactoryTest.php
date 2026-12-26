@@ -20,7 +20,6 @@ use Kaspi\DiContainer\Traits\FreezeTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Tests\DiDefinition\DiDefinitionFactory\Fixtures\Baz;
 use Tests\DiDefinition\DiDefinitionFactory\Fixtures\FooFactory;
@@ -38,8 +37,8 @@ use function Kaspi\DiContainer\diAutowire;
 #[CoversClass(DiDefinitionValue::class)]
 #[CoversClass(Helper::class)]
 #[CoversClass(FreezeTrait::class)]
-#[UsesClass(DiFactory::class)]
-#[UsesClass(PriorityBoundArguments::class)]
+#[CoversClass(PriorityBoundArguments::class)]
+#[CoversClass(DiFactory::class)]
 class DiDefinitionFactoryTest extends TestCase
 {
     #[DataProvider('dataProviderGetDefinitionSuccess')]

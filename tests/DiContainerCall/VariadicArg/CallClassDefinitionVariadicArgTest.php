@@ -7,7 +7,6 @@ namespace Tests\DiContainerCall\VariadicArg;
 use Kaspi\DiContainer\AttributeReader;
 use Kaspi\DiContainer\Attributes\Inject;
 use Kaspi\DiContainer\Attributes\InjectByCallable;
-use Kaspi\DiContainer\DefinitionDiCall;
 use Kaspi\DiContainer\DiContainer;
 use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiDefinition\Arguments\ArgumentBuilder;
@@ -17,7 +16,6 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionFactory;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionGet;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
-use Kaspi\DiContainer\Reflection\ReflectionMethodByDefinition;
 use Kaspi\DiContainer\SourceDefinitions\AbstractSourceDefinitionsMutable;
 use Kaspi\DiContainer\SourceDefinitions\ImmediateSourceDefinitionsMutable;
 use Kaspi\DiContainer\SourceDefinitions\SourceDefinitionItem;
@@ -44,7 +42,6 @@ use function Kaspi\DiContainer\diGet;
     CoversFunction('\Kaspi\DiContainer\diFactory'),
     CoversClass(AttributeReader::class),
     CoversClass(Inject::class),
-    CoversClass(ReflectionMethodByDefinition::class),
     CoversClass(Helper::class),
     CoversClass(DiDefinitionGet::class),
     CoversClass(DiDefinitionFactory::class),
@@ -53,7 +50,6 @@ use function Kaspi\DiContainer\diGet;
     CoversClass(ArgumentBuilder::class),
     CoversClass(DiContainerConfig::class),
     CoversClass(DiContainer::class),
-    CoversClass(DefinitionDiCall::class),
     CoversClass(InjectByCallable::class),
     CoversClass(AbstractSourceDefinitionsMutable::class),
     CoversClass(ImmediateSourceDefinitionsMutable::class),
@@ -70,9 +66,9 @@ class CallClassDefinitionVariadicArgTest extends TestCase
         );
         $container = new DiContainer(config: $config);
 
-        $res = $container->call(
+        $res = $container->invoke(
             [Talk::class, 'staticMethodByReference'],
-            ...[
+            [
                 'word' => diGet(WordSuffix::class),
                 'word_2' => diGet(WordHello::class),
             ]
@@ -89,9 +85,9 @@ class CallClassDefinitionVariadicArgTest extends TestCase
         );
         $container = new DiContainer(config: $config);
 
-        $res = $container->call(
+        $res = $container->invoke(
             [Talk::class, 'staticMethodByReference'],
-            ...[
+            [
                 'word' => diAutowire(WordSuffix::class),
                 'word1' => diAutowire(WordHello::class),
             ]
@@ -108,9 +104,9 @@ class CallClassDefinitionVariadicArgTest extends TestCase
 
         $container = new DiContainer(config: $config);
 
-        $res = $container->call(
+        $res = $container->invoke(
             [Talk::class, 'staticMethodByReference'],
-            ...[
+            [
                 'word' => $container->get(WordSuffix::class),
                 'word2' => $container->get(WordHello::class),
             ]
@@ -130,7 +126,7 @@ class CallClassDefinitionVariadicArgTest extends TestCase
         ];
         $container = new DiContainer(definitions: $definitions, config: $config);
 
-        $res = $container->call([Talk::class, 'staticMethodByReference']);
+        $res = $container->invoke([Talk::class, 'staticMethodByReference']);
 
         $this->assertInstanceOf(WordHello::class, $res[0]);
         $this->assertInstanceOf(WordSuffix::class, $res[1]);
@@ -146,7 +142,7 @@ class CallClassDefinitionVariadicArgTest extends TestCase
         ];
         $container = new DiContainer(definitions: $definitions, config: $config);
 
-        $res = $container->call([Talk::class, 'staticMethodByReferenceOneToMany']);
+        $res = $container->invoke([Talk::class, 'staticMethodByReferenceOneToMany']);
 
         $this->assertInstanceOf(WordSuffix::class, $res[0]);
     }
@@ -158,7 +154,7 @@ class CallClassDefinitionVariadicArgTest extends TestCase
         );
         $container = new DiContainer(config: $config);
 
-        $res = $container->call([Talk::class, 'staticMethodByClass']);
+        $res = $container->invoke([Talk::class, 'staticMethodByClass']);
 
         $this->assertInstanceOf(WordSuffix::class, $res[0]);
         $this->assertInstanceOf(WordHello::class, $res[1]);
@@ -172,7 +168,7 @@ class CallClassDefinitionVariadicArgTest extends TestCase
         ];
         $container = new DiContainer($definitions, $config);
 
-        $res = $container->call([Talk::class, 'staticMethodByArgumentNameOneToMany']);
+        $res = $container->invoke([Talk::class, 'staticMethodByArgumentNameOneToMany']);
 
         self::assertEmpty($res);
     }

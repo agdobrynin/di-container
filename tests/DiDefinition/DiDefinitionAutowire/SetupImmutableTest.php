@@ -12,6 +12,7 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionGet;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionValue;
+use Kaspi\DiContainer\DiDefinition\Tags\TagDefaultMethodsResolver;
 use Kaspi\DiContainer\DTO\SetupArgumentBuilder;
 use Kaspi\DiContainer\DTO\SetupTypeWithArguments;
 use Kaspi\DiContainer\Enum\SetupConfigureMethod;
@@ -53,19 +54,25 @@ use function Kaspi\DiContainer\diGet;
 #[CoversClass(Helper::class)]
 #[CoversClass(LazyDefinitionIterator::class)]
 #[CoversClass(NotFoundException::class)]
-#[UsesClass(SetupArgumentBuilder::class)]
-#[UsesClass(SetupTypeWithArguments::class)]
+#[CoversClass(SetupArgumentBuilder::class)]
+#[CoversClass(SetupTypeWithArguments::class)]
+#[UsesClass(TagDefaultMethodsResolver::class)]
 class SetupImmutableTest extends TestCase
 {
     private DiContainerInterface $mockContainer;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         $this->mockContainer = $this->createMock(DiContainerInterface::class);
         $this->mockContainer->method('get')
             ->with(SomeClass::class)
             ->willReturn(new SomeClass())
         ;
+    }
+
+    protected function tearDown(): void
+    {
+        unset($this->mockContainer);
     }
 
     #[DataProvider('dataProviderImmutableSuccess')]

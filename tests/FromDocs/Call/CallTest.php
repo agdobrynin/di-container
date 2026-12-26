@@ -25,10 +25,10 @@ class CallTest extends TestCase
 
         $container = (new DiContainerBuilder())->build();
 
-        $res = $container->call(
+        $res = $container->invoke(
             ['\Tests\FromDocs\Call\Fixtires\PostController', 'store'],
             // $_POST содержит ['name' => 'Ivan']
-            ...array_filter($_POST, static fn ($v, $k) => 'name' === $k, ARRAY_FILTER_USE_BOTH)
+            array_filter($_POST, static fn ($v, $k) => 'name' === $k, ARRAY_FILTER_USE_BOTH)
         );
 
         self::assertEquals('The name Ivan saved!', $res);
@@ -45,6 +45,6 @@ class CallTest extends TestCase
             return 'The name '.$name.' saved!';
         };
 
-        self::assertEquals('The name Vasiliy saved!', $container->call($helperOne, ...['name' => 'Vasiliy']));
+        self::assertEquals('The name Vasiliy saved!', $container->invoke($helperOne, ['name' => 'Vasiliy']));
     }
 }

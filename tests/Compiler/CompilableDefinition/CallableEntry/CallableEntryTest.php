@@ -55,7 +55,7 @@ class CallableEntryTest extends TestCase
     private DiContainerDefinitionsInterface $mockDiContainerDefinitions;
     private DiDefinitionTransformerInterface $transformer;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         $this->mockFinderClosure = $this->createMock(FinderClosureCodeInterface::class);
         $this->mockDefinition = $this->createMock(DiDefinitionCallableInterface::class);
@@ -63,7 +63,7 @@ class CallableEntryTest extends TestCase
         $this->transformer = new DiDefinitionTransformer($this->mockFinderClosure);
     }
 
-    public function tearDown(): void
+    protected function tearDown(): void
     {
         unset($this->mockFinderClosure, $this->mockDefinition, $this->mockDiContainerDefinitions, $this->transformer);
     }

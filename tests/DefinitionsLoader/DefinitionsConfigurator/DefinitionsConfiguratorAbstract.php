@@ -12,12 +12,12 @@ use PHPUnit\Framework\TestCase;
 
 abstract class DefinitionsConfiguratorAbstract extends TestCase
 {
-    protected DefinitionsConfigurator $configurator;
+    protected DefinitionsLoaderInterface $definitionsLoaderMock;
     protected ArrayIterator $removedDefinitionsIds;
     protected ArrayIterator $parameters;
     protected ArrayIterator $configuratorContexts;
     protected EventListener $definitionsConfiguratorEvent;
-    protected DefinitionsLoaderInterface $definitionsLoaderMock;
+    protected DefinitionsConfigurator $configurator;
 
     protected function setUp(): void
     {
@@ -30,6 +30,6 @@ abstract class DefinitionsConfiguratorAbstract extends TestCase
 
     protected function tearDown(): void
     {
-        unset($this->configurator, $this->definitionsLoaderMock, $this->removedDefinitionsIds, $this->parameters, $this->configuratorContexts, $this->definitionsConfiguratorEvent);
+        unset($this->definitionsLoaderMock, $this->removedDefinitionsIds, $this->parameters, $this->configuratorContexts, $this->definitionsConfiguratorEvent, $this->configurator);
     }
 }

@@ -25,8 +25,8 @@ use Tests\DiDefinition\DiDefinitionAutowire\Fixtures\SuperClass;
 #[CoversClass(DiDefinitionAutowire::class)]
 #[CoversClass(FreezeTrait::class)]
 #[CoversClass(TagsTrait::class)]
+#[CoversClass(SetupTypeWithArguments::class)]
 #[UsesClass(SetupArgumentBuilder::class)]
-#[UsesClass(SetupTypeWithArguments::class)]
 class FreezeTest extends TestCase
 {
     private DiContainerInterface $container;
@@ -111,7 +111,7 @@ class FreezeTest extends TestCase
 
         $this->definition->bindTag('tags.foo');
 
-        self::assertEquals(['tags.foo' => []], $this->definition->getTags());
+        self::assertEquals(['tags.foo' => ['priority' => null]], $this->definition->getTags());
 
         $this->definition->freeze();
 

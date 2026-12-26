@@ -47,7 +47,6 @@ class CompiledObjectResettersTest extends TestCase
 
     protected function setUp(): void
     {
-        parent::setUp();
         $containerMock = $this->createMock(DiContainerInterface::class);
         $containerMock->method('has')
             ->with(ContainerInterface::class)

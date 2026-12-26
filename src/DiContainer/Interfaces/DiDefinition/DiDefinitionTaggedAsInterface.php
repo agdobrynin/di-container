@@ -18,7 +18,7 @@ interface DiDefinitionTaggedAsInterface extends DiDefinitionInterface
     /**
      * The parameter $context set calling service aka DiDefinitionAutowireInterface.
      *
-     * @return array<non-empty-string, mixed>|(ArrayAccess&ContainerInterface&Countable&Iterator)|list<mixed>
+     * @return array<int<0, max>|non-empty-string, mixed>|(ArrayAccess&ContainerInterface&Countable&Iterator)
      *
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface

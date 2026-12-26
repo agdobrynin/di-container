@@ -6,6 +6,7 @@ namespace Kaspi\DiContainer;
 
 use Kaspi\DiContainer\Exception\AutowireParameterTypeException;
 use Kaspi\DiContainer\Exception\ContainerIdentifierException;
+use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionIdentifierInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ContainerIdentifierExceptionInterface;
 use Psr\Container\ContainerInterface;
@@ -18,6 +19,7 @@ use ReflectionUnionType;
 use function count;
 use function get_debug_type;
 use function is_string;
+use function preg_match;
 use function sprintf;
 
 final class Helper
@@ -25,13 +27,20 @@ final class Helper
     /**
      * @return class-string
      *
-     * @throws AutowireParameterTypeException
+     * @throws AutowireParameterTypeException|NotFoundException
      */
     public static function getParameterTypeHint(ReflectionParameter $parameter, ContainerInterface $container): string
     {
         $type = $parameter->getType();
 
         if ($type instanceof ReflectionNamedType && !$type->isBuiltin()) {
+            if (!$container->has($type->getName())) {
+                throw new NotFoundException(
+                    sprintf('Class %s has been excluded from the container via configuration.', $type->getName()),
+                    id: $type->getName()
+                );
+            }
+
             return $type->getName(); // @phpstan-ignore-line
         }
 
@@ -90,5 +99,31 @@ final class Helper
         throw new ContainerIdentifierException(
             sprintf('Definition identifier must be a non-empty string. Definition type "%s".', get_debug_type($definition))
         );
+    }
+
+    /**
+     * @phpstan-assert-if-true non-empty-string $value
+     */
+    public static function isValidMethodName(mixed $value): bool
+    {
+        return is_string($value) && 1 === preg_match('/^[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*$/D', $value);
+    }
+
+    /**
+     * @phpstan-assert-if-true non-empty-string $value
+     */
+    public static function isValidClassName(mixed $value): bool
+    {
+        return is_string($value)
+            && 1 === preg_match('/^\\\?[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*(?:\\\[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*)*$/D', $value);
+    }
+
+    /**
+     * @phpstan-assert-if-true non-empty-string $value
+     */
+    public static function isValidClassMethodNames(mixed $value): bool
+    {
+        return is_string($value)
+            && 1 === preg_match('/^\\\?[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*(?:\\\[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*)*::[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*$/D', $value);
     }
 }

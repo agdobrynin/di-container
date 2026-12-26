@@ -14,11 +14,13 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionProxyClosure;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionRuntime;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionValue;
+use Kaspi\DiContainer\DiDefinition\Tags\TagDefaultMethodsResolver;
 use Kaspi\DiContainer\Helper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionFunction;
@@ -55,6 +57,7 @@ use function Kaspi\DiContainer\diTaggedAs;
 #[CoversFunction('Kaspi\DiContainer\diParameterRuntime')]
 #[CoversClass(DiDefinitionRuntime::class)]
 #[CoversFunction('Kaspi\DiContainer\diRuntime')]
+#[UsesClass(TagDefaultMethodsResolver::class)]
 class HelperFunctionTest extends TestCase
 {
     public function testFunctiondiGet(): void

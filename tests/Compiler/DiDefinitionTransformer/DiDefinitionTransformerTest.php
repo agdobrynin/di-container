@@ -53,14 +53,14 @@ class DiDefinitionTransformerTest extends TestCase
     private object $diContainerDefinitions;
     private DiDefinitionTransformer $transformer;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         $this->closureParser = $this->createMock(FinderClosureCodeInterface::class);
         $this->diContainerDefinitions = $this->createMock(DiContainerDefinitionsInterface::class);
         $this->transformer = new DiDefinitionTransformer($this->closureParser);
     }
 
-    public function tearDown(): void
+    protected function tearDown(): void
     {
         unset($this->closureParser, $this->diContainerDefinitions, $this->transformer);
     }
