@@ -21,11 +21,10 @@ phpunit-coverage := ./vendor/bin/phpunit $(phpunit_params)
 php-stan := ./vendor/bin/phpstan
 
 # code style fixer
-php-cs-fixer := ./vendor/bin/php-cs-fixer fix
+php-cs-fixer := ./vendor/bin/php-cs-fixer
 
 # rector
-rector_params ?= process --dry-run
-php-rector := ./vendor/bin/rector $(rector_params)
+php-rector := ./vendor/bin/rector
 
 # clean install composer dependencies
 composer-clean-prepare := rm -f composer.lock && rm -rf vendor && composer install -q -n --no-progress
@@ -97,9 +96,13 @@ test-cover-php85:
 stat:
 	$(docker-run) $(php-stan)
 
-.PHONY: fix
-fix:
-	$(docker-run)  $(php-cs-fixer)
+.PHONY: cs
+cs:
+	$(docker-run)  $(php-cs-fixer) check --diff
+
+.PHONY: cs-fix
+cs-fix:
+	$(docker-run)  $(php-cs-fixer) fix
 
 .PHONY: install
 install:
@@ -107,13 +110,17 @@ install:
 
 .PHONY: rector
 rector:
-	$(docker-run) $(php-rector)
+	$(docker-run) $(php-rector) process --dry-run
+
+.PHONY: rector-fix
+rector-fix:
+	$(docker-run) $(php-rector) process
 
 .PHONY: all
-all: fix stat test rector
+all: cs-fix stat test rector-fix
 
 .PHONY: review
-review: fix stat test rector
+review: cs stat test rector
 
 .PHONY: test-supports-php
 test-supports-php:
