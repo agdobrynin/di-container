@@ -7,6 +7,7 @@ namespace Tests\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DiDefinition\Tags\TagDefaultMethodsResolver;
 use Kaspi\DiContainer\Exception\DiDefinitions\DiDefinitionTaggedAsException;
 use Kaspi\DiContainer\Exception\DiDefinitions\ExceptionTrait;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Exception\ParameterNotFoundException;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
@@ -24,6 +25,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(TagDefaultMethodsResolver::class)]
 #[CoversClass(DiDefinitionTaggedAsException::class)]
 #[CoversClass(ExceptionTrait::class)]
+#[UsesClass(ExceptionValueFormatter::class)]
 #[UsesClass(ImmediateSourceParameters::class)]
 #[UsesClass(SourceParameterItem::class)]
 #[UsesClass(AbstractSourceParameters::class)]

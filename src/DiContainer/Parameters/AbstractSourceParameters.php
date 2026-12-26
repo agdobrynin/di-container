@@ -19,7 +19,6 @@ use function array_key_first;
 use function array_key_last;
 use function array_keys;
 use function count;
-use function get_debug_type;
 use function implode;
 use function is_array;
 use function is_int;
@@ -144,10 +143,10 @@ abstract class AbstractSourceParameters implements SourceParametersMutableInterf
 
                     throw new ParameterException(
                         sprintf(
-                            '%s: array key "%s" must resolve to an integer or a string, got "%s".%s',
+                            '%s: array key "%s" must resolve to an integer or a string, got %s.%s',
                             $this->getExceptionPartMessage(),
                             $k,
-                            get_debug_type($rK),
+                            ExceptionValueFormatter::formatValue($rK),
                             $suffix
                         )
                     );
@@ -202,7 +201,13 @@ abstract class AbstractSourceParameters implements SourceParametersMutableInterf
 
             if (!is_numeric($partValue) && !is_string($partValue)) {
                 throw new ParameterException(
-                    sprintf('%s: cannot concatenate value from parameter placeholder "%s" as type "%s" into string. A part value must be presents as number or string types.', $this->getExceptionPartMessage(), $placeHolder, get_debug_type($partValue))
+                    sprintf(
+                        '%s: cannot concatenate the value from parameter placeholder "%s" into a string, got %s. '
+                        .'Each part must be a number or a string.',
+                        $this->getExceptionPartMessage(),
+                        $placeHolder,
+                        ExceptionValueFormatter::formatValue($partValue),
+                    )
                 );
             }
 
@@ -228,9 +233,9 @@ abstract class AbstractSourceParameters implements SourceParametersMutableInterf
 
             return new ParameterException(
                 sprintf(
-                    'The array contains an unsupported type "%s". '
+                    'The array contains an unsupported value: %s. '
                     .'It must contain scalar, enum, or null values, got %s.',
-                    get_debug_type($value),
+                    ExceptionValueFormatter::formatValue($value),
                     ExceptionValueFormatter::formatValue($srcValue)
                 )
             );
@@ -238,11 +243,9 @@ abstract class AbstractSourceParameters implements SourceParametersMutableInterf
 
         return new ParameterException(
             sprintf(
-                '%s: parameter "%s" has an unsupported value type "%s". '
-                .'The parameter value can be scalar, enum, or null.',
+                '%s: unsupported value type. Expected scalar, an enum, or null, got %s.',
                 $this->getExceptionPartMessage(),
-                $resolvingName,
-                get_debug_type($value)
+                ExceptionValueFormatter::formatValue($value),
             )
         );
     }

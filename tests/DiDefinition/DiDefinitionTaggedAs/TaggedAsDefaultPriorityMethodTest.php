@@ -15,6 +15,7 @@ use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\DTO\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitions\DiDefinitionTaggedAsException;
 use Kaspi\DiContainer\Exception\DiDefinitions\TagsException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Exception\ParameterCallCircularException;
 use Kaspi\DiContainer\Exception\ParameterNotFoundException;
@@ -50,6 +51,7 @@ use function Kaspi\DiContainer\diAutowire;
 #[CoversClass(TagsException::class)]
 #[CoversClass(TagDefaultMethodsResolver::class)]
 #[CoversClass(DiDefinitionTaggedAsException::class)]
+#[CoversClass(ExceptionValueFormatter::class)]
 #[UsesClass(TagMetadataResolver::class)]
 #[UsesClass(ImmediateSourceParameters::class)]
 #[UsesClass(AbstractSourceParameters::class)]

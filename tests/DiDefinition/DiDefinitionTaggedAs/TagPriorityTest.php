@@ -7,6 +7,7 @@ namespace Tests\DiDefinition\DiDefinitionTaggedAs;
 use Generator;
 use Kaspi\DiContainer\DTO\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitions\TagsException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Exception\ParameterCallCircularException;
 use Kaspi\DiContainer\Exception\ParameterNotFoundException;
@@ -28,6 +29,7 @@ use stdClass;
 #[CoversClass(ParameterNotFoundException::class)]
 #[CoversClass(ParameterCallCircularException::class)]
 #[CoversClass(TagsException::class)]
+#[CoversClass(ExceptionValueFormatter::class)]
 #[UsesClass(AbstractSourceParameters::class)]
 #[UsesClass(ImmediateSourceParameters::class)]
 #[UsesClass(SourceParameterItem::class)]
