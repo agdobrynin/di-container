@@ -15,6 +15,7 @@ use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\DTO\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitions\DiDefinitionTaggedAsException;
 use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
+use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\LazyDefinitionIterator;
@@ -48,6 +49,7 @@ use function Kaspi\DiContainer\diValue;
 #[CoversClass(TaggedAsItem::class)]
 #[CoversClass(DiDefinitionTaggedAsException::class)]
 #[CoversClass(ExceptionValueFormatter::class)]
+#[CoversClass(Helper::class)]
 #[UsesClass(TagMetadataResolver::class)]
 #[UsesClass(AbstractSourceParameters::class)]
 #[UsesClass(ImmediateSourceParameters::class)]
@@ -195,6 +197,7 @@ class KeyTest extends TestCase
     public function testGetKeyByDefaultMethodWrongReturnType(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
+        $this->expectExceptionMessage('the method "Tests\TaggedAsKeys\Fixtures\Two::getDefaultKeyWrongReturnType()" must return a non-empty string, object(\Tests\TaggedAsKeys\Fixtures\One) returned');
 
         $this->container->expects(self::once())
             ->method('findTaggedDefinitions')
