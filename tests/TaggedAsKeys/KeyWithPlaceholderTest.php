@@ -87,7 +87,7 @@ class KeyWithPlaceholderTest extends TestCase
     ])]
     #[TestWith([
         'key_of', ['key_of' => '{val1}'], new ImmediateSourceParameters(['val1' => true]),
-        'The container entry with identifier "id_foo" and tag "tags.foo" has invalid metadata "key_of": the value must be a non-empty string, got "bool". The metadata "key_of" was resolved from placeholder "{val1}".',
+        'The container entry with identifier "id_foo" and tag "tags.foo" has invalid metadata "key_of": the value must be a non-empty string, got true. The metadata "key_of" was resolved from placeholder "{val1}".',
     ])]
     public function testTagHasInvalidMetadata(string $key, array $options, ImmediateSourceParameters $parameters, string $expectMessage): void
     {

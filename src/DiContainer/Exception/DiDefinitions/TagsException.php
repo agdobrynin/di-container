@@ -96,7 +96,7 @@ final class TagsException extends DiDefinitionException
     ): self {
         $causedBy = sprintf(
             'the value for the priority method must be a non-empty, non-whitespace string, got %s. %s',
-            self::gotType($priorityMethod),
+            ExceptionValueFormatter::formatValue($priorityMethod),
             self::wherePriorityMethodDefined($viaAttribute),
         );
 

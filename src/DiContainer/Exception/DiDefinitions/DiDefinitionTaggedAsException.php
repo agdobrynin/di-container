@@ -7,6 +7,7 @@ namespace Kaspi\DiContainer\Exception\DiDefinitions;
 use Kaspi\DiContainer\Attributes\TaggedAs;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
 use Throwable;
@@ -53,7 +54,7 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
                 $entryId,
                 $tag,
                 $metadataName,
-                self::gotType($metadataValue),
+                ExceptionValueFormatter::formatValue($metadataValue),
                 $placeHolderMessage,
             )
         );

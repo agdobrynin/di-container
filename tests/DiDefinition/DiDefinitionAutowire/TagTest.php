@@ -211,11 +211,11 @@ class TagTest extends TestCase
 
     public static function dataProviderPriorityTagMethodByOptionsWrongType(): Generator
     {
-        yield 'array' => [['priority.method' => ['method']], '"array"'];
+        yield 'array' => [['priority.method' => ['method']], '[\'method\']'];
 
-        yield 'boolean' => [['priority.method' => true], '"bool"'];
+        yield 'boolean' => [['priority.method' => true], 'true'];
 
-        yield 'stdClass' => [['priority.method' => new stdClass()], '"stdClass"'];
+        yield 'stdClass' => [['priority.method' => new stdClass()], 'object(\stdClass)'];
     }
 
     public function testGetPriorityByDefaultPriorityTagMethodSuccess(): void

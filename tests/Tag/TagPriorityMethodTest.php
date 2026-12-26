@@ -169,15 +169,15 @@ class TagPriorityMethodTest extends TestCase
 
     #[TestWith([
         ['priority_method' => true],
-        'the value for the priority method must be a non-empty, non-whitespace string, got "bool".',
+        'the value for the priority method must be a non-empty, non-whitespace string, got true.',
     ])]
     #[TestWith([
         ['priority_method' => ''],
-        'the value for the priority method must be a non-empty, non-whitespace string, got an empty string.',
+        'the value for the priority method must be a non-empty, non-whitespace string, got empty string.',
     ])]
     #[TestWith([
         ['priority_method' => '  '],
-        'the value for the priority method must be a non-empty, non-whitespace string, got a whitespace string.',
+        'the value for the priority method must be a non-empty, non-whitespace string, got whitespace string (length: 2).',
     ])]
     public function testResolveGetPriorityMethodViaBindTagIsInvalid(array $paramsSrc, string $expectMessage): void
     {
@@ -199,15 +199,15 @@ class TagPriorityMethodTest extends TestCase
 
     #[TestWith([
         ['priority_method' => true],
-        'the value for the priority method must be a non-empty, non-whitespace string, got "bool".',
+        'the value for the priority method must be a non-empty, non-whitespace string, got true.',
     ])]
     #[TestWith([
         ['priority_method' => ''],
-        'the value for the priority method must be a non-empty, non-whitespace string, got an empty string.',
+        'the value for the priority method must be a non-empty, non-whitespace string, got empty string.',
     ])]
     #[TestWith([
         ['priority_method' => '  '],
-        'the value for the priority method must be a non-empty, non-whitespace string, got a whitespace string.',
+        'the value for the priority method must be a non-empty, non-whitespace string, got whitespace string (length: 2).',
     ])]
     public function testResolveGetPriorityMethodViaAttributeIsInvalid(array $paramsSrc, string $expectMessage): void
     {
