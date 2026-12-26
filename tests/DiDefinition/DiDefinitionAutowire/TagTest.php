@@ -14,6 +14,7 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionGet;
 use Kaspi\DiContainer\DTO\AutowirePriorityBoundConfiguration;
 use Kaspi\DiContainer\DTO\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitions\TagsException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Parameters\AbstractSourceParameters;
@@ -45,6 +46,7 @@ use function array_keys;
 #[CoversClass(DiDefinitionGet::class)]
 #[CoversClass(TagsTrait::class)]
 #[CoversClass(SetupAttributeTrait::class)]
+#[CoversClass(ExceptionValueFormatter::class)]
 #[CoversClass(TagsException::class)]
 #[UsesClass(TagMetadataResolver::class)]
 #[UsesClass(AbstractSourceParameters::class)]
