@@ -6,6 +6,7 @@ namespace Kaspi\DiContainer\Exception;
 
 use UnitEnum;
 
+use function addcslashes;
 use function array_is_list;
 use function count;
 use function get_debug_type;
@@ -17,9 +18,14 @@ use function is_int;
 use function is_null;
 use function is_object;
 use function is_string;
+use function mb_ord;
 use function mb_strlen;
 use function mb_substr;
+use function ord;
+use function preg_match;
+use function preg_replace_callback;
 use function sprintf;
+use function strtr;
 use function trim;
 use function var_export;
 
@@ -39,20 +45,56 @@ final class ExceptionValueFormatter
         };
     }
 
-    private static function formatString(string $value): string
+    public static function formatString(string $value): string
     {
         if ('' === $value) {
             return 'empty string';
         }
 
-        if ('' === trim($value)) {
+        $isSpacesOnly = preg_match('/^\p{Zs}+$/u', $value);
+
+        if (1 === $isSpacesOnly || (false === $isSpacesOnly && '' === trim($value, ' '))) {
             return sprintf('whitespace string (length: %d)', mb_strlen($value));
         }
 
-        return sprintf(
-            'string %s',
-            var_export(mb_strlen($value) > 50 ? mb_substr($value, 0, 50).'...' : $value, true),
+        $truncated = mb_strlen($value) > 50 ? mb_substr($value, 0, 50).'...' : $value;
+        $escaped = self::escapeControlCharacters($truncated);
+
+        return sprintf('string "%s"', $escaped);
+    }
+
+    public static function escapeControlCharacters(string $value): string
+    {
+        $escaped = strtr($value, [
+            '\\' => '\\\\',
+            '"' => '\"',
+            "\0" => '\0',
+            "\t" => '\t',
+            "\n" => '\n',
+            "\r" => '\r',
+            "\v" => '\v',
+            "\f" => '\f',
+            "\e" => '\e',
+        ]);
+
+        /*
+         * Экранируем остальные управляющие символы (\p{Cc}), невидимые символы формата (\p{Cf}),
+         * разделители строк/абзацев (\p{Zl}, \p{Zp}) и неразрывные/нестандартные пробелы (\p{Zs}, кроме обычного \x20)
+         */
+        $result = preg_replace_callback(
+            '/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]|(?![ ])\p{Zs}/u',
+            static function (array $matches): string {
+                $char = $matches[0];
+                $codePoint = mb_ord($char);
+
+                return false !== $codePoint
+                    ? sprintf('\u{%04X}', $codePoint)
+                    : sprintf('\x%02X', ord($char));
+            },
+            $escaped,
         );
+
+        return $result ?? addcslashes($escaped, "\0..\37\177..\377");
     }
 
     /**
