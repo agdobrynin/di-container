@@ -17,6 +17,7 @@ use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Exception\ParameterCallCircularException;
 use Kaspi\DiContainer\Exception\ParameterNotFoundException;
+use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Parameters\AbstractSourceParameters;
@@ -38,6 +39,7 @@ use const Kaspi\DiContainer\TAG_PRIORITY_METHOD;
 #[CoversClass(TagsOnObjectDefinitionTrait::class)]
 #[CoversClass(ExceptionTrait::class)]
 #[CoversClass(TagsException::class)]
+#[CoversClass(Helper::class)]
 #[UsesClass(DiDefinitionRuntime::class)]
 #[UsesClass(DiDefinitionAutowire::class)]
 #[UsesClass(TagMetadataResolver::class)]
@@ -169,15 +171,27 @@ class TagPriorityMethodTest extends TestCase
 
     #[TestWith([
         ['priority_method' => true],
-        'the value for the priority method must be a non-empty, non-whitespace string, got true.',
+        'the value for the priority method must be a valid PHP method name, got true.',
     ])]
     #[TestWith([
         ['priority_method' => ''],
-        'the value for the priority method must be a non-empty, non-whitespace string, got empty string.',
+        'the value for the priority method must be a valid PHP method name, got empty string.',
     ])]
     #[TestWith([
         ['priority_method' => '  '],
-        'the value for the priority method must be a non-empty, non-whitespace string, got whitespace string (length: 2).',
+        'the value for the priority method must be a valid PHP method name, got whitespace string (length: 2).',
+    ])]
+    #[TestWith([
+        ['priority_method' => "\u{00A0} "],
+        'the value for the priority method must be a valid PHP method name, got whitespace string (length: 2).',
+    ])]
+    #[TestWith([
+        ['priority_method' => '123method'],
+        'the value for the priority method must be a valid PHP method name, got string "123method".',
+    ])]
+    #[TestWith([
+        ['priority_method' => "\0method\t"],
+        'the value for the priority method must be a valid PHP method name, got string "\0method\t".',
     ])]
     public function testResolveGetPriorityMethodViaBindTagIsInvalid(array $paramsSrc, string $expectMessage): void
     {
@@ -199,15 +213,19 @@ class TagPriorityMethodTest extends TestCase
 
     #[TestWith([
         ['priority_method' => true],
-        'the value for the priority method must be a non-empty, non-whitespace string, got true.',
+        'the value for the priority method must be a valid PHP method name, got true.',
     ])]
     #[TestWith([
         ['priority_method' => ''],
-        'the value for the priority method must be a non-empty, non-whitespace string, got empty string.',
+        'the value for the priority method must be a valid PHP method name, got empty string.',
     ])]
     #[TestWith([
         ['priority_method' => '  '],
-        'the value for the priority method must be a non-empty, non-whitespace string, got whitespace string (length: 2).',
+        'the value for the priority method must be a valid PHP method name, got whitespace string (length: 2).',
+    ])]
+    #[TestWith([
+        ['priority_method' => '123method'],
+        'the value for the priority method must be a valid PHP method name, got string "123method".',
     ])]
     public function testResolveGetPriorityMethodViaAttributeIsInvalid(array $paramsSrc, string $expectMessage): void
     {

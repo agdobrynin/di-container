@@ -10,6 +10,7 @@ use Kaspi\DiContainer\DTO\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
 use Kaspi\DiContainer\Exception\DiDefinitions\TagsException;
 use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
+use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionTagArgumentInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
@@ -25,7 +26,6 @@ use function is_callable;
 use function is_int;
 use function is_string;
 use function sprintf;
-use function trim;
 
 use const Kaspi\DiContainer\TAG_PRIORITY;
 use const Kaspi\DiContainer\TAG_PRIORITY_METHOD;
@@ -130,7 +130,7 @@ trait TagsOnObjectDefinitionTrait
 
             $priorityMethod = $metadata[TAG_PRIORITY_METHOD];
 
-            if (!is_string($priorityMethod) || '' === trim($priorityMethod)) {
+            if (!Helper::isValidMethodName($priorityMethod)) {
                 // Where is the value for the priority method set? A variable required for the exception message.
                 $methodViaAttribute = array_key_exists(TAG_PRIORITY_METHOD, $this->tagsByAttribute[$name] ?? []);
 
