@@ -108,7 +108,7 @@ class TagPriorityTest extends TestCase
         };
 
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('The priority for tag "foo" must be a non-empty string, an integer, or null, got "stdClass".');
+        $this->expectExceptionMessage('The priority for tag "foo" must be a non-empty string, an integer, or null, got object(\stdClass).');
 
         $class->getTagPriority('foo');
     }
@@ -193,25 +193,25 @@ class TagPriorityTest extends TestCase
         yield 'placeholder resolved as ENUM' => [
             '{foo.enum}',
             $context,
-            '"'.FooEnum::class.'"',
+            '\Tests\DiDefinition\DiDefinitionTaggedAs\FooEnum::Bar',
         ];
 
         yield 'placeholder resolved as bool' => [
             '{foo.bool}',
             $context,
-            '"bool"',
+            'true',
         ];
 
         yield 'placeholder resolved as empty string' => [
             '{foo.empty-string}',
             $context,
-            'an empty string',
+            'empty string',
         ];
 
         yield 'priority is empty string' => [
             '',
             $context,
-            'an empty string',
+            'empty string',
         ];
     }
 }
