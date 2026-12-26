@@ -35,11 +35,11 @@ class TagDefaultMethodsResolverTest extends TestCase
 {
     #[TestWith([
         '', [],
-        'the $priorityDefaultMethod parameter must be a non-empty, non-whitespace string, got an empty string.',
+        'the $priorityDefaultMethod parameter must be a non-empty, non-whitespace string, got empty string.',
     ])]
     #[TestWith([
         ' ', [],
-        'the $priorityDefaultMethod parameter must be a non-empty, non-whitespace string, got a whitespace string.',
+        'the $priorityDefaultMethod parameter must be a non-empty, non-whitespace string, got whitespace string (length: 1).',
     ])]
     #[TestWith([
         '{param_place}', [],
@@ -47,7 +47,7 @@ class TagDefaultMethodsResolverTest extends TestCase
     ])]
     #[TestWith([
         '{param_place}', ['param_place' => true],
-        'from placeholder "{param_place}": the $priorityDefaultMethod parameter must be a non-empty, non-whitespace string, got "bool".',
+        'from placeholder "{param_place}": the $priorityDefaultMethod parameter must be a non-empty, non-whitespace string, got true.',
     ])]
     #[TestWith([
         'method{param_part_val}', ['param_part_val' => [1, 2, 3]],
@@ -88,14 +88,13 @@ class TagDefaultMethodsResolverTest extends TestCase
         self::assertEquals($expectMethod, $r->getPriorityDefaultMethod($params));
     }
 
-    // ---
     #[TestWith([
         '', [],
-        'the $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got an empty string.',
+        'the $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got empty string.',
     ])]
     #[TestWith([
         ' ', [],
-        'the $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got a whitespace string.',
+        'the $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got whitespace string (length: 1).',
     ])]
     #[TestWith([
         '{param_place}', [],
@@ -103,7 +102,7 @@ class TagDefaultMethodsResolverTest extends TestCase
     ])]
     #[TestWith([
         '{param_place}', ['param_place' => true],
-        'from placeholder "{param_place}" for items with tag "foo": the $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got "bool".',
+        'from placeholder "{param_place}" for items with tag "foo": the $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got true.',
     ])]
     #[TestWith([
         'method{param_part_val}', ['param_part_val' => [1, 2, 3]],

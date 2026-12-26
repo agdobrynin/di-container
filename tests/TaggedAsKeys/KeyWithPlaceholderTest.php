@@ -189,15 +189,15 @@ class KeyWithPlaceholderTest extends TestCase
 
     #[TestWith([
         new ImmediateSourceParameters(['method_name' => true]), '{method_name}',
-        'Cannot resolve the default method name for getting the collection item identifier from placeholder "{method_name}" for items with tag "tags.foo": the $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got "bool".',
+        'Cannot resolve the default method name for getting the collection item identifier from placeholder "{method_name}" for items with tag "tags.foo": the $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got true.',
     ])]
     #[TestWith([
         new ImmediateSourceParameters(['method_name' => '']), '{method_name}',
-        'the $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got an empty string.',
+        'the $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got empty string.',
     ])]
     #[TestWith([
         new ImmediateSourceParameters(['method_name' => '    ']), '{method_name}',
-        'the $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got a whitespace string.',
+        'the $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got whitespace string (length: 4).',
     ])]
     public function testInvalidTypeFromPlaceHolderForKeyDefaultMethod(ImmediateSourceParameters $parameters, string $keyDefaultMethod, string $expectMessage): void
     {
