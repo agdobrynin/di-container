@@ -15,6 +15,7 @@ use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\DTO\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitions\DiDefinitionTaggedAsException;
 use Kaspi\DiContainer\Exception\DiDefinitions\TagsException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Exception\ParameterCallCircularException;
 use Kaspi\DiContainer\Exception\ParameterNotFoundException;
@@ -50,6 +51,7 @@ use function Kaspi\DiContainer\diAutowire;
 #[CoversClass(TagsException::class)]
 #[CoversClass(TagDefaultMethodsResolver::class)]
 #[CoversClass(DiDefinitionTaggedAsException::class)]
+#[CoversClass(ExceptionValueFormatter::class)]
 #[UsesClass(TagMetadataResolver::class)]
 #[UsesClass(ImmediateSourceParameters::class)]
 #[UsesClass(AbstractSourceParameters::class)]
@@ -173,9 +175,9 @@ class TaggedAsDefaultPriorityMethodTest extends TestCase
     #[TestWith(['{method}', [], 'a container parameter was not found.'])]
     #[TestWith(['{method}', ['method' => '{foo}', 'foo' => '{method}'], 'an error occurred while resolving a container parameter.'])]
     #[TestWith(['{method}', ['method' => new stdClass()], 'an error occurred while resolving a container parameter.'])]
-    #[TestWith(['{method}', ['method' => true], 'the $priorityDefaultMethod parameter must be a non-empty, non-whitespace string, got "bool".'])]
-    #[TestWith(['{method}', ['method' => ''], 'the $priorityDefaultMethod parameter must be a non-empty, non-whitespace string, got an empty string.'])]
-    #[TestWith(['{method}', ['method' => '{foo}', 'foo' => '   '], 'the $priorityDefaultMethod parameter must be a non-empty, non-whitespace string, got a whitespace string.'])]
+    #[TestWith(['{method}', ['method' => true], 'the $priorityDefaultMethod parameter must be a non-empty, non-whitespace string, got true.'])]
+    #[TestWith(['{method}', ['method' => ''], 'the $priorityDefaultMethod parameter must be a non-empty, non-whitespace string, got empty string.'])]
+    #[TestWith(['{method}', ['method' => '{foo}', 'foo' => '   '], 'the $priorityDefaultMethod parameter must be a non-empty, non-whitespace string, got whitespace string (length: 3).'])]
     public function testInvalidDefaultPriorityMethodViaPlaceholder(string $method, array $params, string $expectMessage): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);

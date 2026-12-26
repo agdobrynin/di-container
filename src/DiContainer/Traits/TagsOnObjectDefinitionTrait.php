@@ -9,6 +9,7 @@ use Kaspi\DiContainer\Attributes\Tag;
 use Kaspi\DiContainer\DTO\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
 use Kaspi\DiContainer\Exception\DiDefinitions\TagsException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionTagArgumentInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
@@ -20,7 +21,6 @@ use Throwable;
 use UnexpectedValueException;
 
 use function array_key_exists;
-use function get_debug_type;
 use function is_callable;
 use function is_int;
 use function is_string;
@@ -259,10 +259,12 @@ trait TagsOnObjectDefinitionTrait
             return $priority;
         }
 
-        $actualValue = is_string($priority)
-            ? 'an empty string'
-            : '"'.get_debug_type($priority).'"';
-
-        throw new UnexpectedValueException(sprintf('"%s()" must return a non-empty string, an integer, or null, %s returned.', $callable, $actualValue));
+        throw new UnexpectedValueException(
+            sprintf(
+                '"%s()" must return a non-empty string, an integer, or null, %s returned.',
+                $callable,
+                ExceptionValueFormatter::formatValue($priority)
+            )
+        );
     }
 }

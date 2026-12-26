@@ -9,6 +9,7 @@ use Kaspi\DiContainer\DiDefinition\Tags\TagDefaultMethodsResolver;
 use Kaspi\DiContainer\DTO\TaggedAsItem;
 use Kaspi\DiContainer\DTO\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitions\DiDefinitionTaggedAsException as ExTaggedAs;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionNoArgumentsInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionTaggedAsInterface;
@@ -25,7 +26,6 @@ use UnexpectedValueException;
 
 use function array_flip;
 use function array_map;
-use function get_debug_type;
 use function is_array;
 use function is_callable;
 use function is_string;
@@ -322,11 +322,13 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
         $itemIdentifier = $callable($this->tag, $metadata);
 
         if (!is_string($itemIdentifier) || '' === $itemIdentifier) {
-            $actualValue = is_string($itemIdentifier)
-                ? 'an empty string'
-                : '"'.get_debug_type($itemIdentifier).'"';
-
-            throw new UnexpectedValueException(sprintf('The method "%s()" must return a non-empty string, %s returned.', $callable, $actualValue));
+            throw new UnexpectedValueException(
+                sprintf(
+                    'The method "%s()" must return a non-empty string, %s returned.',
+                    $callable,
+                    ExceptionValueFormatter::formatValue($itemIdentifier),
+                )
+            );
         }
 
         return $itemIdentifier;

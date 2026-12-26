@@ -7,6 +7,7 @@ namespace Kaspi\DiContainer\Traits;
 use Kaspi\DiContainer\DTO\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
 use Kaspi\DiContainer\Exception\DiDefinitions\TagsException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionTagArgumentInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiTaggedDefinitionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterExceptionInterface;
@@ -113,7 +114,7 @@ trait TagsTrait
         throw new UnexpectedValueException(
             sprintf(
                 'The priority must be a non-empty string, an integer, or null, got %s',
-                TagsException::gotType($resolvedPriority)
+                ExceptionValueFormatter::formatValue($resolvedPriority),
             )
         );
     }

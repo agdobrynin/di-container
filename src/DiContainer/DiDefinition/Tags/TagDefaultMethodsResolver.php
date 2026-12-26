@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kaspi\DiContainer\DiDefinition\Tags;
 
 use Kaspi\DiContainer\Exception\DiDefinitions\DiDefinitionTaggedAsException as ExTaggedAs;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
@@ -104,7 +105,7 @@ final class TagDefaultMethodsResolver
                 sprintf(
                     'The %s parameter must be a non-empty, non-whitespace string, got %s.',
                     $paramName,
-                    ExTaggedAs::gotType($resolvedMethod)
+                    ExceptionValueFormatter::formatValue($resolvedMethod)
                 )
             );
         }

@@ -87,7 +87,7 @@ class KeyWithPlaceholderTest extends TestCase
     ])]
     #[TestWith([
         'key_of', ['key_of' => '{val1}'], new ImmediateSourceParameters(['val1' => true]),
-        'The container entry with identifier "id_foo" and tag "tags.foo" has invalid metadata "key_of": the value must be a non-empty string, got "bool". The metadata "key_of" was resolved from placeholder "{val1}".',
+        'The container entry with identifier "id_foo" and tag "tags.foo" has invalid metadata "key_of": the value must be a non-empty string, got true. The metadata "key_of" was resolved from placeholder "{val1}".',
     ])]
     public function testTagHasInvalidMetadata(string $key, array $options, ImmediateSourceParameters $parameters, string $expectMessage): void
     {
@@ -111,11 +111,11 @@ class KeyWithPlaceholderTest extends TestCase
     ])]
     #[TestWith([
         'key_of', One::class, ['key_of' => '{method_key}'], new ImmediateSourceParameters(['method_key' => 'self::getKeyFail']),
-        'the method "Tests\TaggedAsKeys\Fixtures\One::getKeyFail()" must return a non-empty string, "array" returned.',
+        'the method "Tests\TaggedAsKeys\Fixtures\One::getKeyFail()" must return a non-empty string, [\'ok\', \'yap\'] returned.',
     ])]
     #[TestWith([
         'key_of', One::class, ['key_of' => '{method_key}'], new ImmediateSourceParameters(['method_key' => 'self::getKeyAsEmptyStr']),
-        'the method "Tests\TaggedAsKeys\Fixtures\One::getKeyAsEmptyStr()" must return a non-empty string, an empty string returned.',
+        'the method "Tests\TaggedAsKeys\Fixtures\One::getKeyAsEmptyStr()" must return a non-empty string, empty string returned.',
     ])]
     #[TestWith([
         'key_of', One::class, ['key_of' => '{method_key}'], new ImmediateSourceParameters(['method_key' => 'self::getKeyFail2']),
@@ -189,15 +189,15 @@ class KeyWithPlaceholderTest extends TestCase
 
     #[TestWith([
         new ImmediateSourceParameters(['method_name' => true]), '{method_name}',
-        'Cannot resolve the default method name for getting the collection item identifier from placeholder "{method_name}" for items with tag "tags.foo": the $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got "bool".',
+        'Cannot resolve the default method name for getting the collection item identifier from placeholder "{method_name}" for items with tag "tags.foo": the $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got true.',
     ])]
     #[TestWith([
         new ImmediateSourceParameters(['method_name' => '']), '{method_name}',
-        'the $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got an empty string.',
+        'the $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got empty string.',
     ])]
     #[TestWith([
         new ImmediateSourceParameters(['method_name' => '    ']), '{method_name}',
-        'the $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got a whitespace string.',
+        'the $keyDefaultMethod parameter must be a non-empty, non-whitespace string, got whitespace string (length: 4).',
     ])]
     public function testInvalidTypeFromPlaceHolderForKeyDefaultMethod(ImmediateSourceParameters $parameters, string $keyDefaultMethod, string $expectMessage): void
     {
@@ -253,11 +253,11 @@ class KeyWithPlaceholderTest extends TestCase
 
     #[TestWith([
         new ImmediateSourceParameters(), 'getKeyFail',
-        'the method "Tests\TaggedAsKeys\Fixtures\One::getKeyFail()" must return a non-empty string, "array" returned.',
+        'the method "Tests\TaggedAsKeys\Fixtures\One::getKeyFail()" must return a non-empty string, [\'ok\', \'yap\'] returned.',
     ])]
     #[TestWith([
         new ImmediateSourceParameters(), 'getKeyAsEmptyStr',
-        'the method "Tests\TaggedAsKeys\Fixtures\One::getKeyAsEmptyStr()" must return a non-empty string, an empty string returned.',
+        'the method "Tests\TaggedAsKeys\Fixtures\One::getKeyAsEmptyStr()" must return a non-empty string, empty string returned.',
     ])]
     #[TestWith([
         new ImmediateSourceParameters(), 'getKeyFail2',

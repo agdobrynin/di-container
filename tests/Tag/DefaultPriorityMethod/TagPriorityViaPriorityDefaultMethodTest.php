@@ -173,22 +173,22 @@ class TagPriorityViaPriorityDefaultMethodTest extends TestCase
     #[TestWith([
         ['typeVal' => true],
         [],
-        '"Tests\Tag\DefaultPriorityMethod\Fixtures\FooPriorityDefaultMethod::getPriorityDefaultUnexpectedVal()" must return a non-empty string, an integer, or null, "bool" returned.',
+        '"Tests\Tag\DefaultPriorityMethod\Fixtures\FooPriorityDefaultMethod::getPriorityDefaultUnexpectedVal()" must return a non-empty string, an integer, or null, true returned.',
     ])]
     #[TestWith([
         ['typeVal' => '{foo}'],
         ['foo' => ''],
-        '"Tests\Tag\DefaultPriorityMethod\Fixtures\FooPriorityDefaultMethod::getPriorityDefaultUnexpectedVal()" must return a non-empty string, an integer, or null, an empty string returned.',
+        '"Tests\Tag\DefaultPriorityMethod\Fixtures\FooPriorityDefaultMethod::getPriorityDefaultUnexpectedVal()" must return a non-empty string, an integer, or null, empty string returned.',
     ])]
     #[TestWith([
         ['typeVal' => 600.102],
         ['foo' => 1],
-        '"Tests\Tag\DefaultPriorityMethod\Fixtures\FooPriorityDefaultMethod::getPriorityDefaultUnexpectedVal()" must return a non-empty string, an integer, or null, "float" returned.',
+        '"Tests\Tag\DefaultPriorityMethod\Fixtures\FooPriorityDefaultMethod::getPriorityDefaultUnexpectedVal()" must return a non-empty string, an integer, or null, 600.102 returned.',
     ])]
     #[TestWith([
         ['typeVal' => '{foo}'],
         ['foo' => [1, 2, 3]],
-        '"Tests\Tag\DefaultPriorityMethod\Fixtures\FooPriorityDefaultMethod::getPriorityDefaultUnexpectedVal()" must return a non-empty string, an integer, or null, "array" returned.',
+        '"Tests\Tag\DefaultPriorityMethod\Fixtures\FooPriorityDefaultMethod::getPriorityDefaultUnexpectedVal()" must return a non-empty string, an integer, or null, [1, 2, 3] returned.',
     ])]
     public function testPriorityDefaultMethodUnexpectedReturnTypeViaBindTag(array $metadata, array $params, string $expectMessage): void
     {
@@ -209,17 +209,17 @@ class TagPriorityViaPriorityDefaultMethodTest extends TestCase
     #[TestWith([
         'bar2',
         ['bar' => [1, 2, 3]],
-        '"Tests\Tag\DefaultPriorityMethod\Fixtures\BarPriorityDefaultMethod::getPriorityDefaultUnexpectedVal()" must return a non-empty string, an integer, or null, "array" returned.',
+        '"Tests\Tag\DefaultPriorityMethod\Fixtures\BarPriorityDefaultMethod::getPriorityDefaultUnexpectedVal()" must return a non-empty string, an integer, or null, [1, 2, 3] returned.',
     ])]
     #[TestWith([
         'bar2',
         ['bar' => ''],
-        '"Tests\Tag\DefaultPriorityMethod\Fixtures\BarPriorityDefaultMethod::getPriorityDefaultUnexpectedVal()" must return a non-empty string, an integer, or null, an empty string returned.',
+        '"Tests\Tag\DefaultPriorityMethod\Fixtures\BarPriorityDefaultMethod::getPriorityDefaultUnexpectedVal()" must return a non-empty string, an integer, or null, empty string returned.',
     ])]
     #[TestWith([
         'bar2',
         ['bar' => true],
-        '"Tests\Tag\DefaultPriorityMethod\Fixtures\BarPriorityDefaultMethod::getPriorityDefaultUnexpectedVal()" must return a non-empty string, an integer, or null, "bool" returned.',
+        '"Tests\Tag\DefaultPriorityMethod\Fixtures\BarPriorityDefaultMethod::getPriorityDefaultUnexpectedVal()" must return a non-empty string, an integer, or null, true returned.',
     ])]
     public function testPriorityDefaultMethodUnexpectedReturnTypeViaAttribute(string $tag, array $params, string $expectMessage): void
     {

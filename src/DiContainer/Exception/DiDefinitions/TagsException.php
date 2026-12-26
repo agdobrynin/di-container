@@ -7,6 +7,7 @@ namespace Kaspi\DiContainer\Exception\DiDefinitions;
 use Kaspi\DiContainer\Attributes\Tag;
 use Kaspi\DiContainer\DTO\TagMetadataResolver;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
 use Throwable;
@@ -35,7 +36,7 @@ final class TagsException extends DiDefinitionException
                 sprintf(
                     'The priority for tag "%s" must be a non-empty string, an integer, or null, got %s.',
                     $tag,
-                    self::gotType($priority),
+                    ExceptionValueFormatter::formatValue($priority),
                 )
             );
         }
@@ -46,7 +47,7 @@ final class TagsException extends DiDefinitionException
                 .'the priority must be a non-empty string, an integer, or null, got %s.',
                 $entryId,
                 $tag,
-                self::gotType($priority),
+                ExceptionValueFormatter::formatValue($priority),
             )
         );
     }
@@ -95,7 +96,7 @@ final class TagsException extends DiDefinitionException
     ): self {
         $causedBy = sprintf(
             'the value for the priority method must be a non-empty, non-whitespace string, got %s. %s',
-            self::gotType($priorityMethod),
+            ExceptionValueFormatter::formatValue($priorityMethod),
             self::wherePriorityMethodDefined($viaAttribute),
         );
 
