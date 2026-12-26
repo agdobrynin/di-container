@@ -52,24 +52,28 @@
     },
     "minimum-stability": "stable",
     "scripts": {
-        "fixer" : "./vendor/bin/php-cs-fixer fix",
+        "cs" : "./vendor/bin/php-cs-fixer check --diff",
+        "cs-fix" : "./vendor/bin/php-cs-fixer fix",
         "test" : "./vendor/bin/phpunit --testdox --no-coverage",
         "test-cover" : "./vendor/bin/phpunit --coverage-text",
         "stat" : "./vendor/bin/phpstan",
         "rector": "./vendor/bin/rector process --dry-run",
+        "rector-fix": "./vendor/bin/rector process",
         "review": [
-            "@fixer",
+            "@cs",
             "@stat",
             "@test",
             "@rector"
         ]
     },
     "scripts-descriptions": {
-        "fixer": "Run PHP Coding Standards Fixer",
-        "test" : "Run Phpunit test without coverage",
-        "test-cover" : "Run Phpunit with class coverage",
-        "stat" : "Run PHPstan static analyzer",
-        "rector": "Run Rector",
-        "review": "Runs all stages of code verification"
+        "cs": "Run PHP Code Standards for checking purposes only",
+        "cs-fix": "Run PHP Code Standards to fixing",
+        "test" : "Run PHPUnit without collecting code coverage data",
+        "test-cover" : "Run PHPUnit with code coverage data collection",
+        "stat" : "Run the static analyzer PHPStan",
+        "rector": "Run Rector in check-only mode",
+        "rector-fix": "Run Rector to apply fixes",
+        "review": "Performs all stages of code review"
     }
 }
