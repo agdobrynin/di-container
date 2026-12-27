@@ -298,12 +298,10 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
         }
 
         try {
-            $metadata = $context->parameters->resolveValue($metadataSrc);
+            $key = $context->parameters->resolveValue($keySrc);
         } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
             throw ExTaggedAs::invalidMetadata($context->entryId, $this->tag, $e);
         }
-
-        $key = $metadata[$keyValid];
 
         if (!is_string($key) || '' === $key) {
             throw ExTaggedAs::keyInvalidType($context->entryId, $this->tag, $keyValid, $key, $keySrc);
@@ -322,14 +320,13 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
                 ? $keySrc
                 : null;
 
-            throw ExTaggedAs::keyMethodNotFound(
-                $context->entryId,
-                $this->tag,
-                $keyValid,
-                $key,
-                $callableName,
-                $placeholder,
-            );
+            throw ExTaggedAs::keyMethodNotFound($context->entryId, $this->tag, $keyValid, $key, $callableName, $placeholder);
+        }
+
+        try {
+            $metadata = $context->parameters->resolveValue($metadataSrc);
+        } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
+            throw ExTaggedAs::invalidMetadata($context->entryId, $this->tag, $e);
         }
 
         return $this->getTagKeyFromClassMethod($context->entryId, $callableName, $metadata, 'the method');
