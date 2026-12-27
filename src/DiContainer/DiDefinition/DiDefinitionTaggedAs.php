@@ -22,7 +22,6 @@ use Kaspi\DiContainer\Interfaces\ResetInterface;
 use Kaspi\DiContainer\Interfaces\SourceParametersMutableInterface;
 use Kaspi\DiContainer\LazyDefinitionIterator;
 use Throwable;
-use UnexpectedValueException;
 
 use function array_flip;
 use function array_map;
@@ -333,13 +332,7 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
             );
         }
 
-        try {
-            return $this->getTagKeyFromClassMethod($callableName, $metadata);
-        } catch (UnexpectedValueException $e) {
-            throw ExTaggedAs::invalidReturnType($context->entryId, $this->tag, $e);
-        } catch (Throwable $e) {
-            throw ExTaggedAs::invokeMethod($context->entryId, $this->tag, $callableName, 'the method', $e);
-        }
+        return $this->getTagKeyFromClassMethod($context->entryId, $callableName, $metadata, 'the method');
     }
 
     /**
@@ -363,35 +356,39 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
             throw ExTaggedAs::invalidMetadata($context->entryId, $this->tag, $e);
         }
 
-        try {
-            return $this->getTagKeyFromClassMethod($callableName, $metadata);
-        } catch (UnexpectedValueException $e) {
-            throw ExTaggedAs::invalidReturnType($context->entryId, $this->tag, $e);
-        } catch (Throwable $e) {
-            throw ExTaggedAs::invokeMethod($context->entryId, $this->tag, $callableName, 'the default method', $e);
-        }
+        return $this->getTagKeyFromClassMethod($context->entryId, $callableName, $metadata, 'the default method');
     }
 
     /**
+     * @param non-empty-string         $entryId
      * @param callable-string          $callable
      * @param ArraySourceParameterType $metadata
+     * @param non-empty-string         $humanReadableMethodName
      *
      * @return non-empty-string
      *
-     * @throws UnexpectedValueException
+     * @throws DiDefinitionExceptionInterface
      */
-    private function getTagKeyFromClassMethod(callable $callable, array $metadata): string
-    {
-        $itemIdentifier = $callable($this->tag, $metadata);
+    private function getTagKeyFromClassMethod(
+        string $entryId,
+        callable $callable,
+        array $metadata,
+        string $humanReadableMethodName
+    ): string {
+        try {
+            $itemIdentifier = $callable($this->tag, $metadata);
+        } catch (Throwable $e) {
+            throw ExTaggedAs::invokeMethod($entryId, $this->tag, $callable, $humanReadableMethodName, $e);
+        }
 
         if (!is_string($itemIdentifier) || '' === $itemIdentifier) {
-            throw new UnexpectedValueException(
-                sprintf(
-                    'The method "%s()" must return a non-empty string, %s returned.',
-                    $callable,
-                    ExceptionValueFormatter::formatValue($itemIdentifier),
-                )
+            $reason = sprintf(
+                'the method "%s()" must return a non-empty string, %s returned.',
+                $callable,
+                ExceptionValueFormatter::formatValue($itemIdentifier),
             );
+
+            throw ExTaggedAs::invalidReturnType($entryId, $this->tag, $reason);
         }
 
         return $itemIdentifier;

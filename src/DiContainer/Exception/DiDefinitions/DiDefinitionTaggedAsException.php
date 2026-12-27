@@ -13,7 +13,6 @@ use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
 use Throwable;
 use UnexpectedValueException;
 
-use function lcfirst;
 use function sprintf;
 
 final class DiDefinitionTaggedAsException extends DiDefinitionException
@@ -104,19 +103,16 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
         );
     }
 
-    public static function invalidReturnType(string $entryId, string $tag, UnexpectedValueException $e): self
+    public static function invalidReturnType(string $entryId, string $tag, string $reason): self
     {
-        $exceptionMessage = lcfirst($e->getMessage());
-
         return new self(
             sprintf(
                 'The method for getting the collection item identifier returned an unexpected value '
                 .'for the container entry with identifier "%s" and tag "%s": %s',
                 $entryId,
                 $tag,
-                $exceptionMessage,
-            ),
-            previous: $e,
+                $reason,
+            )
         );
     }
 
