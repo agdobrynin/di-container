@@ -20,16 +20,16 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
 {
     use ExceptionTrait;
 
-    public static function paramKey(string $entryId, string $tag): self
+    public static function paramKey(string $tag, string $key): self
     {
         return new self(
             sprintf(
-                'The container entry with identifier "%s" and tag "%s" has invalid metadata: '
-                .'the value of the $key parameter must be a non-empty, non-whitespace string. '
-                .'The $key parameter may be defined via the helper function "\Kaspi\DiContainer\diTagged()" or the "%s" attribute '
-                .'and passed into the "%s" container definition.',
-                $entryId,
+                'The $key parameter for the tagged collection with tag "%s" is invalid: '
+                .'its value must be a non-empty, non-whitespace string, got %s. '
+                .'The $key parameter may be defined via the helper function "\Kaspi\DiContainer\diTagged()" or the "\%s" attribute '
+                .'and passed into the "\%s" container definition.',
                 $tag,
+                ExceptionValueFormatter::formatString($key),
                 TaggedAs::class,
                 DiDefinitionTaggedAs::class,
             )

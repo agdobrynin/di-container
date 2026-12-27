@@ -62,10 +62,10 @@ class KeyExceptionTest extends TestCase
     }
 
     #[DataProvider('dataProviderEmptyString')]
-    public function testKeyIsEmptyString(string $key): void
+    public function testKeyIsEmptyString(string $key, string $expectGot): void
     {
         $this->expectException(DiDefinitionException::class);
-        $this->expectExceptionMessage('the value of the $key parameter must be a non-empty, non-whitespace string.');
+        $this->expectExceptionMessage('The $key parameter for the tagged collection with tag "tags.one" is invalid: its value must be a non-empty, non-whitespace string, got '.$expectGot.'.');
 
         $this->container->expects(self::once())
             ->method('findTaggedDefinitions')
@@ -82,9 +82,9 @@ class KeyExceptionTest extends TestCase
 
     public static function dataProviderEmptyString(): Generator
     {
-        yield 'empty string' => [''];
+        yield 'empty string' => ['', 'empty string'];
 
-        yield 'string with spaces' => ['  '];
+        yield 'string with spaces' => ['  ', 'whitespace string (length: 2)'];
     }
 
     #[DataProvider('dataProviderInvalidDefinitions')]

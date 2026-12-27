@@ -277,4 +277,26 @@ class KeyTest extends TestCase
         $collection->next();
         $this->assertEquals('some_service.Uno', $collection->key()); // priority = 1
     }
+
+    public function testKeyAsEntryId(): void
+    {
+        $this->container->method('getConfig')
+            ->willReturn(new DiContainerConfig())
+        ;
+
+        $this->container->method('findTaggedDefinitions')
+            ->with('tags.foo')
+            ->willReturn([
+                Two::class => (new DiDefinitionAutowire(Two::class))
+                    ->bindTag('tags.foo', options: ['other_key' => 'value'])
+                    ->setContainer($this->container),
+                'oka' => diValue('oka')
+                    ->bindTag('tags.foo', options: ['other_key' => 'value1']),
+            ])
+        ;
+
+        $taggedAs = new DiDefinitionTaggedAs('tags.foo', key: 'key', keyDefaultMethod: null);
+
+        self::assertEquals([Two::class => Two::class, 'oka' => 'oka'], [...$taggedAs->exposeContainerIdentifiers($this->container)]);
+    }
 }
