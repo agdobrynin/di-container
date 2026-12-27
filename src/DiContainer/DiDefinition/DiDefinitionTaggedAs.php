@@ -31,7 +31,6 @@ use function is_callable;
 use function is_string;
 use function sprintf;
 use function str_starts_with;
-use function strlen;
 use function substr;
 use function trim;
 use function usort;
@@ -43,6 +42,13 @@ use function usort;
  */
 final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDefinitionNoArgumentsInterface, ResetInterface
 {
+    /**
+     * Method name prefix used to resolve the collection item identifier.
+     */
+    private const SELF_METHOD_PREFIX = 'self::';
+
+    private const SELF_METHOD_PREFIX_LENGTH = 6;
+
     /**
      * @var non-empty-string
      */
@@ -106,12 +112,11 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
             return [];
         }
 
-        if ($context instanceof DiTaggedObjectDefinitionInterface) {
-            if ($context !== $this->callingByDefinition) {
-                unset($this->flippedContainerIdExclude);
-            }
+        $newCallingDefinition = $context instanceof DiTaggedObjectDefinitionInterface ? $context : null;
 
-            $this->callingByDefinition = $context;
+        if ($newCallingDefinition !== $this->callingByDefinition) {
+            unset($this->flippedContainerIdExclude);
+            $this->callingByDefinition = $newCallingDefinition;
         }
 
         if (!isset($this->flippedContainerIdExclude)) {
@@ -180,8 +185,8 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
      */
     private function prioritizationListItems(iterable $definitions, SourceParametersMutableInterface $params): Generator
     {
-        /** @var list<TaggedAsItem> $TaggedAsItemCollection */
-        $TaggedAsItemCollection = [];
+        /** @var list<TaggedAsItem> $taggedAsItemCollection */
+        $taggedAsItemCollection = [];
         $index = 0;
 
         $priorityDefaultMethod = $this->defaultMethodsResolver->getPriorityDefaultMethod($params);
@@ -189,15 +194,15 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
         foreach ($definitions as $entryId => $definition) {
             $context = new TagMetadataResolver($params, $priorityDefaultMethod, $entryId);
             $priority = $definition->getTagPriority($this->tag, $context);
-            $TaggedAsItemCollection[] = new TaggedAsItem($priority, $index++, $entryId);
+            $taggedAsItemCollection[] = new TaggedAsItem($priority, $index++, $entryId);
         }
 
         usort(
-            $TaggedAsItemCollection,
+            $taggedAsItemCollection,
             static fn (TaggedAsItem $a, TaggedAsItem $b) => $b->priority <=> $a->priority
         );
 
-        yield from $TaggedAsItemCollection;
+        yield from $taggedAsItemCollection;
     }
 
     /**
@@ -209,8 +214,8 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
      */
     private function prioritizationCollectionItems(iterable $definitions, SourceParametersMutableInterface $params): Generator
     {
-        /** @var list<TaggedAsItem> $TaggedAsItemCollection */
-        $TaggedAsItemCollection = [];
+        /** @var list<TaggedAsItem> $taggedAsItemCollection */
+        $taggedAsItemCollection = [];
         $priorityDefaultMethod = $this->defaultMethodsResolver->getPriorityDefaultMethod($params);
         $keyDefaultMethod = $this->defaultMethodsResolver->getKeyDefaultMethod($params);
 
@@ -223,7 +228,7 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
                     ? $this->getKeyFromDefaultMethod($context, $definition, $keyDefaultMethod)
                     : $entryId;
 
-                $TaggedAsItemCollection[] = new TaggedAsItem($priority, $collectionKey, $entryId);
+                $taggedAsItemCollection[] = new TaggedAsItem($priority, $collectionKey, $entryId);
             }
         } else {
             $this->keyValid ??= '' !== trim($this->key)
@@ -240,19 +245,19 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
                     $keyDefaultMethod,
                 );
 
-                $TaggedAsItemCollection[] = new TaggedAsItem($priority, $collectionKey, $entryId);
+                $taggedAsItemCollection[] = new TaggedAsItem($priority, $collectionKey, $entryId);
             }
         }
 
         usort(
-            $TaggedAsItemCollection,
+            $taggedAsItemCollection,
             static fn (TaggedAsItem $a, TaggedAsItem $b) => $b->priority <=> $a->priority
         );
 
         /** @var null|array<non-empty-string, true> $tmpComputedCollectionKeys */
         $tmpComputedCollectionKeys = null;
 
-        foreach ($TaggedAsItemCollection as $taggedAsItem) {
+        foreach ($taggedAsItemCollection as $taggedAsItem) {
             if (isset($tmpComputedCollectionKeys[$taggedAsItem->collectionKey])) {
                 continue;
             }
@@ -306,11 +311,11 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
         }
 
         if (!($taggedAs instanceof DiTaggedObjectDefinitionInterface)
-            || !str_starts_with($key, 'self::')) {
+            || !str_starts_with($key, self::SELF_METHOD_PREFIX)) {
             return $key;
         }
 
-        $callable = $taggedAs->getDefinitionIdentifier().substr($key, strlen('self'));
+        $callable = [$taggedAs->getDefinitionIdentifier(), substr($key, self::SELF_METHOD_PREFIX_LENGTH)];
         $callableName = '';
 
         if (!is_callable($callable, callable_name: $callableName)) {
