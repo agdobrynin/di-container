@@ -13,7 +13,7 @@ final class DiRuntime
     use ResetterTrait;
 
     /**
-     * @param class-string|string                                   $containerIdentifier
+     * @param class-string|string                                   $containerIdentifier container identifier or FQCN
      * @param null|list<Tag>|Tag                                    $tags                tags bound to the current `DiRuntime` attribute
      * @param callable(object $object): void|false|non-empty-string $resetter            provides a reset mechanism for an object obtained via the container's `get()` method
      */

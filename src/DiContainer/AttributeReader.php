@@ -186,9 +186,7 @@ final class AttributeReader
 
             $priorityAttr = $method->getAttributes(SetupPriority::class)[0] ?? null;
 
-            $priority = null !== $priorityAttr
-                ? ($priorityAttr->newInstance())->priority
-                : null;
+            $priority = $priorityAttr?->newInstance()->priority;
 
             $setups[] = [$priority, $methodSetups];
         }

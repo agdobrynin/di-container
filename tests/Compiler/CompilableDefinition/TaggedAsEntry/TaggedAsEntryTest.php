@@ -23,7 +23,7 @@ class TaggedAsEntryTest extends TestCase
     private DiDefinitionTaggedAsInterface $mockDefinition;
     private DiContainerDefinitionsInterface $mockContainer;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         $this->mockContainer = $this->createMock(DiContainerDefinitionsInterface::class);
         $this->mockDefinition = $this->createMock(DiDefinitionTaggedAsInterface::class);
@@ -32,7 +32,7 @@ class TaggedAsEntryTest extends TestCase
         ;
     }
 
-    public function tearDown(): void
+    protected function tearDown(): void
     {
         unset($this->mockDefinition, $this->mockContainer);
     }

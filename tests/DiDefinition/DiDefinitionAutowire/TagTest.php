@@ -12,12 +12,19 @@ use Kaspi\DiContainer\DiContainerConfig;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionGet;
 use Kaspi\DiContainer\DTO\AutowirePriorityBoundConfiguration;
+use Kaspi\DiContainer\DTO\TagMetadataResolver;
+use Kaspi\DiContainer\Exception\DiDefinitions\TagsException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
+use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
+use Kaspi\DiContainer\Parameters\AbstractSourceParameters;
+use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
 use Kaspi\DiContainer\Traits\SetupAttributeTrait;
 use Kaspi\DiContainer\Traits\TagsTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use stdClass;
@@ -26,11 +33,8 @@ use Tests\DiDefinition\DiDefinitionAutowire\Fixtures\FooMultiConfigSetup;
 use Tests\DiDefinition\DiDefinitionAutowire\Fixtures\TaggedClassBindTagOne;
 use Tests\DiDefinition\DiDefinitionAutowire\Fixtures\TaggedClassBindTagTwo;
 use Tests\DiDefinition\DiDefinitionAutowire\Fixtures\TaggedClassBindTagTwoDefault;
-use Tests\DiDefinition\DiDefinitionAutowire\Fixtures\TagWrongPriorityMethod\Bar;
-use Tests\DiDefinition\DiDefinitionAutowire\Fixtures\TagWrongPriorityMethod\Foo;
 
 use function array_keys;
-use function preg_quote;
 
 /**
  * @internal
@@ -43,11 +47,21 @@ use function preg_quote;
 #[CoversClass(DiDefinitionGet::class)]
 #[CoversClass(TagsTrait::class)]
 #[CoversClass(SetupAttributeTrait::class)]
+#[CoversClass(ExceptionValueFormatter::class)]
+#[CoversClass(TagsException::class)]
+#[CoversClass(Helper::class)]
+#[UsesClass(TagMetadataResolver::class)]
+#[UsesClass(AbstractSourceParameters::class)]
+#[UsesClass(ImmediateSourceParameters::class)]
 class TagTest extends TestCase
 {
     public function testTagsByBindTag(): void
     {
+        $params = new ImmediateSourceParameters();
+
         $mockContainer = $this->createMock(DiContainerInterface::class);
+        $mockContainer->method('parameters')->willReturn($params);
+
         $def = (new DiDefinitionAutowire(TaggedClassBindTagOne::class))
             ->bindTag('tags.handler-one', ['priority.method' => 'getTaggedPriority'])
             ->bindTag('tags.handler-two', ['exclude.compile' => true], priority: 1000)
@@ -57,22 +71,23 @@ class TagTest extends TestCase
 
         $this->assertEquals(
             [
-                'tags.handler-one' => ['priority.method' => 'getTaggedPriority'],
+                'tags.handler-one' => ['priority' => null, 'priority.method' => 'getTaggedPriority'],
                 'tags.handler-two' => ['priority' => 1000, 'exclude.compile' => true],
-                'tags.handler-three' => [],
+                'tags.handler-three' => ['priority' => null],
             ],
             $def->getTags()
         );
 
         $this->assertTrue($def->hasTag('tags.handler-one'));
-        $this->assertEquals(['priority.method' => 'getTaggedPriority'], $def->getTag('tags.handler-one'));
-        $this->assertEquals(1000, $def->geTagPriority('tags.handler-one'));
+        $this->assertEquals(['priority' => null, 'priority.method' => 'getTaggedPriority'], $def->getTag('tags.handler-one'));
+        $this->assertEquals(1000, $def->getTagPriority('tags.handler-one'));
 
         $this->assertTrue($def->hasTag('tags.handler-two'));
         $this->assertEquals(['priority' => 1000, 'exclude.compile' => true], $def->getTag('tags.handler-two'));
-        $this->assertEquals(1000, $def->geTagPriority('tags.handler-two'));
+        $this->assertEquals(1000, $def->getTagPriority('tags.handler-two'));
 
-        $this->assertEquals(1000, $def->geTagPriority('tags.handler-three', ['priority.default_method' => 'getTaggedPriority']));
+        $context = new TagMetadataResolver($params, 'getTaggedPriority', TaggedClassBindTagOne::class);
+        $this->assertEquals(1000, $def->getTagPriority('tags.handler-three', $context));
     }
 
     public function testTagsByPhpAttribute(): void
@@ -86,9 +101,9 @@ class TagTest extends TestCase
         $def->setContainer($mockContainer);
 
         $this->assertTrue($def->hasTag('tags.handlers.magic'));
-        $this->assertEquals([], $def->getTag('tags.handlers.magic'));
-        $this->assertNull($def->geTagPriority('tags.handlers.magic'));
-        $this->assertEquals(['tags.handlers.magic' => []], $def->getTags());
+        $this->assertEquals(['priority' => null, 'priority.method' => null], $def->getTag('tags.handlers.magic'));
+        $this->assertNull($def->getTagPriority('tags.handlers.magic'));
+        $this->assertEquals(['tags.handlers.magic' => ['priority' => null, 'priority.method' => null]], $def->getTags());
     }
 
     public function testTagsOverrideTagByPhpAttribute(): void
@@ -104,9 +119,9 @@ class TagTest extends TestCase
         $def->setContainer($mockContainer);
 
         $this->assertTrue($def->hasTag('tags.handlers.magic'));
-        $this->assertEquals([], $def->getTag('tags.handlers.magic'));
-        $this->assertEquals(0, $def->geTagPriority('tags.handlers.magic'));
-        $this->assertEquals(['tags.handlers.magic' => []], $def->getTags());
+        $this->assertEquals(['priority' => null, 'priority.method' => null], $def->getTag('tags.handlers.magic'));
+        $this->assertEquals(0, $def->getTagPriority('tags.handlers.magic'));
+        $this->assertEquals(['tags.handlers.magic' => ['priority' => null, 'priority.method' => null]], $def->getTags());
     }
 
     public function testTagsByPhpAttributes(): void
@@ -122,22 +137,22 @@ class TagTest extends TestCase
         $def->setContainer($mockContainer);
 
         $this->assertTrue($def->hasTag('tags.security'));
-        $this->assertEquals([], $def->getTag('tags.security'));
-        $this->assertNull($def->geTagPriority('tags.security'));
+        $this->assertEquals(['priority' => null], $def->getTag('tags.security'));
+        $this->assertNull($def->getTagPriority('tags.security'));
 
         $this->assertTrue($def->hasTag('tags.handlers.one'));
-        $this->assertEquals(['priority' => 100, 'validated' => true], $def->getTag('tags.handlers.one'));
-        $this->assertEquals(100, $def->geTagPriority('tags.handlers.one'));
+        $this->assertEquals(['priority' => 100, 'priority.method' => null, 'validated' => true], $def->getTag('tags.handlers.one'));
+        $this->assertEquals(100, $def->getTagPriority('tags.handlers.one'));
 
         $this->assertTrue($def->hasTag('tags.validator.two'));
-        $this->assertEquals(['login' => 'required|min:5'], $def->getTag('tags.validator.two'));
-        $this->assertEquals(0, $def->geTagPriority('tags.validator.two'));
+        $this->assertEquals(['priority' => null, 'priority.method' => null, 'login' => 'required|min:5'], $def->getTag('tags.validator.two'));
+        $this->assertEquals(0, $def->getTagPriority('tags.validator.two'));
 
         $this->assertEquals(
             [
-                'tags.security' => [],
-                'tags.handlers.one' => ['priority' => 100, 'validated' => true],
-                'tags.validator.two' => ['login' => 'required|min:5'],
+                'tags.security' => ['priority' => null],
+                'tags.handlers.one' => ['priority' => 100, 'priority.method' => null, 'validated' => true],
+                'tags.validator.two' => ['priority' => null, 'priority.method' => null, 'login' => 'required|min:5'],
             ],
             $def->getTags()
         );
@@ -171,7 +186,7 @@ class TagTest extends TestCase
             ->setContainer($mockContainer)
         ;
 
-        $def->geTagPriority('tags.handler-one');
+        $def->getTagPriority('tags.handler-one');
     }
 
     public static function dataProviderPriorityTagMethodWrongType(): Generator
@@ -181,38 +196,11 @@ class TagTest extends TestCase
         yield 'string with spaces' => ['   '];
     }
 
-    #[DataProvider('dataProviderPriorityMethodByPhpAttributeWithWrongType')]
-    public function testGetPriorityMethodByPhpAttributeWithWrongType(string $class, string $tagName): void
-    {
-        $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessageMatches('/^Cannot get priority for tag name "'.preg_quote($tagName).'" on class '.preg_quote($class).'.+Priority method must be present none-empty string/');
-
-        $container = $this->createMock(DiContainerInterface::class);
-        $container->method('getConfig')->willReturn(
-            new DiContainerConfig(
-                useAttribute: true,
-            )
-        );
-
-        $def = (new DiDefinitionAutowire($class))
-            ->setContainer($container)
-        ;
-
-        $def->geTagPriority($tagName);
-    }
-
-    public static function dataProviderPriorityMethodByPhpAttributeWithWrongType(): Generator
-    {
-        yield 'provide by parameter $priorityMethod' => [Bar::class, 'tags.baz'];
-
-        yield 'provide bt parameter $options with key "priority.method"' => [Foo::class, 'tags.baz'];
-    }
-
     #[DataProvider('dataProviderPriorityTagMethodByOptionsWrongType')]
-    public function testGetPriorityByPriorityTagMethodByOptionsWrongType(array $options): void
+    public function testGetPriorityByPriorityTagMethodByOptionsWrongType(array $options, string $gotType): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('Priority method must be present none-empty string.');
+        $this->expectExceptionMessage('the value for the priority method must be a valid PHP method name, got '.$gotType.'. The value for the priority method was passed via the "priority.method" key in the $options parameter of "bindTag()".');
 
         $mockContainer = $this->createMock(DiContainerInterface::class);
         $def = (new DiDefinitionAutowire(TaggedClassBindTagOne::class))
@@ -220,31 +208,33 @@ class TagTest extends TestCase
             ->setContainer($mockContainer)
         ;
 
-        $def->geTagPriority('tags.handler-one');
+        $def->getTagPriority('tags.handler-one');
     }
 
     public static function dataProviderPriorityTagMethodByOptionsWrongType(): Generator
     {
-        yield 'empty string' => [['priority.method' => '']];
+        yield 'array' => [['priority.method' => ['method']], '[\'method\']'];
 
-        yield 'string with spaces' => [['priority.method' => '   ']];
+        yield 'boolean' => [['priority.method' => true], 'true'];
 
-        yield 'array' => [['priority.method' => ['method']]];
-
-        yield 'boolean' => [['priority.method' => true]];
-
-        yield 'stdClass' => [['priority.method' => new stdClass()]];
+        yield 'stdClass' => [['priority.method' => new stdClass()], 'object(\stdClass)'];
     }
 
     public function testGetPriorityByDefaultPriorityTagMethodSuccess(): void
     {
+        $parameters = new ImmediateSourceParameters();
+
         $mockContainer = $this->createMock(DiContainerInterface::class);
+        $mockContainer->method('parameters')->willReturn($parameters);
+
         $def = (new DiDefinitionAutowire(TaggedClassBindTagOne::class))
             ->bindTag('tags.handler-one')
             ->setContainer($mockContainer)
         ;
 
-        $this->assertEquals(1000, $def->geTagPriority('tags.handler-one', ['priority.default_method' => 'getTaggedPriority']));
+        $context = new TagMetadataResolver($parameters, 'getTaggedPriority', TaggedClassBindTagOne::class);
+
+        $this->assertEquals(1000, $def->getTagPriority('tags.handler-one', $context));
     }
 
     public function testGetPriorityByDefaultPriorityTagMethodFailIsRequiredFalse(): void
@@ -255,7 +245,7 @@ class TagTest extends TestCase
             ->setContainer($mockContainer)
         ;
 
-        $this->assertNull($def->geTagPriority('tags.handler-one', ['priority.default_method' => 'getTaggedPriorityNonExist']));
+        $this->assertNull($def->getTagPriority('tags.handler-one', ['priority.default_method' => 'getTaggedPriorityNonExist']));
     }
 
     #[DataProvider('dataProviderWrongReturnType')]
@@ -269,7 +259,7 @@ class TagTest extends TestCase
             ->setContainer($mockContainer)
         ;
 
-        $def->geTagPriority('tags.handler-one');
+        $def->getTagPriority('tags.handler-one');
     }
 
     public static function dataProviderWrongReturnType(): Generator

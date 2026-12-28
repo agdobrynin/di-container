@@ -47,7 +47,7 @@ class ParameterEntryTest extends TestCase
     public function testWithoutName(): void
     {
         $this->expectException(DefinitionCompileExceptionInterface::class);
-        $this->expectExceptionMessage('Cannot compile container parameter definition. Parameter name must be non-empty string');
+        $this->expectExceptionMessage('Cannot compile container parameter definition. The parameter name must be a non-empty string.');
 
         $parameter = $this->createMock(DiDefinitionParameterInterface::class);
         $parameter->method('getDefinition')->willReturn('');
@@ -60,7 +60,7 @@ class ParameterEntryTest extends TestCase
     public function testWithoutNameAndContext(): void
     {
         $this->expectException(DefinitionCompileExceptionInterface::class);
-        $this->expectExceptionMessage('Cannot compile container parameter definition. Parameter name must be non-empty string');
+        $this->expectExceptionMessage('Cannot compile container parameter definition. The parameter name must be a non-empty string.');
 
         $parameter = $this->createMock(DiDefinitionParameterInterface::class);
         $parameter->method('getDefinition')->willReturn('');
@@ -79,7 +79,7 @@ class ParameterEntryTest extends TestCase
         ?string $context,
     ): void {
         $this->expectException(DefinitionCompileExceptionInterface::class);
-        $this->expectExceptionMessage('An error occurred when receiving the value of the container parameter "foo"');
+        $this->expectExceptionMessage('An error occurred while retrieving the value of the container parameter "foo".');
 
         $sourceParams = $this->createMock(SourceParametersMutableInterface::class);
         $sourceParams->method('get')

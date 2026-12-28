@@ -49,14 +49,15 @@ class ObjectEntryTest extends TestCase
     private DiContainerDefinitionsInterface $mockDiContainerDefinitions;
     private DiDefinitionTransformerInterface $mockTransformer;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         $this->mockDefinition = $this->createMock(DiDefinitionAutowireInterface::class);
+        $this->mockDefinition->method('getIdentifier')->willReturn(Foo::class);
         $this->mockDiContainerDefinitions = $this->createMock(DiContainerDefinitionsInterface::class);
         $this->mockTransformer = $this->createMock(DiDefinitionTransformerInterface::class);
     }
 
-    public function tearDown(): void
+    protected function tearDown(): void
     {
         unset($this->mockDefinition, $this->mockDiContainerDefinitions, $this->mockTransformer);
     }
@@ -398,7 +399,7 @@ class ObjectEntryTest extends TestCase
     public function testCompileLazyObjectForPhp83OrLess(): void
     {
         $this->expectException(DefinitionCompileExceptionInterface::class);
-        $this->expectExceptionMessage('Lazy object require PHP 8.4 or higher');
+        $this->expectExceptionMessage('Lazy objects require PHP 8.4 or higher');
 
         $this->mockDefinition->method('isLazy')
             ->willReturn(true)

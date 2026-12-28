@@ -167,6 +167,11 @@ We welcome contributions from the community toward improving the project.
 
 ### Bug Reports
 
+> [!IMPORTANT]
+> If you have discovered a security-related issue, please do not create a GitHub issue; instead, send an email to agdobrynin@gmail.com
+>
+
+#### Create report
 Create a [new bug report](https://github.com/agdobrynin/di-container/issues/new?title=Bug&labels=bug&body=1.%20Operation%20system%3A%0A2.%20PHP%20version%3A%20%0A3.%20kaspi%2Fdi-container%20version%3A%20%0A%0A---%0A%0A**Steps%20to%20reproduce%20the%20error%3A**%20%0A%0A) with description:
 1. PHP version
 2. Kaspi/di-container version
@@ -223,17 +228,38 @@ composer stat
 ```
 
 ### Code style
-To bring the code into compliance with standards, we use **php-cs-fixer**, which is declared in the composer dev dependency:
 
+[PHP CS Fixer](https://packagist.org/packages/friendsofphp/php-cs-fixer) - a tool to automatically fix PHP code style.
+
+Run for checking purposes only:
 ```sh
-composer fixer
+composer cs
 ``` 
+
+Run to fixing:
+```sh
+composer cs-fix
+```
+
+### Rector
+[Rector](https://packagist.org/packages/rector/rector) instantly upgrades and refactors the PHP code.
+
+Run in check-only mode:
+```sh
+composer rector
+``` 
+
+Run to apply fixes:
+```sh
+composer rector-fix
+```
 
 ### Run all stages of code verification
 
-- Fix code-style
-- Run stat analyzer
-- Run tests
+- Run **PHP CS Fixer**
+- Run **PHPStan**
+- Run **Tests**
+- Run **Rector**
 
 ```sh
 composer review
@@ -289,7 +315,7 @@ docker-compose run --rm --remove-orphans php vendor/bin/phpunit
 ```
 </details>
 
-#### PHPStan static code analysis
+#### PHPStan static code analysis in Docker
 
 ```sh
 make stat
@@ -302,11 +328,64 @@ docker-compose run --rm --remove-orphans php vendor/bin/phpstan
 ```
 </details>
 
-#### Run all stages of code verification
+#### PHP CS Fixer in Docker
+
+Run for checking purposes only:
+```sh
+make cs
+```
+Run to fixing:
+```sh
+make cs-fix
+```
+
+<details>
+
+<summary>Without the `make` command</summary>
+
+Run for checking purposes only:
+```sh
+docker-compose run --rm --remove-orphans php vendor/bin/php-cs-fixer check --diff
+```
+Run to fixing:
+```sh
+docker-compose run --rm --remove-orphans php vendor/bin/php-cs-fixer fix
+```
+</details>
+
+
+#### Rector – automated refactoring and updates of PHP code in Docker
+
+Run in check-only mode:
+```sh
+make rector
+```
+Run to apply fixes:
+```sh
+make rector-fix
+```
+
+<details>
+<summary>Without the `make` command</summary>
+
+Run Rector in check-only mode:
+
+```sh
+docker-compose run --rm --remove-orphans php vendor/bin/rector process --dry-run
+```
+Run Rector to apply fixes:
+```sh
+docker-compose run --rm --remove-orphans php vendor/bin/rector process
+```
+</details>
+
+
+#### Run all stages of code verification in Docker
 
 - Fix code-style
 - Run stat analyzer
 - Run tests
+- Run "Rector"
 
 ```sh
 make review
@@ -325,7 +404,9 @@ You can work within a shell in a Docker container:
 ```sh
 make sh
 ```
+
 <details>
+
 <summary>Without the `make` command</summary>
 
 ```sh
