@@ -28,6 +28,7 @@ title: Атрибут Tag
 - `$priorityMethod` – «метод приоритета».
 
 > [!TIP]
-> Более подробное описание в разделе [«Работа с тегами в контейнере»](../tags/index.md).
+> - Раздел документации: [описание работы с тегами](/documentation/tags/index.md).
+> - Раздел документации: [метаданные тега](/documentation/tags/tag-metadata.md).
 
 <!--@include: ../_include/term_notes.md-->

@@ -17,4 +17,5 @@ Parameters:
 - `$priority` – the priority of the tag.
 
 > [!TIP]
-> For more details, see the [guide on working with tags](/en/documentation/tags/index.md).
+> - Documentation section: [description of working with tags](/en/documentation/tags/index.md).
+> - Documentation section: [tag metadata](/en/documentation/tags/tag-metadata.md).

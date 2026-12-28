@@ -28,6 +28,7 @@ Parameters:
 - `$priorityMethod` – the "priority method."
 
 > [!TIP]
-> A more detailed description can be found in the section [Tags](../tags/index.md).
+> - Documentation section: [description of working with tags](/en/documentation/tags/index.md).
+> - Documentation section: [tag metadata](/en/documentation/tags/tag-metadata.md).
 
 <!--@include: ../_include/term_notes.md-->
