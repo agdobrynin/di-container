@@ -19,7 +19,6 @@ use Kaspi\DiContainer\Interfaces\Exceptions\ParameterExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
 use Kaspi\DiContainer\Interfaces\SourceParametersMutableInterface;
 use Throwable;
-use UnexpectedValueException;
 
 use function array_key_exists;
 use function is_callable;
@@ -113,22 +112,21 @@ trait TagsOnObjectDefinitionTrait
         $metadataSrc = $this->getTag($name) ?? [];
 
         if (isset($metadataSrc[TAG_PRIORITY_METHOD])) {
-            $priorityMethodSrc = $metadataSrc[TAG_PRIORITY_METHOD];
             $entryId = $context instanceof TagMetadataResolver
                 ? $context->entryId
                 : null;
 
+            $priorityMethodSrc = $metadataSrc[TAG_PRIORITY_METHOD];
+
             if ($context instanceof TagMetadataResolver) {
                 try {
-                    $metadata = $context->parameters->resolveValue($metadataSrc);
+                    $priorityMethod = $context->parameters->resolveValue($priorityMethodSrc);
                 } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
                     throw TagsException::metadataIsInvalid($name, $context, $e);
                 }
             } else {
-                $metadata = $metadataSrc;
+                $priorityMethod = $priorityMethodSrc;
             }
-
-            $priorityMethod = $metadata[TAG_PRIORITY_METHOD];
 
             if (!Helper::isValidMethodName($priorityMethod)) {
                 // Where is the value for the priority method set? A variable required for the exception message.
@@ -157,13 +155,17 @@ trait TagsOnObjectDefinitionTrait
                 );
             }
 
-            try {
-                return $this->getPriorityFromMethod($callableName, $name, $metadata);
-            } catch (UnexpectedValueException $e) {
-                throw TagsException::invalidReturnType($name, 'the priority method', $entryId, $e);
-            } catch (Throwable $e) {
-                throw TagsException::invokeMethod($name, 'the priority method', $callableName, $entryId, $e);
+            if ($context instanceof TagMetadataResolver) {
+                try {
+                    $metadata = $context->parameters->resolveValue($metadataSrc);
+                } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
+                    throw TagsException::metadataIsInvalid($name, $context, $e);
+                }
+            } else {
+                $metadata = $metadataSrc;
             }
+
+            return $this->getPriorityFromMethod($callableName, $name, $metadata, 'the priority method', $entryId);
         }
 
         $callableName = '';
@@ -181,19 +183,7 @@ trait TagsOnObjectDefinitionTrait
             throw TagsException::metadataIsInvalid($name, $context, $e);
         }
 
-        try {
-            return $this->getPriorityFromMethod($callableName, $name, $metadata);
-        } catch (UnexpectedValueException $e) {
-            throw TagsException::invalidReturnType($name, 'the default priority method', $context->entryId, $e);
-        } catch (Throwable $e) {
-            throw TagsException::invokeMethod(
-                $name,
-                'the default priority method',
-                $callableName,
-                $context->entryId,
-                $e,
-            );
-        }
+        return $this->getPriorityFromMethod($callableName, $name, $metadata, 'the default priority method', $context->entryId);
     }
 
     public function getTagsByAttribute(): array
@@ -246,25 +236,36 @@ trait TagsOnObjectDefinitionTrait
      * @param callable-string          $callable
      * @param non-empty-string         $tag
      * @param ArraySourceParameterType $metadata
+     * @param non-empty-string         $humanReadableMethodName
+     * @param null|non-empty-string    $entryId
      *
      * @return null|int|non-empty-string
      *
-     * @throws UnexpectedValueException
+     * @throws DiDefinitionExceptionInterface
      */
-    private function getPriorityFromMethod(callable $callable, string $tag, array $metadata): int|string|null
-    {
-        $priority = $callable($tag, $metadata);
+    private function getPriorityFromMethod(
+        callable $callable,
+        string $tag,
+        array $metadata,
+        string $humanReadableMethodName,
+        ?string $entryId
+    ): int|string|null {
+        try {
+            $priority = $callable($tag, $metadata);
+        } catch (Throwable $e) {
+            throw TagsException::invokeMethod($tag, $humanReadableMethodName, $callable, $entryId, $e);
+        }
 
         if (is_int($priority) || null === $priority || (is_string($priority) && '' !== $priority)) {
             return $priority;
         }
 
-        throw new UnexpectedValueException(
-            sprintf(
-                '"%s()" must return a non-empty string, an integer, or null, %s returned.',
-                $callable,
-                ExceptionValueFormatter::formatValue($priority)
-            )
+        $reason = sprintf(
+            '"%s()" must return a non-empty string, an integer, or null, %s returned.',
+            $callable,
+            ExceptionValueFormatter::formatValue($priority)
         );
+
+        throw TagsException::invalidReturnType($tag, $humanReadableMethodName, $entryId, $reason);
     }
 }

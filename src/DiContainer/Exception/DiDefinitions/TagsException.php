@@ -14,8 +14,8 @@ use Throwable;
 use UnexpectedValueException;
 
 use function is_string;
-use function lcfirst;
 use function sprintf;
+use function str_replace;
 use function ucfirst;
 
 use const Kaspi\DiContainer\TAG_PRIORITY_METHOD;
@@ -135,9 +135,9 @@ final class TagsException extends DiDefinitionException
         if (null === $entryId) {
             return new self(
                 sprintf(
-                    'The priority method must exist and be public and static for tag "%s", got "%s()". %s.',
+                    'The priority method must exist and be public and static for tag "%s", got callable %s. %s.',
                     $tag,
-                    $callableName,
+                    str_replace('\\\\', '\\', ExceptionValueFormatter::formatString($callableName)),
                     self::wherePriorityMethodDefined($viaAttribute),
                 )
             );
@@ -146,10 +146,10 @@ final class TagsException extends DiDefinitionException
         return new self(
             sprintf(
                 'The container entry with identifier "%s" and tag "%s" has an invalid priority method: '
-                .'method must exist and be public and static, got "%s()". %s.',
+                .'method must exist and be public and static, got callable %s. %s.',
                 $entryId,
                 $tag,
-                $callableName,
+                str_replace('\\\\', '\\', ExceptionValueFormatter::formatString($callableName)),
                 self::wherePriorityMethodDefined($viaAttribute),
             )
         );
@@ -190,19 +190,16 @@ final class TagsException extends DiDefinitionException
         string $tag,
         string $humanReadableMethodName,
         ?string $entryId,
-        UnexpectedValueException $e
+        string $reason,
     ): self {
-        $exceptionMessage = lcfirst($e->getMessage());
-
         if (null === $entryId) {
             return new self(
                 sprintf(
                     '%s returned an unexpected value for tag "%s": %s',
                     ucfirst($humanReadableMethodName),
                     $tag,
-                    $exceptionMessage,
+                    $reason,
                 ),
-                previous: $e,
             );
         }
 
@@ -212,9 +209,8 @@ final class TagsException extends DiDefinitionException
                 ucfirst($humanReadableMethodName),
                 $entryId,
                 $tag,
-                $exceptionMessage,
-            ),
-            previous: $e,
+                $reason,
+            )
         );
     }
 
