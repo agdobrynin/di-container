@@ -96,7 +96,7 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
                 $entryId,
                 $tag,
                 $metadataName,
-                ExceptionValueFormatter::formatString($callableName, '\\'),
+                ExceptionValueFormatter::formatString($callableName, 100, '\\'),
                 $placeHolderMessage,
                 $metadataValue,
             ),
