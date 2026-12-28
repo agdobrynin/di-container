@@ -22,7 +22,6 @@ use Kaspi\DiContainer\Interfaces\ResetInterface;
 use Kaspi\DiContainer\Interfaces\SourceParametersMutableInterface;
 use Kaspi\DiContainer\LazyDefinitionIterator;
 use Throwable;
-use UnexpectedValueException;
 
 use function array_flip;
 use function array_map;
@@ -31,16 +30,24 @@ use function is_callable;
 use function is_string;
 use function sprintf;
 use function str_starts_with;
-use function strlen;
 use function substr;
 use function trim;
 use function usort;
 
 /**
  * @phpstan-import-type ArraySourceParameterType from SourceParametersMutableInterface
+ *
+ * @phpstan-type DefinitionCollection iterable<non-empty-string, DiTaggedDefinitionInterface|DiTaggedObjectDefinitionInterface>
  */
 final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDefinitionNoArgumentsInterface, ResetInterface
 {
+    /**
+     * Method name prefix used to resolve the collection item identifier.
+     */
+    private const SELF_METHOD_PREFIX = 'self::';
+
+    private const SELF_METHOD_PREFIX_LENGTH = 6;
+
     /**
      * @var non-empty-string
      */
@@ -49,7 +56,7 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
     private readonly bool $isUseKeys;
 
     /**
-     * @var array<non-empty-string, int>|false
+     * @var false|non-empty-array<non-empty-string, int>
      */
     private array|false $flippedContainerIdExclude;
 
@@ -98,12 +105,17 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
 
     public function exposeContainerIdentifiers(DiContainerInterface $container, mixed $context = null): iterable
     {
-        if ($context instanceof DiTaggedObjectDefinitionInterface) {
-            if ($context !== $this->callingByDefinition) {
-                unset($this->flippedContainerIdExclude);
-            }
+        $taggedDefinitions = $container->findTaggedDefinitions($this->tag);
 
-            $this->callingByDefinition = $context;
+        if ([] === $taggedDefinitions || ($taggedDefinitions instanceof Generator && !$taggedDefinitions->valid())) {
+            return [];
+        }
+
+        $newCallingDefinition = $context instanceof DiTaggedObjectDefinitionInterface ? $context : null;
+
+        if ($newCallingDefinition !== $this->callingByDefinition) {
+            unset($this->flippedContainerIdExclude);
+            $this->callingByDefinition = $newCallingDefinition;
         }
 
         if (!isset($this->flippedContainerIdExclude)) {
@@ -129,11 +141,15 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
             }
         }
 
-        $definitions = $container->findTaggedDefinitions($this->tag);
-        $filteredDefinitions = $this->filterByExcludeAndPrioritizationItems($definitions, $container->parameters());
+        $definitions = false !== $this->flippedContainerIdExclude
+            ? self::filterExcludeIds($taggedDefinitions, $this->flippedContainerIdExclude)
+            : $taggedDefinitions;
 
-        /** @var TaggedAsItem $taggedAsItem */
-        foreach ($filteredDefinitions as $taggedAsItem) {
+        $taggedAsItems = $this->isUseKeys
+            ? $this->prioritizationCollectionItems($definitions, $container->parameters())
+            : $this->prioritizationListItems($definitions, $container->parameters());
+
+        foreach ($taggedAsItems as $taggedAsItem) {
             yield $taggedAsItem->collectionKey => $taggedAsItem->entryId;
         }
     }
@@ -145,61 +161,102 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
     }
 
     /**
-     * @param iterable<non-empty-string, DiTaggedDefinitionInterface|DiTaggedObjectDefinitionInterface> $definitions
+     * @param DefinitionCollection                   $definitions
+     * @param non-empty-array<non-empty-string, int> $flippedContainerIdExclude
+     *
+     * @return Generator<non-empty-string, DiTaggedDefinitionInterface|DiTaggedObjectDefinitionInterface>
+     */
+    private static function filterExcludeIds(iterable $definitions, array $flippedContainerIdExclude): Generator
+    {
+        foreach ($definitions as $entryId => $definition) {
+            if (!isset($flippedContainerIdExclude[$entryId])) {
+                yield $entryId => $definition;
+            }
+        }
+    }
+
+    /**
+     * @param DefinitionCollection $definitions
      *
      * @return Generator<TaggedAsItem>
      *
      * @throws DiDefinitionExceptionInterface
      */
-    private function filterByExcludeAndPrioritizationItems(
-        iterable $definitions,
-        SourceParametersMutableInterface $parameters
-    ): Generator {
-        if ($definitions instanceof Generator && !$definitions->valid()) {
-            return;
-        }
-
-        /** @var list<TaggedAsItem> $TaggedAsItemCollection */
-        $TaggedAsItemCollection = [];
+    private function prioritizationListItems(iterable $definitions, SourceParametersMutableInterface $params): Generator
+    {
+        /** @var list<TaggedAsItem> $taggedAsItemCollection */
+        $taggedAsItemCollection = [];
         $index = 0;
 
-        $priorityDefaultMethod = $this->defaultMethodsResolver->getPriorityDefaultMethod($parameters);
-        $keyDefaultMethod = $this->defaultMethodsResolver->getKeyDefaultMethod($parameters);
+        $priorityDefaultMethod = $this->defaultMethodsResolver->getPriorityDefaultMethod($params);
 
         foreach ($definitions as $entryId => $definition) {
-            if (isset($this->flippedContainerIdExclude[$entryId])) {
-                continue;
-            }
-
-            $context = new TagMetadataResolver($parameters, $priorityDefaultMethod, $entryId);
+            $context = new TagMetadataResolver($params, $priorityDefaultMethod, $entryId);
             $priority = $definition->getTagPriority($this->tag, $context);
-
-            $collectionKey = $this->isUseKeys
-                ? $this->getTagKeyFromTagOptionsOrFromClassMethod($entryId, $definition, $context, $keyDefaultMethod)
-                : $index++;
-
-            $TaggedAsItemCollection[] = new TaggedAsItem($priority, $collectionKey, $entryId);
-        }
-
-        if ([] === $TaggedAsItemCollection) {
-            return;
+            $taggedAsItemCollection[] = new TaggedAsItem($priority, $index++, $entryId);
         }
 
         usort(
-            $TaggedAsItemCollection,
+            $taggedAsItemCollection,
             static fn (TaggedAsItem $a, TaggedAsItem $b) => $b->priority <=> $a->priority
         );
 
-        if (!$this->isUseKeys) {
-            yield from $TaggedAsItemCollection;
+        yield from $taggedAsItemCollection;
+    }
 
-            return;
+    /**
+     * @param DefinitionCollection $definitions
+     *
+     * @return Generator<TaggedAsItem>
+     *
+     * @throws DiDefinitionExceptionInterface
+     */
+    private function prioritizationCollectionItems(iterable $definitions, SourceParametersMutableInterface $params): Generator
+    {
+        /** @var list<TaggedAsItem> $taggedAsItemCollection */
+        $taggedAsItemCollection = [];
+        $priorityDefaultMethod = $this->defaultMethodsResolver->getPriorityDefaultMethod($params);
+        $keyDefaultMethod = $this->defaultMethodsResolver->getKeyDefaultMethod($params);
+
+        if (null === $this->key) {
+            foreach ($definitions as $entryId => $definition) {
+                $context = new TagMetadataResolver($params, $priorityDefaultMethod, $entryId);
+                $priority = $definition->getTagPriority($this->tag, $context);
+
+                $collectionKey = $definition instanceof DiTaggedObjectDefinitionInterface && false !== $keyDefaultMethod
+                    ? $this->getKeyFromDefaultMethod($context, $definition, $keyDefaultMethod)
+                    : $entryId;
+
+                $taggedAsItemCollection[] = new TaggedAsItem($priority, $collectionKey, $entryId);
+            }
+        } else {
+            $this->keyValid ??= '' !== trim($this->key)
+                ? $this->key
+                : throw ExTaggedAs::paramKey($this->tag, $this->key);
+
+            foreach ($definitions as $entryId => $definition) {
+                $context = new TagMetadataResolver($params, $priorityDefaultMethod, $entryId);
+                $priority = $definition->getTagPriority($this->tag, $context);
+                $collectionKey = $this->getTagKeyFromMetadataOrFromClassMethod(
+                    $this->keyValid,
+                    $context,
+                    $definition,
+                    $keyDefaultMethod,
+                );
+
+                $taggedAsItemCollection[] = new TaggedAsItem($priority, $collectionKey, $entryId);
+            }
         }
+
+        usort(
+            $taggedAsItemCollection,
+            static fn (TaggedAsItem $a, TaggedAsItem $b) => $b->priority <=> $a->priority
+        );
 
         /** @var null|array<non-empty-string, true> $tmpComputedCollectionKeys */
         $tmpComputedCollectionKeys = null;
 
-        foreach ($TaggedAsItemCollection as $taggedAsItem) {
+        foreach ($taggedAsItemCollection as $taggedAsItem) {
             if (isset($tmpComputedCollectionKeys[$taggedAsItem->collectionKey])) {
                 continue;
             }
@@ -211,124 +268,124 @@ final class DiDefinitionTaggedAs implements DiDefinitionTaggedAsInterface, DiDef
     }
 
     /**
-     * @param non-empty-string       $entryId
+     * @param non-empty-string       $keyValid
      * @param false|non-empty-string $keyDefaultMethod
      *
      * @return non-empty-string
      *
      * @throws DiDefinitionExceptionInterface
      */
-    private function getTagKeyFromTagOptionsOrFromClassMethod(
-        string $entryId,
-        DiTaggedDefinitionInterface|DiTaggedObjectDefinitionInterface $taggedAs,
+    private function getTagKeyFromMetadataOrFromClassMethod(
+        string $keyValid,
         TagMetadataResolver $context,
+        DiTaggedDefinitionInterface|DiTaggedObjectDefinitionInterface $taggedAs,
         false|string $keyDefaultMethod,
     ): string {
-        if (null !== $this->key) {
-            if (!isset($this->keyValid)) {
-                $this->keyValid = '' !== trim($this->key)
-                    ? $this->key
-                    : throw ExTaggedAs::paramKey($entryId, $this->tag);
+        $metadataSrc = $taggedAs->getTag($this->tag) ?? [];
+
+        if (!isset($metadataSrc[$keyValid])) {
+            if (!($taggedAs instanceof DiTaggedObjectDefinitionInterface) || false === $keyDefaultMethod) {
+                return $context->entryId;
             }
 
-            $metadataSrc = $taggedAs->getTag($this->tag) ?? [];
-
-            if (isset($metadataSrc[$this->keyValid])) {
-                $keySrc = $metadataSrc[$this->keyValid];
-
-                if (!is_string($keySrc) || '' === $keySrc) {
-                    throw ExTaggedAs::keyInvalidType($entryId, $this->tag, $this->keyValid, $keySrc, null);
-                }
-
-                try {
-                    $metadata = $context->parameters->resolveValue($metadataSrc);
-                } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
-                    throw ExTaggedAs::invalidMetadata($entryId, $this->tag, $e);
-                }
-
-                $key = $metadata[$this->keyValid];
-
-                if (!is_string($key) || '' === $key) {
-                    throw ExTaggedAs::keyInvalidType($entryId, $this->tag, $this->keyValid, $key, $keySrc);
-                }
-
-                if (!($taggedAs instanceof DiTaggedObjectDefinitionInterface)
-                    || !str_starts_with($key, 'self::')) {
-                    return $key;
-                }
-
-                $callable = $taggedAs->getDefinitionIdentifier().substr($key, strlen('self'));
-                $callableName = '';
-
-                if (!is_callable($callable, callable_name: $callableName)) {
-                    $placeholder = $key !== $keySrc
-                        ? $keySrc
-                        : null;
-
-                    throw ExTaggedAs::keyMethodNotFound(
-                        $entryId,
-                        $this->tag,
-                        $this->keyValid,
-                        $key,
-                        $callableName,
-                        $placeholder,
-                    );
-                }
-
-                try {
-                    return $this->getTagKeyFromClassMethod($callableName, $metadata);
-                } catch (UnexpectedValueException $e) {
-                    throw ExTaggedAs::invalidReturnType($entryId, $this->tag, $e);
-                } catch (Throwable $e) {
-                    throw ExTaggedAs::invokeMethod($entryId, $this->tag, $callableName, 'the method', $e);
-                }
-            }
+            return $this->getKeyFromDefaultMethod($context, $taggedAs, $keyDefaultMethod);
         }
 
+        $keySrc = $metadataSrc[$keyValid];
+
+        if (!is_string($keySrc) || '' === $keySrc) {
+            throw ExTaggedAs::keyInvalidType($context->entryId, $this->tag, $keyValid, $keySrc, null);
+        }
+
+        try {
+            $key = $context->parameters->resolveValue($keySrc);
+        } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
+            throw ExTaggedAs::invalidMetadata($context->entryId, $this->tag, $e);
+        }
+
+        if (!is_string($key) || '' === $key) {
+            throw ExTaggedAs::keyInvalidType($context->entryId, $this->tag, $keyValid, $key, $keySrc);
+        }
+
+        if (!($taggedAs instanceof DiTaggedObjectDefinitionInterface)
+            || !str_starts_with($key, self::SELF_METHOD_PREFIX)) {
+            return $key;
+        }
+
+        $callable = [$taggedAs->getDefinitionIdentifier(), substr($key, self::SELF_METHOD_PREFIX_LENGTH)];
         $callableName = '';
 
-        if (false === $keyDefaultMethod
-            || !($taggedAs instanceof DiTaggedObjectDefinitionInterface)
-            || !is_callable([$taggedAs->getDefinitionIdentifier(), $keyDefaultMethod], callable_name: $callableName)
-        ) {
-            return $entryId;
+        if (!is_callable($callable, callable_name: $callableName)) {
+            $placeholder = $key !== $keySrc
+                ? $keySrc
+                : null;
+
+            throw ExTaggedAs::keyMethodNotFound($context->entryId, $this->tag, $keyValid, $key, $callableName, $placeholder);
+        }
+
+        try {
+            $metadata = $context->parameters->resolveValue($metadataSrc);
+        } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
+            throw ExTaggedAs::invalidMetadata($context->entryId, $this->tag, $e);
+        }
+
+        return $this->getTagKeyFromClassMethod($context->entryId, $callableName, $metadata, 'the method');
+    }
+
+    /**
+     * @param non-empty-string $keyDefaultMethod
+     *
+     * @return non-empty-string
+     *
+     * @throws DiDefinitionExceptionInterface
+     */
+    private function getKeyFromDefaultMethod(TagMetadataResolver $context, DiTaggedObjectDefinitionInterface $taggedAs, string $keyDefaultMethod): string
+    {
+        $callableName = '';
+
+        if (!is_callable([$taggedAs->getDefinitionIdentifier(), $keyDefaultMethod], callable_name: $callableName)) {
+            return $context->entryId;
         }
 
         try {
             $metadata = $context->parameters->resolveValue($taggedAs->getTag($this->tag) ?? []);
         } catch (ParameterExceptionInterface|ParameterNotFoundExceptionInterface $e) {
-            throw ExTaggedAs::invalidMetadata($entryId, $this->tag, $e);
+            throw ExTaggedAs::invalidMetadata($context->entryId, $this->tag, $e);
         }
 
-        try {
-            return $this->getTagKeyFromClassMethod($callableName, $metadata);
-        } catch (UnexpectedValueException $e) {
-            throw ExTaggedAs::invalidReturnType($entryId, $this->tag, $e);
-        } catch (Throwable $e) {
-            throw ExTaggedAs::invokeMethod($entryId, $this->tag, $callableName, 'the default method', $e);
-        }
+        return $this->getTagKeyFromClassMethod($context->entryId, $callableName, $metadata, 'the default method');
     }
 
     /**
+     * @param non-empty-string         $entryId
      * @param callable-string          $callable
      * @param ArraySourceParameterType $metadata
+     * @param non-empty-string         $humanReadableMethodName
      *
      * @return non-empty-string
      *
-     * @throws UnexpectedValueException
+     * @throws DiDefinitionExceptionInterface
      */
-    private function getTagKeyFromClassMethod(callable $callable, array $metadata): string
-    {
-        $itemIdentifier = $callable($this->tag, $metadata);
+    private function getTagKeyFromClassMethod(
+        string $entryId,
+        callable $callable,
+        array $metadata,
+        string $humanReadableMethodName
+    ): string {
+        try {
+            $itemIdentifier = $callable($this->tag, $metadata);
+        } catch (Throwable $e) {
+            throw ExTaggedAs::invokeMethod($entryId, $this->tag, $callable, $humanReadableMethodName, $e);
+        }
 
         if (!is_string($itemIdentifier) || '' === $itemIdentifier) {
-            throw new UnexpectedValueException(
-                sprintf(
-                    'The method "%s()" must return a non-empty string, %s returned.',
-                    $callable,
-                    ExceptionValueFormatter::formatValue($itemIdentifier),
-                )
+            $reason = sprintf(
+                'the method "%s()" must return a non-empty string, %s returned.',
+                $callable,
+                ExceptionValueFormatter::formatValue($itemIdentifier),
             );
+
+            throw ExTaggedAs::invalidReturnType($entryId, $this->tag, $reason);
         }
 
         return $itemIdentifier;

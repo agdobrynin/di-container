@@ -13,23 +13,22 @@ use Kaspi\DiContainer\Interfaces\Exceptions\ParameterNotFoundExceptionInterface;
 use Throwable;
 use UnexpectedValueException;
 
-use function lcfirst;
 use function sprintf;
 
 final class DiDefinitionTaggedAsException extends DiDefinitionException
 {
     use ExceptionTrait;
 
-    public static function paramKey(string $entryId, string $tag): self
+    public static function paramKey(string $tag, string $key): self
     {
         return new self(
             sprintf(
-                'The container entry with identifier "%s" and tag "%s" has invalid metadata: '
-                .'the value of the $key parameter must be a non-empty, non-whitespace string. '
-                .'The $key parameter may be defined via the helper function "\Kaspi\DiContainer\diTagged()" or the "%s" attribute '
-                .'and passed into the "%s" container definition.',
-                $entryId,
+                'The $key parameter for the tagged collection with tag "%s" is invalid: '
+                .'its value must be a non-empty, non-whitespace string, got %s. '
+                .'The $key parameter may be defined via the helper function "\Kaspi\DiContainer\diTagged()" or the "\%s" attribute '
+                .'and passed into the "\%s" container definition.',
                 $tag,
+                ExceptionValueFormatter::formatString($key),
                 TaggedAs::class,
                 DiDefinitionTaggedAs::class,
             )
@@ -91,32 +90,29 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
         return new self(
             sprintf(
                 'The container entry with identifier "%s" and tag "%s" has invalid metadata "%s": '
-                .'the method for getting the collection item identifier must exist and be public and static, got "%s()".%s '
+                .'the method for getting the collection item identifier must exist and be public and static, got %s.%s '
                 .'The metadata value "%s" must be a string in the format "self::methodName", '
                 .'where "methodName" is an existing public static method.',
                 $entryId,
                 $tag,
                 $metadataName,
-                $callableName,
+                ExceptionValueFormatter::formatString($callableName),
                 $placeHolderMessage,
                 $metadataValue,
             ),
         );
     }
 
-    public static function invalidReturnType(string $entryId, string $tag, UnexpectedValueException $e): self
+    public static function invalidReturnType(string $entryId, string $tag, string $reason): self
     {
-        $exceptionMessage = lcfirst($e->getMessage());
-
         return new self(
             sprintf(
                 'The method for getting the collection item identifier returned an unexpected value '
                 .'for the container entry with identifier "%s" and tag "%s": %s',
                 $entryId,
                 $tag,
-                $exceptionMessage,
-            ),
-            previous: $e,
+                $reason,
+            )
         );
     }
 

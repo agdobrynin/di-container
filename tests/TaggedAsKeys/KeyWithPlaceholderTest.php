@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 use stdClass;
 use Tests\TaggedAsKeys\Fixtures\One;
 use Tests\TaggedAsKeys\Fixtures\Three;
+use Tests\TaggedAsKeys\Fixtures\Two;
 
 /**
  * @internal
@@ -76,7 +77,7 @@ class KeyWithPlaceholderTest extends TestCase
     }
 
     #[TestWith([
-        'key_of', ['key_of' => 'id', 'v' => new stdClass()], new ImmediateSourceParameters(),
+        'key_of', ['key_of' => 'self::getDefaultKey', 'v' => new stdClass()], new ImmediateSourceParameters(),
         'The container entry with identifier "id_foo" and tag "tags.foo" has invalid metadata: an error occurred while resolving a container parameter.',
     ])]
     #[TestWith([
@@ -98,7 +99,8 @@ class KeyWithPlaceholderTest extends TestCase
 
         $container = $this->createMock(DiContainerInterface::class);
         $container->method('findTaggedDefinitions')->willReturn([
-            'id_foo' => (new DiDefinitionValue('x'))
+            'id_foo' => (new DiDefinitionAutowire(Two::class))
+                ->setContainer($container)
                 ->bindTag('tags.foo', options: $options),
         ]);
         $container->method('parameters')->willReturn($parameters);
@@ -109,7 +111,7 @@ class KeyWithPlaceholderTest extends TestCase
 
     #[TestWith([
         'key_of', One::class, ['key_of' => '{method_key}'], new ImmediateSourceParameters(['method_key' => 'self::nonExistMethod']),
-        'the method for getting the collection item identifier must exist and be public and static, got "Tests\TaggedAsKeys\Fixtures\One::nonExistMethod()". The metadata value was resolved from placeholder "{method_key}".',
+        'the method for getting the collection item identifier must exist and be public and static, got string "Tests\\\TaggedAsKeys\\\Fixtures\\\One::nonExistMethod". The metadata value was resolved from placeholder "{method_key}".',
     ])]
     #[TestWith([
         'key_of', One::class, ['key_of' => '{method_key}'], new ImmediateSourceParameters(['method_key' => 'self::getKeyFail']),
