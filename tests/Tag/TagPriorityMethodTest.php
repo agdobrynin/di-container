@@ -40,6 +40,7 @@ use const Kaspi\DiContainer\TAG_PRIORITY_METHOD;
 #[CoversClass(ExceptionTrait::class)]
 #[CoversClass(TagsException::class)]
 #[CoversClass(Helper::class)]
+#[CoversClass(ExceptionValueFormatter::class)]
 #[UsesClass(DiDefinitionRuntime::class)]
 #[UsesClass(DiDefinitionAutowire::class)]
 #[UsesClass(TagMetadataResolver::class)]
@@ -54,7 +55,6 @@ use const Kaspi\DiContainer\TAG_PRIORITY_METHOD;
 #[UsesClass(DiContainerConfig::class)]
 #[UsesClass(Autowire::class)]
 #[UsesClass(Tag::class)]
-#[UsesClass(ExceptionValueFormatter::class)]
 class TagPriorityMethodTest extends TestCase
 {
     public function testResolveMetadataUnsupportedValueViaBindTagIsInvalid(): void
@@ -579,5 +579,89 @@ class TagPriorityMethodTest extends TestCase
         ;
 
         $definition->getTagPriority('bar10');
+    }
+
+    public function testPriorityMethodCannotResolveFromPlaceholderViaBindTag(): void
+    {
+        $this->expectException(DiDefinitionExceptionInterface::class);
+        $this->expectExceptionMessage('a container parameter was not found.');
+
+        $definition = (new DiDefinitionAutowire(Fixtures\Foo::class))
+            ->bindTag('foo', options: [TAG_PRIORITY_METHOD => '{placeholder}'])
+            ->setContainer($this->createMock(DiContainerInterface::class))
+        ;
+
+        $context = new TagMetadataResolver(new ImmediateSourceParameters(), false, Fixtures\Foo::class);
+
+        $definition->getTagPriority('foo', $context);
+    }
+
+    public function testPriorityMethodCannotResolveFromPlaceholderViaAttribute(): void
+    {
+        $this->expectException(DiDefinitionExceptionInterface::class);
+        $this->expectExceptionMessage('a container parameter was not found.');
+
+        $class = new #[Tag('tag.foo', priorityMethod: '{placeholder}')] class {};
+
+        $container = $this->createMock(DiContainerInterface::class);
+        $container->method('getConfig')
+            ->willReturn(new DiContainerConfig(useAttribute: true))
+        ;
+
+        $definition = (new DiDefinitionAutowire($class::class))
+            ->setContainer($container)
+        ;
+
+        $context = new TagMetadataResolver(new ImmediateSourceParameters(), false, $class::class);
+
+        $definition->getTagPriority('tag.foo', $context);
+    }
+
+    public function testPriorityMethodCannotResolveMetadataViaAttribute(): void
+    {
+        $this->expectException(DiDefinitionExceptionInterface::class);
+        $this->expectExceptionMessage('an error occurred while resolving a container parameter.');
+
+        $class = new
+        #[Tag(
+            'tag.foo',
+            options: [
+                'foo' => [
+                    'bar' => 'baz',
+                    [
+                        'qux' => 'quux',
+                        'bat' => [
+                            'foo' => [
+                                'bar' => 'baz',
+                            ],
+                        ],
+                    ],
+                ],
+                new stdClass(), 1, 2, 3, 4, 5, ],
+            priorityMethod: '{placeholder}'
+        )]
+        class {
+            public static function priorityMethod(): string
+            {
+                return 'foo';
+            }
+        };
+
+        $container = $this->createMock(DiContainerInterface::class);
+        $container->method('getConfig')
+            ->willReturn(new DiContainerConfig(useAttribute: true))
+        ;
+
+        $definition = (new DiDefinitionAutowire($class::class))
+            ->setContainer($container)
+        ;
+
+        $context = new TagMetadataResolver(
+            new ImmediateSourceParameters(['placeholder' => 'priorityMethod']),
+            false,
+            $class::class
+        );
+
+        $definition->getTagPriority('tag.foo', $context);
     }
 }

@@ -111,4 +111,17 @@ class CallClassDefinitionTest extends TestCase
 
         $container->invoke([Foo::class, 'bar']);
     }
+
+    public function testInvokeClassWithoutInvokeMethod(): void
+    {
+        $this->expectException(DiDefinitionExceptionInterface::class);
+        $this->expectExceptionMessage('Cannot create callable from "Tests\DiContainerCall\Fixtures\Foo"');
+
+        $container = new DiContainer([
+            diAutowire(Foo::class)
+                ->bindArguments('foo'),
+        ]);
+
+        $container->invoke(Foo::class);
+    }
 }
