@@ -24,28 +24,11 @@ outline: [2,4]
 > ```
 > Подробнее о [приоритете в коллекции](collection-priority/priority-by-method.md).
 
-> [!TIP]
-> При конфигурировании тега через метод `bindTag()` и передаче **метода-приоритета** через метаданные используйте константу `\Kaspi\DiContainer\TAG_PRIORITY_METHOD` чтобы избежать ошибки в написании имени метаданных:
-> ```php
-> <?php
-> 
-> use function Kaspi\DiContainer\diAutowire;
-> use const Kaspi\DiContainer\TAG_PRIORITY_METHOD;// [!code focus]
-> 
-> return static function (): Generator {
->     return diAutowire(Foo::class)
->         ->bindTag(
->             'foo',
->             options: [
->                 TAG_PRIORITY_METHOD => 'getPriority'// [!code focus]
->             ],
->     );
-> };
-> ```
+<!--@include: collection-priority/_include/tip_priority_method_const.md-->
 
 ### Использование плейсхолдеров параметров контейнера { #using-placeholders }
 
-В значении метаданных тега можно использовать [плейсхолдеры параметров контейнера](../container-parameters/expression_in_params.md). Указывать плейсхолдеры в значении метаданных можно в параметре `$options` в методе `bindTag()` и в [атрибуте `\Kaspi\DiContainer\Attributes\Tag`](../attribute-definition/tag.md).
+Метаданные тега могут быть представлены [плейсхолдерами параметров контейнера](../container-parameters/expression_in_params.md). Указывать плейсхолдеры в значении метаданных можно в параметре `$options` в методе `bindTag()` и в [атрибуте `\Kaspi\DiContainer\Attributes\Tag`](../attribute-definition/tag.md).
 
 Для успешной сборки метаданных необходимо чтобы параметры контейнера были корректно [зарегистрированы в контейнере](../container-parameters/declare_params.md). 
 

@@ -2,6 +2,7 @@
 outline: [2,5]
 title: Хелпер функция diAutowire()
 hideExampleInListBindArgs: true
+showExampleBindTagWithMetadata: true
 ---
 ### Хелпер функция diAutowire()
 

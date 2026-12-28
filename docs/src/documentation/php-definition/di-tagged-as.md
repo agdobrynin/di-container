@@ -1,8 +1,8 @@
 ---
-aside: false
 title: Хелпер функция diTaggedAs()
+outline: [2,4]
 ---
-### Хелпер функция diTaggedAs()
+### Хелпер функция diTaggedAs() { #ditaggedas }
 
 Хелпер функция `diTaggedAs()` внедряет коллекцию элементов из контейнера отмеченных тегом.
 
@@ -42,5 +42,32 @@ use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionNoArgumentsInterface;
 > 
 > Для подробного ознакомления с механизмом формирования **приоритетов элементов коллекции, идентификаторов элементов коллекции** изучите раздел документации «[Работа с тегами в контейнере](../tags/index.md)».
 
+
+### Плейсхолдер параметра контейнера { #placeholder }
+
+В параметрах хелпер функции `$priorityDefaultMethod`и `$keyDefaultMethod` значение может быть представлено плейсхолдером из параметров контейнера. Важное замечание – результат получения значения параметра через плейсхолдер должен соответствовать типу параметра хелпер функции.
+
+Пример установки значений через плейсхолдер параметра контейнера:
+
+```php
+<?php
+declare(strict_types=1);
+
+// file: /app/config/services.php
+
+use App\Services\Foo;
+
+use function Kaspi\DiContainer\{diAutowire, diTaggedAs};
+
+return static function(): Generator {
+    yield diAutowire(Foo::class)
+        ->bindArguments(
+            diTaggedAs(
+                'tag.baz',
+                priorityDefaultMethod: '{baz.default_priority_method}'//[!code ++]
+            )
+        );
+};
+```
 
 <!--@include: ../_include/term_notes.md-->

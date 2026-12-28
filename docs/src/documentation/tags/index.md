@@ -45,6 +45,14 @@ title: Теги
 
 Больше информации в разделе документации [«Идентификаторы элементов коллекции»](using-collecton-key/index.md).
 
+### Использование плейсхолдеров параметров контейнера { #using-placeholder }
+
+[Метаданные тега](tag-metadata.md#using-placeholders) могут быть представлены плейсхолдерами из параметров контейнера.
+
+Для некоторых параметров метода `bindTag()`[^BindTag] и [атрибута `Tag`](../attribute-definition/tag.md) значения могут быть представлены [плейсхолдером из параметров контейнера](../container-parameters/expression_in_params.md).
+
+В параметрах `$priorityDefaultMethod` и `$keyDefaultMethod` [хелпер функции `diTaggedAs()`](../php-definition/di-tagged-as.md) и [атрибута `TaggedAs`](../attribute-definition/tagged-as.md) значение может быть представлено плейсхолдером из параметров контейнера. Важное замечание – результат получения значения параметра через плейсхолдер должен соответствовать типу параметра хелпер функции.
+
 ### Содержание раздела { #toc }
 
 - 🐘 [Объявление тега в файлах конфигураций](php-definition-tag.md).
@@ -56,3 +64,4 @@ title: Теги
 - 🎛️ [Метаданные тега](tag-metadata.md).
 
 <!--@include: ../_include/term_notes.md-->
+<!--@include: ../php-definition/_include/bind_notes.md-->
