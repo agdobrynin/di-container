@@ -111,7 +111,7 @@ class KeyWithPlaceholderTest extends TestCase
 
     #[TestWith([
         'key_of', One::class, ['key_of' => '{method_key}'], new ImmediateSourceParameters(['method_key' => 'self::nonExistMethod']),
-        'the method for getting the collection item identifier must exist and be public and static, got string "Tests\\\TaggedAsKeys\\\Fixtures\\\One::nonExistMethod". The metadata value was resolved from placeholder "{method_key}".',
+        'the method for getting the collection item identifier must exist and be public and static, got callable string "Tests\TaggedAsKeys\Fixtures\One::nonExistMethod". The metadata value was resolved from placeholder "{method_key}".',
     ])]
     #[TestWith([
         'key_of', One::class, ['key_of' => '{method_key}'], new ImmediateSourceParameters(['method_key' => 'self::getKeyFail']),

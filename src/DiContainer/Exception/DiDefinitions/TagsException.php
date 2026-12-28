@@ -15,7 +15,6 @@ use UnexpectedValueException;
 
 use function is_string;
 use function sprintf;
-use function str_replace;
 use function ucfirst;
 
 use const Kaspi\DiContainer\TAG_PRIORITY_METHOD;
@@ -137,7 +136,7 @@ final class TagsException extends DiDefinitionException
                 sprintf(
                     'The priority method must exist and be public and static for tag "%s", got callable %s. %s.',
                     $tag,
-                    str_replace('\\\\', '\\', ExceptionValueFormatter::formatString($callableName)),
+                    ExceptionValueFormatter::formatString($callableName, '\\'),
                     self::wherePriorityMethodDefined($viaAttribute),
                 )
             );
@@ -149,7 +148,7 @@ final class TagsException extends DiDefinitionException
                 .'method must exist and be public and static, got callable %s. %s.',
                 $entryId,
                 $tag,
-                str_replace('\\\\', '\\', ExceptionValueFormatter::formatString($callableName)),
+                ExceptionValueFormatter::formatString($callableName, '\\'),
                 self::wherePriorityMethodDefined($viaAttribute),
             )
         );

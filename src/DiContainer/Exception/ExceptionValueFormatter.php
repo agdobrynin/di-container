@@ -45,7 +45,7 @@ final class ExceptionValueFormatter
         };
     }
 
-    public static function formatString(string $value): string
+    public static function formatString(string $value, string ...$skipEscapeChr): string
     {
         if ('' === $value) {
             return 'empty string';
@@ -58,14 +58,14 @@ final class ExceptionValueFormatter
         }
 
         $truncated = mb_strlen($value) > 50 ? mb_substr($value, 0, 50).'...' : $value;
-        $escaped = self::escapeControlCharacters($truncated);
+        $escaped = self::escapeControlCharacters($truncated, ...$skipEscapeChr);
 
         return sprintf('string "%s"', $escaped);
     }
 
-    public static function escapeControlCharacters(string $value): string
+    private static function escapeControlCharacters(string $value, string ...$skipEscapeChr): string
     {
-        $escaped = strtr($value, [
+        $chrMap = [
             '\\' => '\\\\',
             '"' => '\"',
             "\0" => '\0',
@@ -75,7 +75,13 @@ final class ExceptionValueFormatter
             "\v" => '\v',
             "\f" => '\f',
             "\e" => '\e',
-        ]);
+        ];
+
+        foreach ($skipEscapeChr as $char) {
+            unset($chrMap[$char]);
+        }
+
+        $escaped = strtr($value, $chrMap);
 
         /*
          * Экранируем остальные управляющие символы (\p{Cc}), невидимые символы формата (\p{Cf}),
