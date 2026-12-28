@@ -10,5 +10,12 @@ DiDefinitionTagArgumentInterface::bindTag(
 )
 ```
 
+Параметры:
+
+- `$name` – имя тега.
+- `$options` – метаданные тега.
+- `$priority` – приоритет тега.
+
 > [!TIP]
-> Более подробное [описание работы с тегами](/documentation/tags/php-definition-tag.md).
+> - Раздел документации: [описание работы с тегами](/documentation/tags/index.md).
+> - Раздел документации: [метаданные тега](/documentation/tags/tag-metadata.md).
