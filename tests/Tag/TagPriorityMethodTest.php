@@ -250,17 +250,17 @@ class TagPriorityMethodTest extends TestCase
     #[TestWith([
         Fixtures\Foo::class,
         ['priority_method' => 'getPriorityNonStatic'],
-        'method must exist and be public and static, got "Tests\Tag\Fixtures\Foo::getPriorityNonStatic()".',
+        'method must exist and be public and static, got callable string "Tests\Tag\Fixtures\Foo::getPriorityNonStatic".',
     ])]
     #[TestWith([
         Fixtures\Foo::class,
         ['priority_method' => 'getPriorityStaticProtected'],
-        'method must exist and be public and static, got "Tests\Tag\Fixtures\Foo::getPriorityStaticProtected()".',
+        'method must exist and be public and static, got callable string "Tests\Tag\Fixtures\Foo::getPriorityStaticProtected".',
     ])]
     #[TestWith([
         Fixtures\Foo::class,
         ['priority_method' => 'undefinedMethod'],
-        'method must exist and be public and static, got "Tests\Tag\Fixtures\Foo::undefinedMethod()".',
+        'method must exist and be public and static, got callable string "Tests\Tag\Fixtures\Foo::undefinedMethod".',
     ])]
     public function testPriorityMethodNotCallableViaBidTag(string $class, array $paramsSrc, string $expectMessage): void
     {
@@ -283,17 +283,17 @@ class TagPriorityMethodTest extends TestCase
     #[TestWith([
         Fixtures\Bar::class,
         ['priority_method' => 'getPriorityNonStatic'],
-        'method must exist and be public and static, got "Tests\Tag\Fixtures\Bar::getPriorityNonStatic()".',
+        'method must exist and be public and static, got callable string "Tests\Tag\Fixtures\Bar::getPriorityNonStatic".',
     ])]
     #[TestWith([
         Fixtures\Bar::class,
         ['priority_method' => 'getPriorityStaticProtected'],
-        'method must exist and be public and static, got "Tests\Tag\Fixtures\Bar::getPriorityStaticProtected()".',
+        'method must exist and be public and static, got callable string "Tests\Tag\Fixtures\Bar::getPriorityStaticProtected".',
     ])]
     #[TestWith([
         Fixtures\Bar::class,
         ['priority_method' => 'undefinedMethod'],
-        'method must exist and be public and static, got "Tests\Tag\Fixtures\Bar::undefinedMethod()".',
+        'method must exist and be public and static, got callable string "Tests\Tag\Fixtures\Bar::undefinedMethod".',
     ])]
     public function testPriorityMethodNotCallableViaAttribute(string $class, array $paramsSrc, string $expectMessage): void
     {
@@ -518,7 +518,10 @@ class TagPriorityMethodTest extends TestCase
     public function testPriorityMethodNotFoundWithoutContextViaBindTag(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('The priority method must exist and be public and static for tag "foo", got "Tests\Tag\Fixtures\Foo::undefinedMethod()".');
+        $this->expectExceptionMessage(
+            'The priority method must exist and be public and static for tag "foo", '
+            .'got callable string "Tests\Tag\Fixtures\Foo::undefinedMethod".'
+        );
 
         $definition = (new DiDefinitionAutowire(Fixtures\Foo::class))
             ->bindTag('foo', options: [TAG_PRIORITY_METHOD => 'undefinedMethod'])
@@ -544,7 +547,10 @@ class TagPriorityMethodTest extends TestCase
     public function testPriorityMethodNotFoundWithoutContextViaAttribute(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('The priority method must exist and be public and static for tag "bar12", got "Tests\Tag\Fixtures\Bar::undefinedMethod()".');
+        $this->expectExceptionMessage(
+            'The priority method must exist and be public and static for tag "bar12", '
+            .'got callable string "Tests\Tag\Fixtures\Bar::undefinedMethod".'
+        );
 
         $container = $this->createMock(DiContainerInterface::class);
         $container->method('getConfig')
