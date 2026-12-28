@@ -90,13 +90,13 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
         return new self(
             sprintf(
                 'The container entry with identifier "%s" and tag "%s" has invalid metadata "%s": '
-                .'the method for getting the collection item identifier must exist and be public and static, got "%s()".%s '
+                .'the method for getting the collection item identifier must exist and be public and static, got %s.%s '
                 .'The metadata value "%s" must be a string in the format "self::methodName", '
                 .'where "methodName" is an existing public static method.',
                 $entryId,
                 $tag,
                 $metadataName,
-                $callableName,
+                ExceptionValueFormatter::formatString($callableName),
                 $placeHolderMessage,
                 $metadataValue,
             ),

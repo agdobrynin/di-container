@@ -151,7 +151,14 @@ class KeyTest extends TestCase
     public function testGetKeyByMethodFailMethodNotExist(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('The container entry with identifier "Tests\TaggedAsKeys\Fixtures\One" and tag "tags.one" has invalid metadata "key.my_key": the method for getting the collection item identifier must exist and be public and static, got "Tests\TaggedAsKeys\Fixtures\One::nonExistMethod()". The metadata value "self::nonExistMethod" must be a string in the format "self::methodName", where "methodName" is an existing public static method.');
+        $this->expectExceptionMessage(
+            'The container entry with identifier '
+            .'"Tests\TaggedAsKeys\Fixtures\One" and tag "tags.one" has invalid metadata "key.my_key": '
+            .'the method for getting the collection item identifier must exist and be public and static, '
+            .'got string "Tests\\\TaggedAsKeys\\\Fixtures\\\One::nonExistMethod". '
+            .'The metadata value "self::nonExistMethod" must be a string in the format "self::methodName", '
+            .'where "methodName" is an existing public static method.'
+        );
 
         $this->container->expects(self::once())
             ->method('findTaggedDefinitions')
