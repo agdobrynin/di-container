@@ -45,7 +45,7 @@ final class ExceptionValueFormatter
         };
     }
 
-    public static function formatString(string $value, string ...$skipEscapeChr): string
+    public static function formatString(string $value, int $maxLength = 50, string ...$skipEscapeChr): string
     {
         if ('' === $value) {
             return 'empty string';
@@ -57,7 +57,7 @@ final class ExceptionValueFormatter
             return sprintf('whitespace string (length: %d)', mb_strlen($value));
         }
 
-        $truncated = mb_strlen($value) > 50 ? mb_substr($value, 0, 50).'...' : $value;
+        $truncated = mb_strlen($value) > $maxLength ? mb_substr($value, 0, $maxLength).'...' : $value;
         $escaped = self::escapeControlCharacters($truncated, ...$skipEscapeChr);
 
         return sprintf('string "%s"', $escaped);
