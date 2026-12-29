@@ -11,7 +11,7 @@ Metadata within a tag is defined as a key-value pair:
 - **key** – the name of the metadata within the tag.
 - **value** – the identifier for the collection element.
 
-Inject a collection using the [`diTaggedAs()` helper function](../../php-definition/di-tagged-as.md) or the [`\Kaspi\DiContainer\Attributes\TaggedAs` attribute](../../attribute-definition/tagged-as.md), passing the **metadata name** as the `$key` parameter.
+The metadata name is passed via the `$key` parameter in the [`diTaggedAs()` helper function](../../php-definition/di-tagged-as.md) or the [`\Kaspi\DiContainer\Attributes\TaggedAs` attribute](../../attribute-definition/tagged-as.md).
 
 <!--@include: _include/key_in_metadata_defined.md-->
 

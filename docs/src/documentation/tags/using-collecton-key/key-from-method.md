@@ -10,8 +10,7 @@ title: «Метод идентификатора» элемента коллек
 - **ключ** – имя метаданных в теге.
 - **значение** – «метод идентификатора» с префиксом `self::`.
 
-Внедрение коллекции через [хелпер функцию `diTaggedAs()`](../../php-definition/di-tagged-as.md) или [атрибут `\Kaspi\DiContainer\Attributes\TaggedAs`](../../attribute-definition/tagged-as.md)
-с передачей **имени метаданных** в параметре `$key`.
+Имя метаданных передается в параметре `$key` [хелпер функции `diTaggedAs()`](../../php-definition/di-tagged-as.md) или [атрибута `\Kaspi\DiContainer\Attributes\TaggedAs`](../../attribute-definition/tagged-as.md).
 
 <!--@include: _include/key_in_metadata_defined.md-->
 
