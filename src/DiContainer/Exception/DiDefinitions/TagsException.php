@@ -136,7 +136,7 @@ final class TagsException extends DiDefinitionException
                 sprintf(
                     'The priority method must exist and be public and static for tag "%s", got callable %s. %s.',
                     $tag,
-                    ExceptionValueFormatter::formatString($callableName, 100, '\\'),
+                    ExceptionValueFormatter::formatValue($callableName, maxStringLength: false, skipEscapeChar: ['\\']),
                     self::wherePriorityMethodDefined($viaAttribute),
                 )
             );
@@ -148,7 +148,7 @@ final class TagsException extends DiDefinitionException
                 .'method must exist and be public and static, got callable %s. %s.',
                 $entryId,
                 $tag,
-                ExceptionValueFormatter::formatString($callableName, 100, '\\'),
+                ExceptionValueFormatter::formatValue($callableName, maxStringLength: false, skipEscapeChar: ['\\']),
                 self::wherePriorityMethodDefined($viaAttribute),
             )
         );

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\SourceParameters;
 
 use ArrayIterator;
+use Generator;
 use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Exception\ParameterCallCircularException;
@@ -16,6 +17,7 @@ use Kaspi\DiContainer\Parameters\AbstractSourceParameters;
 use Kaspi\DiContainer\Parameters\ImmediateSourceParameters;
 use Kaspi\DiContainer\Parameters\SourceParameterItem;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
@@ -24,6 +26,7 @@ use Throwable;
 
 use function current;
 use function next;
+use function spl_object_id;
 
 /**
  * @internal
@@ -163,10 +166,12 @@ class ImmediateSourceParametersTest extends TestCase
 
     public function testFallbackEnabledForGetParameters(): void
     {
+        $std = new stdClass();
+
         $p = new ImmediateSourceParameters([
             'foo' => 'Lorem ipsum',
             'baz' => '{none-exist-param-name}',
-            'bar' => new stdClass(),
+            'bar' => $std,
         ]);
 
         $fallback = static fn (string $name, Throwable $exception): mixed => $exception;
@@ -187,7 +192,7 @@ class ImmediateSourceParametersTest extends TestCase
         self::assertEquals('bar', $params->key());
         self::assertInstanceOf(ParameterExceptionInterface::class, $params->current());
         self::assertEquals(
-            'Failed to resolve container parameter "bar": unsupported value type. Expected scalar, an enum, or null, got object(\stdClass).',
+            'Failed to resolve container parameter "bar": unsupported value type. Expected scalar, an enum, or null, got \stdClass#'.spl_object_id($std).' {}.',
             $params->current()->getMessage()
         );
     }
@@ -210,23 +215,35 @@ class ImmediateSourceParametersTest extends TestCase
         $params->next();
     }
 
-    #[TestWith([
-        new ArrayIterator(), [],
-        'Unsupported container parameter type: expected scalar, enum, or null, got object(\ArrayIterator).',
-    ])]
-    #[TestWith([
-        ['foo', new ArrayIterator()], [],
-        'The array contains an unsupported value: object(\ArrayIterator). It must contain scalar, enum, or null values, got [\'foo\', object(\ArrayIterator)]',
-    ])]
-    #[TestWith([
-        ['{foo}' => true], ['foo' => true],
-        'Failed to resolve value from container parameters: array key "{foo}" must resolve to an integer or a string, got true. Raw value passed for resolution: [\'{foo}\' => true]',
-    ])]
+    #[DataProvider('dataProviderForUnsupportedValueTypeViaResolveValue')]
     public function testExceptionForUnsupportedValueTypeViaResolveValue(mixed $val, array $params, string $expectMessage): void
     {
         $this->expectException(ParameterExceptionInterface::class);
         $this->expectExceptionMessage($expectMessage);
 
         (new ImmediateSourceParameters($params))->resolveValue($val);
+    }
+
+    public static function dataProviderForUnsupportedValueTypeViaResolveValue(): Generator
+    {
+        $a = new ArrayIterator();
+
+        yield [
+            $a,
+            [],
+            'Unsupported container parameter type: expected scalar, enum, or null, got \ArrayIterator#'.spl_object_id($a).' {}.',
+        ];
+
+        yield [
+            ['foo', $a],
+            [],
+            'The array contains an unsupported value: \ArrayIterator#'.spl_object_id($a).' {}. It must contain scalar, enum, or null values, got ["foo", \ArrayIterator#'.spl_object_id($a).' {}].',
+        ];
+
+        yield [
+            ['{foo}' => true],
+            ['foo' => true],
+            'Failed to resolve value from container parameters: array key "{foo}" must resolve to an integer or a string, got true. Raw value passed for resolution: ["{foo}" => true]',
+        ];
     }
 }
