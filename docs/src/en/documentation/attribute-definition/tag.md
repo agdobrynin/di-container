@@ -33,7 +33,7 @@ Parameters:
 
 ### Metadata and container parameter placeholder { #metadata-placeholder }
 
-In the `$options`, `$priority`, and `$priorityMethod` attribute parameters, the value can be represented by a [placeholder from container parameters](/documentation/container-parameters/expression_in_params.md). It is important to note that the value resolved from the placeholder must match the expected type for that attribute parameter.
+In the `$options`, `$priority`, and `$priorityMethod` attribute parameters, the value can be represented by a [placeholder from container parameters](../container-parameters/expression_in_params.md). It is important to note that the value resolved from the placeholder must match the expected type for that attribute parameter.
 
 Example of setting values using the `\Kaspi\DiContainer\Attributes\Tag` attribute:
 

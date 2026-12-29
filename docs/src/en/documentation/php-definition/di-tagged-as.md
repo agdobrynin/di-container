@@ -44,7 +44,7 @@ The helper function has no additional methods.
 
 ### Container parameter placeholder { #placeholder }
 
-In the `$priorityDefaultMethod` and `$keyDefaultMethod` helper function parameters, the value can be represented by a placeholder from the container parameters. It is important to note that the value retrieved via the placeholder must match the expected data type for that specific helper function parameter.
+In the `$priorityDefaultMethod` and `$keyDefaultMethod` helper function parameters, the value can be represented by [a placeholder from the container parameters](../container-parameters/expression_in_params.md). It is important to note that the value retrieved via the placeholder must match the expected data type for that specific helper function parameter.
 
 Example of setting values using a container parameter placeholder:
 

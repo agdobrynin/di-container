@@ -44,7 +44,7 @@ Parameters:
 
 ### Container parameter placeholder { #placeholder }
 
-In the `$priorityDefaultMethod` and `$keyDefaultMethod` attribute parameters, the value can be represented by a placeholder from the container parameters. It is important to note that the value retrieved from the container parameter must match the expected type for the attribute parameter.
+In the `$priorityDefaultMethod` and `$keyDefaultMethod` attribute parameters, the value can be represented by [a placeholder from the container parameters](../container-parameters/expression_in_params.md). It is important to note that the value retrieved from the container parameter must match the expected type for the attribute parameter.
 
 Example of setting values using a container parameter placeholder:
 
