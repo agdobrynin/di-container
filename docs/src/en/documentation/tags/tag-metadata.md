@@ -23,28 +23,11 @@ or within the [`\Kaspi\DiContainer\Attributes\Tag`](../attribute-definition/tag.
 > ```
 > More about [priority in the collection](collection-priority/priority-by-method.md).
 
-> [!TIP]
-> When configuring a tag via the `bindTag()` method and passing a **priority method** through metadata, use the `\Kaspi\DiContainer\TAG_PRIORITY_METHOD` constant to avoid typos in the metadata key name:
-> ```php
-> <?php
->
-> use function Kaspi\DiContainer\diAutowire;
-> use const Kaspi\DiContainer\TAG_PRIORITY_METHOD;// [!code focus]
->
-> return static function (): Generator {
->     return diAutowire(Foo::class)
->         ->bindTag(
->             'foo',
->             options: [
->                 TAG_PRIORITY_METHOD => 'getPriority'// [!code focus]
->             ],
->     );
-> };
-> ```
+<!--@include: collection-priority/_include/tip_priority_method_const.md-->
 
 ### Using container parameter placeholders { #using-placeholders }
 
-You can use [container parameter placeholders](../container-parameters/expression_in_params.md) within tag metadata values. These placeholders can be specified in the `$options` parameter of the `bindTag()` method, as well as within the [`\Kaspi\DiContainer\Attributes\Tag` attribute](../attribute-definition/tag.md).
+Tag metadata can be represented by [container parameter placeholders](../container-parameters/expression_in_params.md). You can specify these placeholders within metadata values via the `$options` parameter of the `bindTag()` method, as well as within the [`\Kaspi\DiContainer\Attributes\Tag` attribute](../attribute-definition/tag.md).
 
 For the metadata to be successfully assembled, the container parameters must be correctly [registered within the container](../container-parameters/declare_params.md).
 

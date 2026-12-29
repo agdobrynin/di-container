@@ -8,6 +8,8 @@ For elements of an injected collection represented by a PHP class, the priority 
 
 When declaring a tag in [configuration files](../../container-builder/configuration_files.md), the priority method is specified via [metadata](../tag-metadata.md) within the `$options` parameter of the `bindTag()`[^BindTag] method. **The metadata key must be** the string `'priority.method'`, and the value must be the name of the method.
 
+<!--@include: _include/tip_priority_method_const.md-->
+
 When declaring a tag using the `\Kaspi\DiContainer\Attributes\Tag` attribute, the priority method is specified via the `$priorityMethod` parameter.
 
 <!--@include: _include/method_note.md-->

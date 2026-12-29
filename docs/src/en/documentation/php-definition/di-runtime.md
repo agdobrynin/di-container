@@ -1,8 +1,9 @@
 ---
 outline: [2,4]
 title: Helper function diRuntime()
+showExampleBindTagWithMetadata: true
 ---
-### Helper function diRuntime()
+### Helper function diRuntime() { #diruntime }
 
 The helper function `diRuntime()` declares a PHP class within the container; its actual state is initialized outside the container, and its value is set only at runtime.
 

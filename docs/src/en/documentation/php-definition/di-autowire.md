@@ -2,6 +2,7 @@
 outline: [2,5]
 title: Helper function diAutowire()
 hideExampleInListBindArgs: true
+showExampleBindTagWithMetadata: true
 ---
 ### Helper function diAutowire()
 

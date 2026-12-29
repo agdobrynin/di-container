@@ -1,8 +1,8 @@
 ---
-aside: false
 title: TaggedAs attribute
+outline: [2,4]
 ---
-### TaggedAs attribute
+### TaggedAs attribute { #taggedas }
 
 The `\Kaspi\DiContainer\Attributes\TaggedAs` attribute injects a collection of items from the container that are marked with a tag of the same name.
 
@@ -38,8 +38,36 @@ Parameters:
 <!--@include: ../_include/need_import_php_class.md-->
 
 > [!TIP]
-> Explore the sections of the documentation:
-> - [Declaring a tag via an attribute](../tags/attribute-definition-tag.md).
-> - [Tags](../tags/index.md).
+> Read the documentation sections
+> - "[Declaring a Tag via an Attribute](../tags/attribute-definition-tag.md)".
+> - "[Working with Tags in a Container](../tags/index.md)".
+
+### Container parameter placeholder { #placeholder }
+
+In the `$priorityDefaultMethod` and `$keyDefaultMethod` attribute parameters, the value can be represented by a placeholder from the container parameters. It is important to note that the value retrieved from the container parameter must match the expected type for the attribute parameter.
+
+Example of setting values using a container parameter placeholder:
+
+```php
+<?php
+declare(strict_types=1);
+
+// file: /app/src/Services/Baz.php
+
+namespace App\Service;
+
+use Kaspi\DiContainer\Attributes\TaggedAs;
+
+final class Baz
+{
+    public function __construct(
+    #[TaggedAs(
+        'tag.baz',
+        priorityDefaultMethod: '{baz.default_priority_method}',//[!code ++]
+    )]
+    public readonly iterable $collection,
+    ) {}
+}
+```
 
 <!--@include: ../_include/term_notes.md-->
