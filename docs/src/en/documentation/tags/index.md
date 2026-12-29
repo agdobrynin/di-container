@@ -46,7 +46,7 @@ Element identifiers within a collection can be arbitrary strings or integers.
 
 For more information, see the documentation section on ["Collection Element Identifiers"](using-collecton-key/index.md).
 
-### Using Container Parameter Placeholders { #using-placeholder }
+### Using container parameter placeholders { #using-placeholder }
 
 [Tag metadata](tag-metadata.md#using-placeholders) can be represented by placeholders derived from container parameters.
 
