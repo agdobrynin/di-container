@@ -199,7 +199,7 @@ return [
 ### Section Contents { #toc }
 
 - [Declaration of container parameters](declare_params.md).
-- [References to the names of other container parameters](expression_in_params.md).
+- [Container parameter placeholder](expression_in_params.md).
 - [Declaring dependency injection via container parameters](inject_params.md).
 - [Runtime container parameters](inject_runtime_params.md).
 

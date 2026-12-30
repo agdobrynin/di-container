@@ -63,7 +63,7 @@ final class Envelope
 ```
 :::
 
-Теперь представим, чтобы получить объект класс `\App\Controllers\PostController` нам необходимо передать в конструктор объект класса `App\Services\Mail` который зависит от объекта класса `\App\Services\Envelope`. 
+Чтобы получить объект `\App\Controllers\PostController` нам необходимо передать в конструктор объект `App\Services\Mail` который зависит от объекта `\App\Services\Envelope`. 
 
 Получается цепочка создания объектов и передачи зависимостей через конструктор:
 
@@ -114,7 +114,7 @@ composer require kaspi/di-container
 
 Рассмотрим упрощённый пример из набора PHP-классов для которых необходимо обеспечить автоматическое внедрение зависимостей используя контейнер внедрения зависимостей "kaspi/di-container".
 
-PHP-классы:
+#### PHP-классы { #src }
 
 ::: code-group
 
@@ -211,7 +211,7 @@ class Post
 
 :::
 
-В действии:
+#### В действии { #in-action }
 
 ::: code-group
 ```php [в стиле PSR-11]
@@ -241,11 +241,11 @@ if ($container->has(PostController::class)) {
     $postController->send($post);
 }
 ```
-```php [метод контейнера call()]
+```php [метод контейнера invoke()]
 <?php
 declare(strict_types=1);
 
-// file: /app/src/container_call.php [!code highlight]
+// file: /app/src/container_invoke.php [!code highlight]
 
 require_once __DIR__ . '/../vendor/autoload.php';// [!code warning]
 
@@ -260,9 +260,20 @@ $container = (new DiContainerBuilder())
 $post = new Post();
 $post->title = 'Lorem ipsum';
 
-$container->call([PostController::class, 'send'], $post);
+$container->invoke([PostController::class, 'send'], [$post]);
 ```
 :::
+
+#### Как это работает { #how-it-works }
+
+Как видно из примера выше, контейнер внедрения зависимостей создал готовый объект без предварительной настройки каждого PHP-класса — этот подход называется «[Zero configuration](#features)». Поскольку здесь нет зависимостей, требующих явного описания, дополнительная конфигурация не нужна.
+
+Как контейнер зависимостей узнал, какой PHP-класс требуется внедрять? Это называется [автоматическое связывание](#features), или autowiring. В приведённом примере в конструкторе PHP-класса указан тип параметра[^TypeHints] — FQCN[^FQCN] (имя класса), и контейнер внедрит требуемый объект на основании этого типа и конфигурации.
+
+> [!TIP]
+> Явная настройка внедрения для конкретного параметра обычно требуется для встроенных типов (built-in) — типов данных из ядра языка, которые не являются классами, например: [скалярные](https://www.php.net/manual/ru/language.types.type-system.php#language.types.type-system.atomic.scalar), [составные](https://www.php.net/manual/ru/language.types.type-system.php#language.types.type-system.composite), а также `array`, `callable`, `iterable` и `object`.
+>
+> Для параметров с типом интерфейс так же может потребоваться [дополнительное объявление в контейнере](../cookbook/inject-interface/index.md).
 
 ---
 
@@ -283,10 +294,10 @@ interface ContainerInterface
     public function has($id);
 }
 ```
-### `call()`
+### `invoke()`
 
 Контейнер реализует интерфейс `\Kaspi\DiContainer\Interfaces\DiContainerCallInterface`
-который предоставляет метод `call()` для вызываемых типов или значений которые могут быть преобразованы контейнером к `callable` типу.
+который предоставляет метод `invoke()` для исполнения любых вызываемых типов[^CallableType] или значений которые могут быть преобразованы контейнером к `callable` типу.
 
 ```php
 <?php
@@ -299,17 +310,23 @@ use function var_export;
 
 $container = (new DiContainerBuilder())->build();
 
-$container->call(
-    static function(Foo $foo, string $name): void {
-        $foo->doSomethind($name);
-        sprintf('Call Foo::doSomething(%s)', var_export($name, true));
-    },
-    name: 'John'
-);
-// string(29) "Call Foo::doSomething('John')"
+$fn = static function(Foo $foo, string $name): string {//[!code ++]
+    $foo->doSomethind($name);//[!code ++]
+//[!code ++]
+
+    return sprintf('Invoke $foo->doSomethind(%s)', var_export($name, true));//[!code ++]
+};//[!code ++]
+
+$result = $container->invoke($fn, ['name' => 'John']);//[!code warning]
+var_dump($result);
+// string(32) "Invoke $foo->doSomethind('John')"
 ```
 
-Подробнее о методе `call()` рассказано в разделе [«Метод контейнера для вызываемых типов»](call/index.md).
+> [!NOTE]
+> Зависимость `$foo` будет автоматически внедрена контейнером для анонимной функции по типу `\App\Services\Foo` и заданной конфигурации.
+
+
+Подробнее о методе `invoke()` рассказано в разделе [«Метод контейнера для вызываемых типов»](call/index.md).
 
 ### set()
 
@@ -372,7 +389,7 @@ var_dump($container === $container->get(Foo::class)->container);
 * ⚙️ [Конфигурация для DiContainer](container-config/index.md).
 * 🐘 [Объявление в файлах конфигураций](php-definition/index.md).
 * #️⃣ [Объявление через атрибуты](attribute-definition/index.md).
-* 📦 [Метод контейнера `call()` для вызываемых типов](call/index.md).
+* 📦 [Метод контейнера `invoke()` для вызываемых типов](call/index.md).
 * 🔖 [Теги - метки определений контейнера](tags/index.md).
 * 📋 [Параметры контейнера](container-parameters/index.md).
 * 🗳️ [Объявление объекта в рантайм контейнере](runtime-definition/index.md).

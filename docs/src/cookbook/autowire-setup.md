@@ -1,6 +1,7 @@
 ---
 outline: [2, 4]
 title: Внедрение зависимостей через сеттер-методы
+hideExampleInListArgViaAttr: true
 ---
 ### Внедрение зависимостей через сеттер-методы { #title }
 
@@ -300,7 +301,7 @@ var_dump($baz->getQux());
 
 Для объявления внедрения зависимостей используем атрибут `\Kaspi\DiContainer\Attributes\Setup`.
 
-Параметр `$inputRule` сеттер-метода ожидает объект реализующий интерфейс `\App\Interfaces\RuleInterface`. Контейнер предоставляет [множество способов объявления](inject-interface/index.md) внедрения PHP-класса в параметр, для этого примера будет использована PHP-класс `\Kaspi\DiContainer\DiDefinition\DiDefinitionGet`.
+Параметр `$inputRule` сеттер-метода ожидает объект реализующий интерфейс `\App\Interfaces\RuleInterface`. Контейнер предоставляет [множество способов объявления](inject-interface/index.md) внедрения PHP-класса в параметр, для этого примера будет использован атрибут `\Kaspi\DiContainer\Attributes\Inject`.
 
 <!--@include: ../documentation/attribute-definition/_include/to_arguments.md-->
 
@@ -338,7 +339,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use Kaspi\DiContainer\Attributes\Setup;//[!code ++]
-use Kaspi\DiContainer\DiDefinition\DiDefinitionGet as DiGet;//[!code ++]
+use Kaspi\DiContainer\Attributes\Inject;//[!code ++]
 use App\Rules\{RuleA, RuleB};
 use App\Interfaces\RuleInterface;
 
@@ -350,10 +351,10 @@ class Rules
     // …
     
     #[Setup(//[!code ++]
-        new DiGet(RuleB::class)//[!code ++]
+        new Inject(RuleB::class)//[!code ++]
     )]//[!code ++]
     #[Setup(//[!code ++]
-        new DiGet(RuleA::class)//[!code ++]
+        new Inject(RuleA::class)//[!code ++]
     )]//[!code ++]
     public function addRule(RuleInterface $inputRule): void
     {

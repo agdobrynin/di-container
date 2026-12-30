@@ -46,6 +46,14 @@ Element identifiers within a collection can be arbitrary strings or integers.
 
 For more information, see the documentation section on ["Collection Element Identifiers"](using-collecton-key/index.md).
 
+### Using container parameter placeholders { #using-placeholder }
+
+[Tag metadata](tag-metadata.md#using-placeholders) can be represented by placeholders derived from container parameters.
+
+For certain parameters of the `bindTag()` method[^BindTag] and the [`Tag` attribute](../attribute-definition/tag.md), values can be provided via a [placeholder referencing a container parameter](../container-parameters/expression_in_params.md).
+
+In the `$priorityDefaultMethod` and `$keyDefaultMethod` parameters of the [`diTaggedAs()` helper function](../php-definition/di-tagged-as.md) and the [`TaggedAs` attribute](../attribute-definition/tagged-as.md), the value may also be specified using a container parameter placeholder. It is important to note that the value resolved from the placeholder must match the expected type for that specific helper function parameter.
+
 ### Section Contents { #toc }
 
 - 🐘 [Declaring a tag in configuration files](php-definition-tag.md).
@@ -54,5 +62,7 @@ For more information, see the documentation section on ["Collection Element Iden
 - 🚫 [Removing elements from a collection](exclide-from-collection.md).
 - ⬆️ [Priority of collection elements](collection-priority/index.md).
 - 🔑 [Collection element identifiers](using-collecton-key/index.md).
+- 🎛️ [Tag metadata](tag-metadata.md).
 
 <!--@include: ../_include/term_notes.md-->
+<!--@include: ../php-definition/_include/bind_notes.md-->

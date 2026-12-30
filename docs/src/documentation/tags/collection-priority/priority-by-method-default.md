@@ -10,6 +10,9 @@ title: «Метод-приоритета» по умолчанию
 
 **«Метод-приоритета» по умолчанию** задаётся в параметре `$priorityDefaultMethod` [хелпер функции `diTaggedAs()`](../../php-definition/di-tagged-as.md) или в [атрибуте `\Kaspi\DiContainer\Attributes\TaggedAs`](../../attribute-definition/tagged-as.md).
 
+> [!TIP]
+> Параметр `$priorityDefaultMethod` может быть представлен [плейсхолдером из параметров контейнера](../../container-parameters/expression_in_params.md).
+
 <!--@include: _include/method_note.md-->
 
 ### Пример конфигурации { #example }

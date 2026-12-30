@@ -2,7 +2,7 @@
 outline: [2,4]
 title: Helper function diCallable()
 ---
-### Helper function diCallable()
+### Helper function diCallable()  { #dicallable }
 
 The helper function `diCallable()` injects a dependency by invoking the specified callable type[^CallableType].
 
@@ -75,6 +75,28 @@ string(26) "Lorem ipsum dolor sit amet"
 Tags allow a declared callable type to be associated with a collection of elements marked with the same tag.
 
 <!--@include: _include/bind_tag.md-->
+
+```php
+<?php
+declare(strict_types=1);
+
+// file: /app/config/factory.php
+
+use App\Services\Baz;
+
+use function Kaspi\DiContainer\diCallable;
+
+return static function(): Generator {
+    yield 'baz.factory_method' => diCallable([Baz::class, 'factoryMethod'])
+        ->bindArguments(
+            name: 'Lorem ipsum'
+        )
+        ->bindTag(
+            'tags.foo',
+            priority: '{baz_factory_priority_method}',//[!code ++]
+        );
+};
+```
 
 ### Container identifier for the invoked type { #container-id }
 

@@ -80,9 +80,7 @@ return static function (): Generator {
         ->bindArguments(
             services: diTaggedAs(
                 tag: 'tags.internal_service',//[!code highlight]
-                containerIdExclude: [//[!code ++]
-                    Baz::class,//[!code ++]
-                ],//[!code ++]
+                containerIdExclude: Baz::class,//[!code ++]
             )
         );
         

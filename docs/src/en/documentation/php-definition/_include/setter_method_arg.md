@@ -4,6 +4,8 @@ When defining dependency injection for a specific parameter, use the name of tha
 
 Setter method parameters that do not receive explicit arguments will be injected automatically by the container, based on its configuration.
 
-Arguments for a setter method can utilize helper functions such as `diGet()`, `diValue()`, `diAutowire()`, and others.
+:::: details Injection into a specific parameter of a setter method can be declared using other helper functions.
 
-For the injection of scalar-type dependencies, it is recommended to use [container parameters](/en/documentation/container-parameters/index.md).
+<!--@include: helper_fn_to_arg.md-->
+
+::::

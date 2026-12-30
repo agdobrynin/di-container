@@ -4,47 +4,48 @@ title: Метод контейнера для вызываемых типов
 ---
 ### Метод контейнера для вызываемых типов { #title }
 
-Контейнер реализует интерфейс `\Kaspi\DiContainer\Interfaces\DiContainerCallInterface` который предоставляет метод `call()` для вызываемых типов[^CallableType] или значений преобразуемых контейнером к такому типу.
+Контейнер реализует интерфейс `\Kaspi\DiContainer\Interfaces\DiContainerCallInterface`
+который предоставляет метод `invoke()` для исполнения любых вызываемых типов[^CallableType] или значений, которые могут быть преобразованы контейнером к `callable` типу.
 
-**Важная особенность метода `call()` – внедрение зависимостей в параметры вызываемых типов происходит автоматически на основании конфигурации контейнера.**
+**Важная особенность метода `invoke()` – внедрение зависимостей в параметры вызываемых типов происходит автоматически на основании конфигурации контейнера.**
 
-Метод `call()` может вызвать `callable` тип, что означает:
+Метод `invoke()` может выполнить любой `callable` тип, что означает:
 - Анонимная функция.
 - Функция.
 - Статический метод PHP-класса.
 - Метод PHP объекта.
 - PHP объект реализующий [магический метод `__invoke()`](https://www.php.net/manual/ru/language.oop5.magic.php#object.invoke).
-- **Метод может `call()` преобразовать** к `callable` не инициализированный PHP-класс и его метод:
-  - Вызов нестатического метода PHP-класса:
+- **Метод `invoke()` может преобразовать** к `callable` типу и выполнить нестатический метод PHP-класса:
+  - Выполнение нестатического метода PHP-класса:
     ```php
-    $container->call([App\Services\Foo::class, 'methodName']);
+    $container->invoke([App\Services\Foo::class, 'methodName']);
+    $container->invoke(App\Services\Foo::class.'::methodName');
     ```
-  - Вызов магического метода `__invoke()` в PHP-классе:
+  - Выполнение магического метода `__invoke()` в PHP-классе:
     ```php
-    $container->call(App\Services\CallableService::class);
+    $container->invoke(App\Services\FooService::class);
     ```
 
 Сигнатура метода:
 
 ```php 
-\Kaspi\DiContainer\Interfaces\DiContainerCallInterface::call(
+\Kaspi\DiContainer\Interfaces\DiContainerCallInterface::invoke(
     array|callable|string $definition,
-     mixed ...$argument
+    array $arguments = [],
 )
 ``` 
 
 Параметры:
 - `$definition` - вызываемый тип или значение преобразуемое к `callable` типу.
-- `$argument` - аргументы вызываемого типа.
+- `$arguments` - аргументы вызываемого типа.
 
 #### Аргументы вызываемого типа { #args }
 
-Параметр переменной длины `$argument` метода `call()` передает аргументы вызываемому типу.
+Параметр `$arguments` метода `invoke()` передает аргументы вызываемому типу.
 
-При объявлении внедрения зависимости в конкретный параметр вызываемого типа, можно использовать [именованные аргументы](https://www.php.net/manual/ru/functions.arguments.php#functions.named-arguments).
+При объявлении внедрения зависимости в конкретный параметр, указывайте в качестве ключа массива в `$arguments` имя этого параметра.
 
-Параметры вызываемого типа не получившие аргументы будут внедрены контейнером самостоятельно, на основании конфигурации.
-
+Параметры не получившие аргументы через `$arguments` будут внедрены контейнером самостоятельно, на основании конфигурации.
 
 ### Нестатический метод PHP-класса { #example-php-class }
 
@@ -67,12 +68,12 @@ $container = (new DiContainerBuilder())
     ->import(namespace: 'App\\', src: '/app/src')//[!code highlight]
     ->build();
 
-$result = $container->call(
+$result = $container->invoke(
     [//[!code ++]
         PostController::class,//[!code ++]
         'store'//[!code ++]
     ],//[!code ++]
-    name: 'Ivan'//[!code ++]
+    ['Ivan']//[!code ++]
 );
 
 var_dump($result);
@@ -119,17 +120,17 @@ php /app/src/container_build.php
 string(22) "The name 'Ivan' saved!"
 ```
 
-Фактически метод `call()` выполнит создание экземпляра класса `\App\Controllers\PostController` с внедрением зависимостей в конструктор и вызовет метод `\App\Controllers\PostController::store()`:
+Фактически метод `invoke()` выполнит создание экземпляра класса `\App\Controllers\PostController` с внедрением зависимостей в конструктор и вызовет метод `\App\Controllers\PostController::store()`:
 
 ```php
 // будет выполнено
 (new \App\Controllers\PostController(serviceOne: new ServiceOne()))
-    ->post(name: 'Ivan')
+    ->post('Ivan')
 ```
 
 ### Магический метод __invoke() в PHP-классе { #example-php-class-invoke }
 
-PHP-класс `App\Controllers\SavePostController` реализует магический метод `__invoke()` который может быть вызван через метод контейнера `call()`.
+PHP-класс `App\Controllers\SavePostController` реализует магический метод `__invoke()` который может быть выполнен через метод контейнера `invoke()`.
 
 ::: code-group
 
@@ -148,9 +149,9 @@ $container = (new DiContainerBuilder())
     ->import(namespace: 'App\\', src: '/app/src')//[!code highlight]
     ->build();
 
-$result = $container->call(
+$result = $container->invoke(
   SavePostController::class,//[!code ++]
-  name: 'Ivan'//[!code ++]
+  ['name' => 'Ivan']//[!code ++]
 );
 
 var_dump($result);
@@ -199,7 +200,7 @@ string(22) "The name 'Ivan' saved!"
 
 ### Функция { #example-function }
 
-Функция `\App\Functions\one_service()` принимает два параметра, первый параметр `$service` – контейнер внедрит автоматически на основании конфигурации, второй параметр `$name` необходимо передать в методе контейнера `call()`. 
+Функция `\App\Functions\one_service()` принимает два параметра, первый параметр `$service` – контейнер внедрит автоматически на основании конфигурации, второй параметр `$name` необходимо передать в методе контейнера `invoke()`. 
 
 ::: code-group
 
@@ -218,9 +219,9 @@ $container = (new DiContainerBuilder())
     ->import(namespace: 'App\\', src: '/app/src')//[!code highlight]
     ->build();
 
-$result = $container->call(
+$result = $container->invoke(
   '\App\Functions\one_service',//[!code ++]
-  name: 'Ivan'//[!code ++]
+  ['name' => 'Ivan']//[!code ++]
 ); 
 
 var_dump($result);
@@ -264,7 +265,7 @@ php /app/src/container_build.php
 string(22) "The name 'Ivan' saved!"
 ```
 
-Фактически метод `call()` выполнит следующий код:
+Фактически метод `invoke()` выполнит следующий код:
 
 ```php
 \App\Functions\one_service(
@@ -275,7 +276,7 @@ string(22) "The name 'Ivan' saved!"
 
 ### Метод PHP объекта { #example-object-method }
 
-В ряде сценариев использования контейнера метод `call()` может оказаться удобным, если вам нужно создать экземпляр PHP-класса, а затем вызвать у него какой-либо метод, при этом внедрение зависимостей в параметры методов происходит автоматически на основании конфигурации контейнера.
+В ряде сценариев использования контейнера метод `invoke()` может оказаться удобным, если вам нужно создать экземпляр PHP-класса, а затем выполнить у него какой-либо метод, при этом внедрение зависимостей в параметры методов происходит автоматически на основании конфигурации контейнера.
 
 ::: code-group
 
@@ -299,9 +300,9 @@ $foo = new Foo();
 $calculateResult = $foo->doCalculateSomething();
 
 if (0 < $calculateResult) {
-    $container->call([$foo, 'save']);
+    $container->invoke([$foo, 'save']);
 } else {
-    $container->call([$foo, 'delete']);
+    $container->invoke([$foo, 'delete']);
 }
 ```
 

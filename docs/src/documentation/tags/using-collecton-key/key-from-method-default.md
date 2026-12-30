@@ -8,8 +8,10 @@ title: «Метод идентификатора» элемента коллек
 
 Если **«метод идентификатора» элемента коллекции по умолчанию** не реализован в PHP-классе, то значение идентификатора будет представлено идентификатором контейнера [^ContainerId] этого элемента.
 
-Внедрение коллекции через [хелпер функцию `diTaggedAs()`](../../php-definition/di-tagged-as.md) или [атрибут `\Kaspi\DiContainer\Attributes\TaggedAs`](../../attribute-definition/tagged-as.md)
-с указанием в параметре `$keyDefaultMethod` имени метода.
+Имя метода указывается в параметре `$keyDefaultMethod` [хелпер функции `diTaggedAs()`](../../php-definition/di-tagged-as.md) или [атрибута `\Kaspi\DiContainer\Attributes\TaggedAs`](../../attribute-definition/tagged-as.md).
+
+> [!TIP]
+> Параметр `$keyDefaultMethod` может быть представлен [плейсхолдером из параметров контейнера](../../container-parameters/expression_in_params.md).
 
 <!--@include: _include/key_from_method.md-->
 <!--@include: _include/important_key_equals.md-->

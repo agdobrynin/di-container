@@ -1,6 +1,7 @@
 ---
 outline: [2,4]
 title: Атрибут Autowire
+hideExampleInListArgViaAttr: true
 ---
 ### Атрибут Autowire
 
@@ -33,7 +34,7 @@ title: Атрибут Autowire
 - `$tags` – тег с метаданными.
 - `$setups` – внедрение зависимостей через сеттер-метод [^SetterMethodMutable] [^SetterMethodImmutable].
 - `$resetter` – [значение для сброса состояния объекта](../object-resetters/index.md).
-- `$isLazy` – объявить «ленивый объект». 
+- `$isLazy` – объявить «ленивый объект».<Badge type="tip" text="requires PHP >=8.4"/>
 
 > [!TIP]
 > Изучите разделы документации:
@@ -139,7 +140,7 @@ int(20)
 ```
 
 
-### Аргументы конструктора PHP-класса { #arguments }
+### Аргументы для конструктора PHP-класса { #arguments }
 
 Параметр `$arguments` атрибута `\Kaspi\DiContainer\Attributes\Autowire` передает аргументы конструктору PHP-класса.
 
@@ -168,7 +169,7 @@ PHP-классы:
 Необходимо объявить PHP-класс `\App\Services\FooService` с разными идентификаторами контейнера и аргументами.
 
 ::: code-group
-<<< @/_code/attribute-definition/autowire/FooServiceAttr.php [FooService.php]
+<<< @/_code/attribute-definition/autowire/FooServiceArgWithAttr.php [FooService.php]
 :::
 
 ::: code-group
@@ -241,9 +242,9 @@ namespace App\Services;
 
 use Kaspi\DiContainer\Attributes\Autowire;
 use Kaspi\DiContainer\Attributes\Setup;
+use Kaspi\DiContainer\Attributes\Parameter;
 use Kaspi\DiContainer\Attributes\SetupImmutable;
-use Kaspi\DiContainer\DiDefinition\DiDefinitionGet as DiGet;
-use Kaspi\DiContainer\DiDefinition\DiDefinitionParameter as Parameter;
+use Kaspi\DiContainer\Attributes\Inject;
 
 #[Autowire(
     setups: [//[!code highlight]
@@ -252,7 +253,7 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionParameter as Parameter;
        ),//[!code ++]
 
         'baz' => new SetupImmutable(//[!code ++]
-            new DiGet(Baz::class)//[!code ++]
+            new Inject(Baz::class)//[!code ++]
         ),//[!code ++]
     ]//[!code highlight]
 )]
@@ -384,7 +385,7 @@ namespace App\Services;
 
 use App\Interfaces\QuxInterface;
 use Kaspi\DiContainer\Attributes\Autowire;
-use Kaspi\DiContainer\DiDefinition\DiDefinitionParameter as DiParameter;
+use Kaspi\DiContainer\Attributes\Parameter;// [!code ++]
 
 class Foo
 {
@@ -392,14 +393,14 @@ class Foo
         #[Autowire(
             id: Bar::class,// [!code ++]
             arguments: [// [!code ++]
-                new DiParameter('emails.bar')// [!code ++]
+                new Parameter('emails.bar')// [!code ++]
             ]// [!code ++]
         )]
         public readonly QuxInterface $qux,
 
         #[Autowire(
             arguments: [// [!code ++]
-                new DiParameter('emails.baz')// [!code ++]
+                new Parameter('emails.baz')// [!code ++]
             ]// [!code ++]
         )]
         public readonly Baz $baz,

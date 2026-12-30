@@ -10,7 +10,7 @@ The combination of methods in the `\Kaspi\DiContainer\DiContainerBuilder` class 
 The chain of build configuration calls must end with the `\Kaspi\DiContainer\DiContainerBuilder::build()` method to obtain the configured dependency container.
 
 The assembled container will provide the standard `get()` and `has()` methods from the [PSR-11](https://www.php-fig.org/psr/psr-11/) specification,
-the [`call()` method](../call/index.md), and an additional [`set()` method](set.md) for dynamically adding definitions to the container.
+the [`invoke()` method](../call/index.md), and an additional [`set()` method](set.md) for dynamically adding definitions to the container.
 
 ```php
 use Kaspi\DiContainer\DiContainerBuilder;
@@ -70,7 +70,7 @@ Application environments are named according to their purpose:
 Local (**dev**) — for developers; test (**test**) — for quality assurance (QA) specialists;
 production (**prod**) — for end users.
 
-Do not use [container compilation](methods/compile-to-file.md) in the development (**dev**) environment; otherwise, any changes you make to the container configuration—such as modifications to application code via attributes, configuration files, etc.—will not be reflected. Container compilation into PHP code occurs only once—during the initial build of the container.
+Do not use [container compilation](methods/compile-to-file.md) in the development (**dev**) environment; otherwise, any changes you make to the container configuration – such as modifications to application code via attributes, configuration files, etc.—will not be reflected. Container compilation into PHP code occurs only once – during the initial build of the container.
 
 #### How to use compilation in different application environments { #how-to-build-container-env }
 
@@ -106,7 +106,7 @@ $container = $builder->build();
 ```
 
 > [!TIP]
-> When deploying a new or modified version of a container in a production environment, it is necessary to remove the previously created container file—for example, by executing a shell script, as shown in the example above:
+> When deploying a new or modified version of a container in a production environment, it is necessary to remove the previously created container file – for example, by executing a shell script, as shown in the example above:
 > ```shell
 >  rm /app/var/container/FooContainer.php
 > ```

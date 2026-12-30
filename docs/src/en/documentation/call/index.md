@@ -4,46 +4,47 @@ title: Container method for callable types
 ---
 ### Container method for callable types { #title }
 
-The container implements the `\Kaspi\DiContainer\Interfaces\DiContainerCallInterface` interface, which provides a `call()` method for callable types[^CallableType] — or for values that the container can convert into such types.
+The container implements the `\Kaspi\DiContainer\Interfaces\DiContainerCallInterface` interface, which provides an `invoke()` method for executing any callable types[^CallableType] or values that the container can convert into a `callable` type.
 
-**An important feature of the `call()` method is that dependency injection into the parameters of these callable types occurs automatically, based on the container's configuration.**
+**An important feature of the `invoke()` method is that dependency injection into the parameters of these callable types occurs automatically, based on the container's configuration.**
 
-The `call()` method can invoke a `callable` type, which means:
+The `invoke()` method can execute any `callable` type, which means:
 - Anonymous function.
 - Function.
 - Static method of a PHP class.
 - Method of a PHP object.
 - A PHP object that implements the [magic method `__invoke()`](https://www.php.net/manual/en/language.oop5.magic.php#object.invoke).
-- **The `call()` method can convert** an uninitialized PHP class and its method into a `callable`:
-  - Invoking a non-static method of a PHP class:
+- **The `invoke()` method can convert** a non-static method of a PHP class into a `callable` type and execute it:
+  - Executing a non-static method of a PHP class:
     ```php
-    $container->call([App\Services\Foo::class, 'methodName']);
+    $container->invoke([App\Services\Foo::class, 'methodName']);
+    $container->invoke(App\Services\Foo::class.'::methodName');
     ```
-  - Invoking the magic method `__invoke()` in a PHP class:
+  - Executing the `__invoke()` magic method in a PHP class:
     ```php
-    $container->call(App\Services\CallableService::class);
+    $container->invoke(App\Services\FooService::class);
     ```
 
 Method signature:
 
 ```php 
-\Kaspi\DiContainer\Interfaces\DiContainerCallInterface::call(
+\Kaspi\DiContainer\Interfaces\DiContainerCallInterface::invoke(
     array|callable|string $definition,
-     mixed ...$argument
+    array $arguments = [],
 )
 ``` 
 
 Parameters:
 - `$definition` – a callable type or a value that can be converted into a `callable` type.
-- `$argument` – arguments for the callable type.
+- `$arguments` – arguments for the callable type.
 
 #### Arguments { #args }
 
-The `$argument` parameter of the `call()` method passes arguments to the callable type.
+The `$arguments` parameter of the `invoke()` method passes arguments to the callable type.
 
-When declaring dependency injection for a specific parameter of a callable type, you can use [named arguments](https://www.php.net/manual/en/functions.arguments.php#functions.named-arguments).
+When declaring dependency injection for a specific parameter, use the name of that parameter as the array key within `$arguments`.
 
-Parameters of the callable type that do not receive arguments will be injected by the container automatically, based on the configuration.
+Parameters that do not receive arguments via `$arguments` will be injected by the container automatically, based on the configuration.
 
 ### Non-static method of a PHP class { #example-php-class }
 
@@ -66,12 +67,12 @@ $container = (new DiContainerBuilder())
     ->import(namespace: 'App\\', src: '/app/src')//[!code highlight]
     ->build();
 
-$result = $container->call(
+$result = $container->invoke(
     [//[!code ++]
         PostController::class,//[!code ++]
         'store'//[!code ++]
     ],//[!code ++]
-    name: 'Ivan'//[!code ++]
+    ['Ivan']//[!code ++]
 );
 
 var_dump($result);
@@ -118,16 +119,16 @@ A message like the following will appear:
 string(22) "The name 'Ivan' saved!"
 ```
 
-In effect, the `call()` method will instantiate the `\App\Controllers\PostController` class—injecting dependencies into its constructor—and then invoke the `\App\Controllers\PostController::store()` method:
+In effect, the `invoke()` method will instantiate the `\App\Controllers\PostController` class injecting dependencies into its constructor and then invoke the `\App\Controllers\PostController::store()` method:
 
 ```php
 (new \App\Controllers\PostController(serviceOne: new ServiceOne()))
-    ->post(name: 'Ivan')
+    ->post('Ivan')
 ```
 
 ### The __invoke() magic method in a PHP class { #example-php-class-invoke }
 
-The PHP class `App\Controllers\SavePostController` implements the magic method `__invoke()`, which can be called via the container's `call()` method.
+The PHP class `App\Controllers\SavePostController` implements the magic method `__invoke()`, which can be executed via the container's `invoke()` method.
 
 ::: code-group
 
@@ -146,9 +147,9 @@ $container = (new DiContainerBuilder())
     ->import(namespace: 'App\\', src: '/app/src')//[!code highlight]
     ->build();
 
-$result = $container->call(
+$result = $container->invoke(
   SavePostController::class,//[!code ++]
-  name: 'Ivan'//[!code ++]
+  ['name' => 'Ivan']//[!code ++]
 );
 
 var_dump($result);
@@ -197,7 +198,7 @@ string(22) "The name 'Ivan' saved!"
 
 ### PHP Function { #example-function }
 
-The `\App\Functions\one_service()` function accepts two parameters: the first parameter, `$service`, is automatically injected by the container based on its configuration, while the second parameter, `$name`, must be passed via the container's `call()` method.
+The `\App\Functions\one_service()` function accepts two parameters: the first parameter, `$service`, is automatically injected by the container based on its configuration, while the second parameter, `$name`, must be passed via the container's `invoke()` method.
 
 ::: code-group
 
@@ -216,9 +217,9 @@ $container = (new DiContainerBuilder())
     ->import(namespace: 'App\\', src: '/app/src')//[!code highlight]
     ->build();
 
-$result = $container->call(
+$result = $container->invoke(
   '\App\Functions\one_service',//[!code ++]
-  name: 'Ivan'//[!code ++]
+  ['name' => 'Ivan']//[!code ++]
 ); 
 
 var_dump($result);
@@ -262,7 +263,7 @@ A message like the following will appear:
 string(22) "The name 'Ivan' saved!"
 ```
 
-In effect, the `call()` method will execute the following code:
+In effect, the `invoke()` method will execute the following code:
 
 ```php
 \App\Functions\one_service(
@@ -273,7 +274,7 @@ In effect, the `call()` method will execute the following code:
 
 ### PHP object method{ #example-object-method }
 
-In some container usage scenarios, the `call()` method can be convenient if you need to instantiate a PHP class and then invoke one of its methods, with dependency injection into the method parameters occurring automatically based on the container's configuration.
+In some container usage scenarios, the `invoke()` method can be convenient if you need to instantiate a PHP class and then execute one of its methods, with dependency injection into the method parameters occurring automatically based on the container's configuration.
 
 ::: code-group
 
@@ -297,9 +298,9 @@ $foo = new Foo();
 $calculateResult = $foo->doCalculateSomething();
 
 if (0 < $calculateResult) {
-    $container->call([$foo, 'save']);
+    $container->invoke([$foo, 'save']);
 } else {
-    $container->call([$foo, 'delete']);
+    $container->invoke([$foo, 'delete']);
 }
 ```
 

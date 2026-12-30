@@ -6,6 +6,9 @@ title: Приоритет тега
 
 Приоритет тега указывается в параметре `$priority` метода `bindTag()`[^BindTag], или [атрибута `\Kaspi\DiContainer\Attributes\Tag`](../../attribute-definition/tag.md).
 
+> [!TIP]
+> Параметр `$priority` может быть представлен [плейсхолдером из параметров контейнера](../../container-parameters/expression_in_params.md).
+
 ### Пример конфигурации { #example-priority-by-tag }
 
 PHP-классы:

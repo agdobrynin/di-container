@@ -8,7 +8,10 @@ For collection elements represented by a PHP class, the **default collection ele
 
 If the **default collection element identifier method** is not implemented within the PHP class, the identifier value will default to the container identifier[^ContainerId] of that element.
 
-A collection can be injected using the [`diTaggedAs()`](../../php-definition/di-tagged-as.md) helper function or the [`\Kaspi\DiContainer\Attributes\TaggedAs`](../../attribute-definition/tagged-as.md) attribute, with the method name specified via the `$keyDefaultMethod` parameter.
+The method name is specified in the `$keyDefaultMethod` parameter of the [`diTaggedAs()` helper function](../../php-definition/di-tagged-as.md) or the [`\Kaspi\DiContainer\Attributes\TaggedAs` attribute](../../attribute-definition/tagged-as.md).
+
+> [!TIP]
+> The `$keyDefaultMethod` parameter can be represented by a [placeholder from container parameters](../../container-parameters/expression_in_params.md).
 
 <!--@include: _include/key_from_method.md-->
 <!--@include: _include/important_key_equals.md-->

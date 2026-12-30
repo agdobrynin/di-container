@@ -1,8 +1,9 @@
 ---
 outline: [2,4]
 title: Хелпер функция diRuntime()
+showExampleBindTagWithMetadata: true
 ---
-### Хелпер функция diRuntime()
+### Хелпер функция diRuntime() { #diruntime }
 
 Хелпер функция `diRuntime()` объявляет PHP-класс в контейнере, реальное состояние которого будет инициализировано вне контейнера, и его значение будет установлено только во время выполнения.
 
@@ -30,7 +31,7 @@ use Kaspi\DiContainer\Interfaces\DiDefinition\{
 
 - `$containerIdentifierOrClass` – идентификатора контейнера[^ContainerId] для «runtime definition».
 - `$message` – сообщение при возникновении ошибки.
-- `$classDefinition` – резервное объявление FQCN[^FQCN] объекта.
+- `$classDefinition` – дополнительно указывает FQCN[^FQCN] в тех случаях, когда `$containerIdentifier` не является FQCN.
 
 Функция `diRuntime()` возвращает объект предоставляющий методы:
 

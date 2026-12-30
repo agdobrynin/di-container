@@ -6,6 +6,9 @@ title: Tag priority
 
 The tag priority is specified in the `$priority` parameter of the `bindTag()`[^BindTag] method, or of the [`\Kaspi\DiContainer\Attributes\Tag`](../../attribute-definition/tag.md) attribute.
 
+> [!TIP]
+> The `$priority` parameter can be represented by a [placeholder from the container parameters](../../container-parameters/expression_in_params.md).
+
 ### Configuration example { #example-priority-by-tag }
 
 PHP classes:

@@ -64,7 +64,7 @@ For the `$mailTo` and `$debug` constructor parameters of the PHP class `\App\Ser
 
 #### Declaration in configuration files { #helper-fn-di-parameter-runtime }
 
-In the `services.php` configuration file, register the PHP class `\App\Services\Foo`. Configure dependency injection for the constructor parameter `$setupType` using the helper function [`diParameterRuntime()`](../php-definition/di-parameter-runtime.md), and for the constructor parameters `$mailTo` and `$debug`—whose values are known in advance—use the helper function [`diParameter()`](../php-definition/di-parameter.md).
+In the `services.php` configuration file, register the PHP class `\App\Services\Foo`. Configure dependency injection for the constructor parameter `$setupType` using the helper function [`diParameterRuntime()`](../php-definition/di-parameter-runtime.md), and for the constructor parameters `$mailTo` and `$debug` – whose values are known in advance – use the helper function [`diParameter()`](../php-definition/di-parameter.md).
 
 ::: code-group
 

@@ -4,7 +4,7 @@ title: Dynamic declaration of an object within a container
 ---
 ### Dynamic declaration of an object within a container { #title }
 
-In some container usage scenarios, it is not possible to declare a PHP class or other definition during the container build process—using the [methods of the `DiContainerBuilder` class](index.md#methods) — because the configuration is not known in advance. The actual state of an object is initialized outside the container and is injected into the container only at runtime.
+In some container usage scenarios, it is not possible to declare a PHP class or other definition during the container build process – using the [methods of the `DiContainerBuilder` class](index.md#methods) — because the configuration is not known in advance. The actual state of an object is initialized outside the container and is injected into the container only at runtime.
 
 The container's `set()` method is defined by the `\Kaspi\DiContainer\Interfaces\DiContainerSetterInterface` interface.
 

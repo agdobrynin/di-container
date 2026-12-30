@@ -11,12 +11,14 @@ title: Идентификатор элемента в метаданных те�
 - **ключ** – имя метаданных в теге.
 - **значение** – идентификатор элемента коллекции.
 
-Внедрение коллекции через [хелпер функцию `diTaggedAs()`](../../php-definition/di-tagged-as.md) или [атрибут `\Kaspi\DiContainer\Attributes\TaggedAs`](../../attribute-definition/tagged-as.md)
-с передачей **имени метаданных** в параметре `$key`.
+Имя метаданных передается в параметре `$key` [хелпер функции `diTaggedAs()`](../../php-definition/di-tagged-as.md) или [атрибута `\Kaspi\DiContainer\Attributes\TaggedAs`](../../attribute-definition/tagged-as.md).
 
 <!--@include: _include/key_in_metadata_defined.md-->
 
 Метаданные тега передаются в параметре `$options` метода `bindTag()` [^BindTag] или [атрибута `\Kaspi\DiContainer\Attributes\Tag`](../../attribute-definition/tag.md).
+
+> [!TIP]
+> Метаданные тега могут быть представлены [плейсхолдерами параметров контейнера](../tag-metadata.md#using-placeholders).
 
 <!--@include: _include/important_key_equals.md-->
 
@@ -121,7 +123,7 @@ php /app/src/container_build.php
 Появится сообщение вида:
 
 ```console
-string(16) "App\Services\Bar"
+string(6) "id_bar"
 string(16) "App\Services\Baz"
 int(2)
 ```
@@ -219,7 +221,7 @@ php /app/src/container_build.php
 Появится сообщение вида:
 
 ```console
-string(16) "App\Services\Bar"
+string(6) "id_bar"
 string(16) "App\Services\Baz"
 int(2)
 ```

@@ -14,7 +14,7 @@ In PHP, `iterable` is a special pseudo-type that encompasses any arrays and obje
 
 In **configuration files**, it is recommended to use anonymous functions that act as [generators](https://www.php.net/manual/en/language.generators.overview.php) (functions utilizing the `yield` keyword); this allows the declaration of definitions to be deferred until the moment they are actually configured.
 
-The container configuration tracks the uniqueness of container identifiers[^ContainerId]. When the `DiContainerBuilder::build()` method is called to construct the container, an exception—implementing the `\Kaspi\DiContainer\Interfaces\Exceptions\ContainerBuilderExceptionInterface` interface—will be thrown if any non-unique container definition identifiers are detected within the configuration files.
+The container configuration tracks the uniqueness of container identifiers[^ContainerId]. When the `DiContainerBuilder::build()` method is called to construct the container, an exception – implementing the `\Kaspi\DiContainer\Interfaces\Exceptions\ContainerBuilderExceptionInterface` interface – will be thrown if any non-unique container definition identifiers are detected within the configuration files.
 
 ### Anonymous function and generator { #example-generator-simple }
 

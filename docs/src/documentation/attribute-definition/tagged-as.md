@@ -1,8 +1,8 @@
 ---
-aside: false
 title: Атрибут TaggedAs
+outline: [2,4]
 ---
-### Атрибут TaggedAs
+### Атрибут TaggedAs { #taggedas }
 
 Атрибут `\Kaspi\DiContainer\Attributes\TaggedAs` внедряет коллекцию элементов из контейнера отмеченных тегом с одинаковым именем.
 
@@ -20,7 +20,7 @@ title: Атрибут TaggedAs
     bool $useKeys = true,
     ?string $key = null,
     ?string $keyDefaultMethod = null,
-    array $containerIdExclude = [],
+    array|string $containerIdExclude = '',
     bool $selfExclude = true
 )
 ```
@@ -41,5 +41,34 @@ title: Атрибут TaggedAs
 > Изучите разделы документации
 > - «[Объявление тега через атрибут](../tags/attribute-definition-tag.md)».
 > - «[Работа с тегами в контейнере](../tags/index.md)».
+
+
+### Плейсхолдер параметра контейнера { #placeholder }
+
+В параметрах `$priorityDefaultMethod`и `$keyDefaultMethod` атрибута значение может быть представлено [плейсхолдером из параметров контейнера](../container-parameters/expression_in_params.md). Важное замечание – результат получения значения параметра через плейсхолдер должен соответствовать типу параметра атрибута.
+
+Пример установки значений через плейсхолдер параметра контейнера:
+
+```php
+<?php
+declare(strict_types=1);
+
+// file: /app/src/Services/Baz.php
+
+namespace App\Service;
+
+use Kaspi\DiContainer\Attributes\TaggedAs;
+
+final class Baz
+{
+    public function __construct(
+        #[TaggedAs(
+            'tag.baz',
+            priorityDefaultMethod: '{baz.default_priority_method}',//[!code ++]
+        )]
+        public readonly iterable $collection,
+    ) {}    
+}
+```
 
 <!--@include: ../_include/term_notes.md-->

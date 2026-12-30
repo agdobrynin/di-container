@@ -1,6 +1,7 @@
 ---
 outline: [2,4]
 title: Autowire attribute
+hideExampleInListArgViaAttr: true
 ---
 ### Autowire attribute
 
@@ -34,7 +35,7 @@ Parameters:
 - `$tags` – tag with metadata.
 - `$setups` – dependency injection via a setter method[^SetterMethodMutable] [^SetterMethodImmutable].
 - `$resetter` – [value for resetting an object's state](../object-resetters/index.md).
-- `$isLazy` – declare a "lazy object". 
+- `$isLazy` – declare a "lazy object".<Badge type="tip" text="requires PHP >=8.4"/>
 
 > [!TIP]
 > Read the documentation section on [injecting "lazy" objects via the container](../lazy-injection/index.md).
@@ -139,7 +140,7 @@ int(20)
 ```
 
 
-### PHP class constructor arguments { #arguments }
+### Arguments for a PHP class constructor { #arguments }
 
 The `$arguments` parameter of the `\Kaspi\DiContainer\Attributes\Autowire` attribute passes arguments to the constructor of a PHP class.
 
@@ -168,7 +169,7 @@ PHP classes:
 It is necessary to declare the PHP class `\App\Services\FooService` with different container identifiers and arguments.
 
 ::: code-group
-<<< @/_code/attribute-definition/autowire/FooServiceAttr.php [FooService.php]
+<<< @/_code/attribute-definition/autowire/FooServiceArgWithAttr.php [FooService.php]
 :::
 
 ::: code-group
@@ -241,9 +242,9 @@ namespace App\Services;
 
 use Kaspi\DiContainer\Attributes\Autowire;
 use Kaspi\DiContainer\Attributes\Setup;
+use Kaspi\DiContainer\Attributes\Parameter;
 use Kaspi\DiContainer\Attributes\SetupImmutable;
-use Kaspi\DiContainer\DiDefinition\DiDefinitionGet as DiGet;
-use Kaspi\DiContainer\DiDefinition\DiDefinitionParameter as Parameter;
+use Kaspi\DiContainer\Attributes\Inject;
 
 #[Autowire(
     setups: [//[!code highlight]
@@ -252,7 +253,7 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionParameter as Parameter;
        ),//[!code ++]
 
         'baz' => new SetupImmutable(//[!code ++]
-            new DiGet(Baz::class)//[!code ++]
+            new Inject(Baz::class)//[!code ++]
         ),//[!code ++]
     ]//[!code highlight]
 )]
@@ -384,7 +385,7 @@ namespace App\Services;
 
 use App\Interfaces\QuxInterface;
 use Kaspi\DiContainer\Attributes\Autowire;
-use Kaspi\DiContainer\DiDefinition\DiDefinitionParameter as DiParameter;
+use Kaspi\DiContainer\Attributes\Parameter;// [!code ++]
 
 class Foo
 {
@@ -392,14 +393,14 @@ class Foo
         #[Autowire(
             id: Bar::class,// [!code ++]
             arguments: [// [!code ++]
-                new DiParameter('emails.bar')// [!code ++]
+                new Parameter('emails.bar')// [!code ++]
             ]// [!code ++]
         )]
         public readonly QuxInterface $qux,
 
         #[Autowire(
             arguments: [// [!code ++]
-                new DiParameter('emails.baz')// [!code ++]
+                new Parameter('emails.baz')// [!code ++]
             ]// [!code ++]
         )]
         public readonly Baz $baz,

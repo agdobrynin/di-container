@@ -1,8 +1,9 @@
 ---
 outline: [2,4]
 title: Helper function diRuntime()
+showExampleBindTagWithMetadata: true
 ---
-### Helper function diRuntime()
+### Helper function diRuntime() { #diruntime }
 
 The helper function `diRuntime()` declares a PHP class within the container; its actual state is initialized outside the container, and its value is set only at runtime.
 
@@ -30,7 +31,7 @@ Parameters:
 
 - `$containerIdentifierOrClass` – the container identifier[^ContainerId] for a "runtime definition".
 - `$message` – the error message.
-- `$classDefinition` – a fallback FQCN[^FQCN] declaration for the object.
+- `$classDefinition` – additionally specifies the FQCN[^FQCN] in cases where `$containerIdentifier` is not an FQCN.
 
 The `diRuntime()` function returns an object that provides the following methods:
 

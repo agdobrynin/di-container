@@ -2,7 +2,7 @@
 outline: [2,4]
 title: Helper function diProxyClosure()
 ---
-### Helper function diProxyClosure()
+### Helper function diProxyClosure() { #diproxyclosure }
 
 The helper function `diProxyClosure()` injects a lazy dependency via the built-in PHP class `\Closure`, deferring the dependency's initialization until the moment it is actually used.
 
@@ -42,6 +42,28 @@ The `diProxyClosure()` function returns an object that provides the following me
 Tags allow a lazy definition to be associated with a collection of elements marked with a single tag.
 
 <!--@include: ./_include/bind_tag.md-->
+
+```php
+<?php
+declare(strict_types=1);
+
+// file: /app/config/lazy_entries.php
+
+use App\Services\Bar;
+
+use function Kaspi\DiContainer\diProxyClosure;
+
+return static function(): Generator {
+    yield 'services.bar_lazy' => diProxyClosure(
+        Bar::class,
+        isSingleton: true
+    )
+        ->bindTag(
+            'tags.foo',
+            priority: '{bar_lazy.priority}',//[!code ++]
+        );
+};
+```
 
 ### Container identifier for lazy definition { #container-id }
 

@@ -9,9 +9,15 @@ title: «Метод-приоритета» тега
 При объявлении тега в [файлах конфигураций](../../container-builder/configuration_files.md) «метод-приоритета» объявляется через [метаданные](../tag-metadata.md) в параметре `$options` метода `bindTag()`[^BindTag].
 **Имя метаданных должно быть** представлено строкой `'priority.method'`, значение – имя метода.
 
+<!--@include: _include/tip_priority_method_const.md-->
+
 При объявлении тега через атрибут `\Kaspi\DiContainer\Attributes\Tag` «метод-приоритета» указывается в параметре `$priorityMethod`.
 
 <!--@include: _include/method_note.md-->
+
+
+> [!TIP]
+> Значение «метода-приоритета» может быть представлено [плейсхолдером из параметров контейнера](../../container-parameters/expression_in_params.md).
 
 ### Пример конфигурации { #example }
 

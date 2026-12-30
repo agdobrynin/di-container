@@ -1,8 +1,8 @@
 ---
-aside: false
 title: Tag attribute
+outline: [2,4]
 ---
-### Tag attribute
+### Tag attribute { #tag }
 
 The `\Kaspi\DiContainer\Attributes\Tag` attribute declares a tag and metadata for a PHP class.
 
@@ -28,6 +28,15 @@ Parameters:
 - `$priorityMethod` – the "priority method."
 
 > [!TIP]
-> A more detailed description can be found in the section [Tags](../tags/index.md).
+> - Documentation section: [description of working with tags](/en/documentation/tags/index.md).
+> - Documentation section: [tag metadata](/en/documentation/tags/tag-metadata.md).
+
+### Metadata and container parameter placeholder { #metadata-placeholder }
+
+In the `$options`, `$priority`, and `$priorityMethod` attribute parameters, the value can be represented by a [placeholder from container parameters](../container-parameters/expression_in_params.md). It is important to note that the value resolved from the placeholder must match the expected type for that attribute parameter.
+
+Example of setting values using the `\Kaspi\DiContainer\Attributes\Tag` attribute:
+
+<<< @/_code/Tags/src/Services/FooTagPlaceholder.php [Foo.php]
 
 <!--@include: ../_include/term_notes.md-->

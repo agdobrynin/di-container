@@ -2,7 +2,7 @@
 outline: [2,4]
 title: Хелпер функция diProxyClosure()
 ---
-### Хелпер функция diProxyClosure()
+### Хелпер функция diProxyClosure() { #diproxyclosure }
 
 Хелпер функция `diProxyClosure()` внедряет «ленивую» зависимость через встроенный PHP-класс `\Closure`,
 откладывая инициализацию зависимости до момента фактического его использования.
@@ -43,6 +43,28 @@ use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionTagArgumentInterface;
 Теги позволяют отнести «ленивое» определение к коллекции элементов отмеченных одним тегом.
 
 <!--@include: ./_include/bind_tag.md-->
+
+```php
+<?php
+declare(strict_types=1);
+
+// file: /app/config/lazy_entries.php
+
+use App\Services\Bar;
+
+use function Kaspi\DiContainer\diProxyClosure;
+
+return static function(): Generator {
+    yield 'services.bar_lazy' => diProxyClosure(
+        Bar::class,
+        isSingleton: true
+    )
+        ->bindTag(
+            'tags.foo',
+            priority: '{bar_lazy.priority}',//[!code ++]
+        );
+};
+```
 
 ### Идентификатор контейнера для «ленивого» определения { #container-id }
 

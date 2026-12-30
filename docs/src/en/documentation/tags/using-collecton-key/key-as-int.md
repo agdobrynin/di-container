@@ -9,7 +9,7 @@ A collection being injected can be represented as a simple list, where element i
 When declaring the injection of such a list-like collection, you must set the `$useKeys` parameter to `false` within the [`diTaggedAs()`](../../php-definition/di-tagged-as.md) helper function or the [`\Kaspi\DiContainer\Attributes\TaggedAs`](../../attribute-definition/tagged-as.md) attribute.
 
 > [!WARNING]
-> Declaring the implementation of a collection/list means that other parameters of the helper function or attribute—those responsible for extracting the identifiers of the collection's elements—will be ignored.
+> Declaring the implementation of a collection/list means that other parameters of the helper function or attribute – those responsible for extracting the identifiers of the collection's elements – will be ignored.
 
 ### Example of implementing a list collection { #example }
 
@@ -21,7 +21,7 @@ PHP classes:
 <<< @/_code/TagsId/src/Services/Baz.php
 :::
 
-It is necessary to inject a collection specifically a list—into the `$services` constructor parameter of the PHP class `\App\Services\Foo`, where the identifiers of the collection elements are represented by integers ranging from `0` to `n`.
+It is necessary to inject a collection specifically a list – into the `$services` constructor parameter of the PHP class `\App\Services\Foo`, where the identifiers of the collection elements are represented by integers ranging from `0` to `n`.
 
 #### Declaration in configuration files { #example-php-definition }
 

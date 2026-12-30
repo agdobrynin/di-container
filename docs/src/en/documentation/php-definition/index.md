@@ -13,10 +13,10 @@ Definitions are declared via helper functions that provide a simple and intuitiv
 Since these helper functions feature lazy parameter initialization, they have a minimal impact on the initial loading of the container.
 
 > [!TIP]
-> ✅ You do not need to explicitly instruct the container on how to inject a type-hinted parameter [^TypeHints] for a PHP class method or a `callable`; provided that the required type has already been registered in the container or requires no additional configuration, the container will automatically inject the dependency.
+>  You do not need to explicitly instruct the container on how to inject a type-hinted parameter [^TypeHints] for a PHP class method or a `callable`; provided that the required type has already been registered in the container or requires no additional configuration, the container will automatically inject the dependency.
 
 > [!TIP]
-> ✅ For parameters in PHP class methods or `callable` types, you can specify [scalar types](https://www.php.net/manual/en/language.types.type-system.php#language.types.type-system.atomic.scalar), `null`, or enumerated types directly – without needing to specify how such dependencies should be injected. For recurring scalar values, it is recommended to use [container parameters](../container-parameters/index.md).
+>  For parameters in PHP class methods or `callable` types, you can specify [scalar types](https://www.php.net/manual/en/language.types.type-system.php#language.types.type-system.atomic.scalar), `null`, or enumerated types directly – without needing to specify how such dependencies should be injected. For recurring scalar values, it is recommended to use [container parameters](../container-parameters/index.md).
 
 #### Helper functions { #helper-fn }
 
