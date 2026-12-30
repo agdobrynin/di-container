@@ -333,7 +333,7 @@ class TagPriorityMethodTest extends TestCase
     #[TestWith([
         Fixtures\Foo::class,
         [TAG_PRIORITY_METHOD => 'getPriorityUnexpectedVal'],
-        '"Tests\Tag\Fixtures\Foo::getPriorityUnexpectedVal()" must return a non-empty string, an integer, or null, object(\stdClass) returned.',
+        '"Tests\Tag\Fixtures\Foo::getPriorityUnexpectedVal()" must return a non-empty string, an integer, or null, \stdClass#',
     ])]
     public function testPriorityMethodReturnUnexpectedTypeViaBidTag(string $class, array $metadata, string $expectMessage): void
     {
@@ -369,7 +369,7 @@ class TagPriorityMethodTest extends TestCase
     #[TestWith([
         Fixtures\Bar::class,
         'bar9',
-        '"Tests\Tag\Fixtures\Bar::getPriorityUnexpectedVal()" must return a non-empty string, an integer, or null, object(\stdClass) returned.',
+        '"Tests\Tag\Fixtures\Bar::getPriorityUnexpectedVal()" must return a non-empty string, an integer, or null, \stdClass#',
     ])]
     public function testPriorityMethodReturnUnexpectedTypeViaAttribute(string $class, string $tag, string $expectMessage): void
     {

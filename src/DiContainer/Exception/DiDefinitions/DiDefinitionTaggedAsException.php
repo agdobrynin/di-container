@@ -28,7 +28,7 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
                 .'The $key parameter may be defined via the helper function "\Kaspi\DiContainer\diTagged()" or the "\%s" attribute '
                 .'and passed into the "\%s" container definition.',
                 $tag,
-                ExceptionValueFormatter::formatString($key),
+                ExceptionValueFormatter::formatValue($key),
                 TaggedAs::class,
                 DiDefinitionTaggedAs::class,
             )
@@ -96,7 +96,7 @@ final class DiDefinitionTaggedAsException extends DiDefinitionException
                 $entryId,
                 $tag,
                 $metadataName,
-                ExceptionValueFormatter::formatString($callableName, 100, '\\'),
+                ExceptionValueFormatter::formatValue($callableName, maxStringLength: false, skipEscapeChar: ['\\']),
                 $placeHolderMessage,
                 $metadataValue,
             ),

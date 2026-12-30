@@ -52,7 +52,7 @@ trait SetupAttributeTrait
             throw new AutowireAttributeException(
                 sprintf(
                     'The $method parameter must be a valid method name, got %s.',
-                    ExceptionValueFormatter::formatString($method),
+                    ExceptionValueFormatter::formatValue($method),
                 )
             );
         }
