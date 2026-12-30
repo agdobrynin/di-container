@@ -16,6 +16,10 @@ title: «Метод идентификатора» элемента коллек
 
 Метаданные тега передаются в параметре `$options` метода `bindTag()` [^BindTag] или [атрибута `\Kaspi\DiContainer\Attributes\Tag`](../../attribute-definition/tag.md).
 
+> [!TIP]
+> Метаданные тега могут быть представлены [плейсхолдерами параметров контейнера](../tag-metadata.md#using-placeholders).
+
+
 <!--@include: _include/key_from_method.md-->
 
 <!--@include: _include/important_key_equals.md-->

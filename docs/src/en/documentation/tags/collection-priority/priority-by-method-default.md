@@ -10,6 +10,9 @@ If no **default priority method** is defined in the PHP class, the collection el
 
 The **default priority method** is specified via the `$priorityDefaultMethod` parameter in the [`diTaggedAs()`](../../php-definition/di-tagged-as.md) helper function or within the [`\Kaspi\DiContainer\Attributes\TaggedAs`](../../attribute-definition/tagged-as.md) attribute.
 
+> [!TIP]
+> The `$priorityDefaultMethod` parameter can be represented by a [placeholder from the container parameters](../../container-parameters/expression_in_params.md).
+
 <!--@include: _include/method_note.md-->
 
 ### Configuration example { #example }

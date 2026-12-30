@@ -17,6 +17,9 @@ title: Идентификатор элемента в метаданных те�
 
 Метаданные тега передаются в параметре `$options` метода `bindTag()` [^BindTag] или [атрибута `\Kaspi\DiContainer\Attributes\Tag`](../../attribute-definition/tag.md).
 
+> [!TIP]
+> Метаданные тега могут быть представлены [плейсхолдерами параметров контейнера](../tag-metadata.md#using-placeholders).
+
 <!--@include: _include/important_key_equals.md-->
 
 ### Пример извлечения идентификатора элемента из метаданных { #example-key-in-metadata }

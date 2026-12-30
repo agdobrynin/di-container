@@ -14,6 +14,9 @@ When declaring a tag using the `\Kaspi\DiContainer\Attributes\Tag` attribute, th
 
 <!--@include: _include/method_note.md-->
 
+> [!TIP]
+> The value of the priority method can be represented by a [placeholder from the container parameters](../../container-parameters/expression_in_params.md).
+
 ### Configuration example { #example }
 
 PHP classes:

@@ -15,6 +15,10 @@ title: «Метод-приоритета» тега
 
 <!--@include: _include/method_note.md-->
 
+
+> [!TIP]
+> Значение «метода-приоритета» может быть представлено [плейсхолдером из параметров контейнера](../../container-parameters/expression_in_params.md).
+
 ### Пример конфигурации { #example }
 
 PHP-классы:

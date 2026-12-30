@@ -10,6 +10,9 @@ If the **default collection element identifier method** is not implemented withi
 
 The method name is specified in the `$keyDefaultMethod` parameter of the [`diTaggedAs()` helper function](../../php-definition/di-tagged-as.md) or the [`\Kaspi\DiContainer\Attributes\TaggedAs` attribute](../../attribute-definition/tagged-as.md).
 
+> [!TIP]
+> The `$keyDefaultMethod` parameter can be represented by a [placeholder from container parameters](../../container-parameters/expression_in_params.md).
+
 <!--@include: _include/key_from_method.md-->
 <!--@include: _include/important_key_equals.md-->
 

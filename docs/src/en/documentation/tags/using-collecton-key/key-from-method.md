@@ -16,6 +16,9 @@ The metadata name is passed via the `$key` parameter in the [`diTaggedAs()` help
 
 Tag metadata is passed via the `$options` parameter of the `bindTag()`[^BindTag]  method or the [`\Kaspi\DiContainer\Attributes\Tag`](../../attribute-definition/tag.md) attribute.
 
+> [!TIP]
+> Tag metadata can be represented using [container parameter placeholders](../tag-metadata.md#using-placeholders).
+
 <!--@include: _include/key_from_method.md-->
 
 <!--@include: _include/important_key_equals.md-->

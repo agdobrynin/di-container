@@ -10,6 +10,9 @@ title: «Метод идентификатора» элемента коллек
 
 Имя метода указывается в параметре `$keyDefaultMethod` [хелпер функции `diTaggedAs()`](../../php-definition/di-tagged-as.md) или [атрибута `\Kaspi\DiContainer\Attributes\TaggedAs`](../../attribute-definition/tagged-as.md).
 
+> [!TIP]
+> Параметр `$keyDefaultMethod` может быть представлен [плейсхолдером из параметров контейнера](../../container-parameters/expression_in_params.md).
+
 <!--@include: _include/key_from_method.md-->
 <!--@include: _include/important_key_equals.md-->
 
