@@ -41,6 +41,7 @@ use stdClass;
 
 use function bin2hex;
 use function random_bytes;
+use function spl_object_id;
 
 /**
  * @internal
@@ -206,6 +207,7 @@ class SourceParametersOnCompiledContainerTest extends TestCase
 
     public function testCompileInvalidBehaviorOnRuntimeParameterWrongType(): void
     {
+        $std = new stdClass();
         $container = $this->containerBuilder->compileToFile(
             vfsStream::url('root/'),
             $this->containerClass,
@@ -217,7 +219,7 @@ class SourceParametersOnCompiledContainerTest extends TestCase
             ->addParameters([
                 'foo' => '{bar}',
                 'bar' => 'Lorem ipsum',
-                'baz' => new stdClass(),
+                'baz' => $std,
             ])
             ->build()
         ;
@@ -231,7 +233,7 @@ class SourceParametersOnCompiledContainerTest extends TestCase
         self::assertTrue($params->has('baz'));
 
         $this->expectException(ParameterExceptionInterface::class);
-        $this->expectExceptionMessage('Failed to resolve container parameter "baz": unsupported value type. Expected scalar, an enum, or null, got object(\stdClass).');
+        $this->expectExceptionMessage('Failed to resolve container parameter "baz": unsupported value type. Expected scalar, an enum, or null, got \stdClass#'.spl_object_id($std).' {}.');
 
         $params->get('baz');
     }

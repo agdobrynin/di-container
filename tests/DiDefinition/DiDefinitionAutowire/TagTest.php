@@ -35,6 +35,7 @@ use Tests\DiDefinition\DiDefinitionAutowire\Fixtures\TaggedClassBindTagTwo;
 use Tests\DiDefinition\DiDefinitionAutowire\Fixtures\TaggedClassBindTagTwoDefault;
 
 use function array_keys;
+use function spl_object_id;
 
 /**
  * @internal
@@ -213,11 +214,13 @@ class TagTest extends TestCase
 
     public static function dataProviderPriorityTagMethodByOptionsWrongType(): Generator
     {
-        yield 'array' => [['priority.method' => ['method']], '[\'method\']'];
+        yield 'array' => [['priority.method' => ['method']], '["method"]'];
 
         yield 'boolean' => [['priority.method' => true], 'true'];
 
-        yield 'stdClass' => [['priority.method' => new stdClass()], 'object(\stdClass)'];
+        $c = new stdClass();
+
+        yield 'stdClass' => [['priority.method' => $c], '\stdClass#'.spl_object_id($c).' {}'];
     }
 
     public function testGetPriorityByDefaultPriorityTagMethodSuccess(): void

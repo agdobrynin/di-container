@@ -131,7 +131,7 @@ class KeyTest extends TestCase
     public function testGetKeyByMethodFailReturn(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('The method for getting the collection item identifier returned an unexpected value for the container entry with identifier "Tests\TaggedAsKeys\Fixtures\One" and tag "tags.one": the method "Tests\TaggedAsKeys\Fixtures\One::getKeyFail()" must return a non-empty string, [\'ok\', \'yap\'] returned.');
+        $this->expectExceptionMessage('The method for getting the collection item identifier returned an unexpected value for the container entry with identifier "Tests\TaggedAsKeys\Fixtures\One" and tag "tags.one": the method "Tests\TaggedAsKeys\Fixtures\One::getKeyFail()" must return a non-empty string, ["ok", "yap"] returned.');
 
         $this->container->expects(self::once())
             ->method('findTaggedDefinitions')
@@ -204,7 +204,7 @@ class KeyTest extends TestCase
     public function testGetKeyByDefaultMethodWrongReturnType(): void
     {
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('the method "Tests\TaggedAsKeys\Fixtures\Two::getDefaultKeyWrongReturnType()" must return a non-empty string, object(\Tests\TaggedAsKeys\Fixtures\One) returned');
+        $this->expectExceptionMessage('the method "Tests\TaggedAsKeys\Fixtures\Two::getDefaultKeyWrongReturnType()" must return a non-empty string, \Tests\TaggedAsKeys\Fixtures\One#');
 
         $this->container->expects(self::once())
             ->method('findTaggedDefinitions')

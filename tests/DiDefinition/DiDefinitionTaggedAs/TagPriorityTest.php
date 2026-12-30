@@ -22,6 +22,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
+use function spl_object_id;
+
 /**
  * @internal
  */
@@ -98,17 +100,25 @@ class TagPriorityTest extends TestCase
 
     public function testUnsupportedPriorityOnNonObjectDefinition(): void
     {
-        $class = new class {
+        $priority = new stdClass();
+        $priority->foo = 'bar';
+        $priority->bar = 'baz';
+        $priority->bat = 'qux';
+        $priority->qux = 'quuz';
+        $priority->quuz = 'bars';
+        $priority->bars = 'foos';
+
+        $class = new class($priority) {
             use TagsTrait;
 
-            public function __construct()
+            public function __construct($priority)
             {
-                $this->tags['foo'] = ['priority' => new stdClass()];
+                $this->tags['foo'] = ['priority' => $priority];
             }
         };
 
         $this->expectException(DiDefinitionExceptionInterface::class);
-        $this->expectExceptionMessage('The priority for tag "foo" must be a non-empty string, an integer, or null, got object(\stdClass).');
+        $this->expectExceptionMessage('The priority for tag "foo" must be a non-empty string, an integer, or null, got \stdClass#'.spl_object_id($priority).' {foo: "bar", bar: "baz", bat: "qux", qux: "quuz", quuz: "bars", ... (1 more)}.');
 
         $class->getTagPriority('foo');
     }
