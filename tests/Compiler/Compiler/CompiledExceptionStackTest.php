@@ -58,7 +58,7 @@ class CompiledExceptionStackTest extends TestCase
     private DiContainerInterface $container;
     private DiContainerDefinitionsInterface $mockDiContainerDefinitions;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         vfsStream::setup();
 
@@ -94,9 +94,9 @@ class CompiledExceptionStackTest extends TestCase
         $this->container = new ($compiler->getContainerFQN()->getFQN())();
     }
 
-    public function tearDown(): void
+    protected function tearDown(): void
     {
-        unset($this->container);
+        unset($this->container, $this->mockDiContainerDefinitions);
     }
 
     public function testGenerateExceptionStack(): void

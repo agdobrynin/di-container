@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kaspi\DiContainer\Parameters;
 
 use Iterator;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\ParameterCallCircularException;
 use Kaspi\DiContainer\Exception\ParameterException;
 use Kaspi\DiContainer\Exception\ParameterNotFoundException;
@@ -18,7 +19,6 @@ use function array_key_first;
 use function array_key_last;
 use function array_keys;
 use function count;
-use function get_debug_type;
 use function implode;
 use function is_array;
 use function is_int;
@@ -91,7 +91,7 @@ abstract class AbstractSourceParameters implements SourceParametersMutableInterf
     {
         if ($this->has($name)) {
             throw new ParameterException(
-                sprintf('The container parameter "%s" already defined.', $name)
+                sprintf('The container parameter "%s" is already defined.', $name)
             );
         }
 
@@ -120,13 +120,7 @@ abstract class AbstractSourceParameters implements SourceParametersMutableInterf
         }
     }
 
-    /**
-     * @return SourceParameterType
-     *
-     * @throws ParameterNotFoundExceptionInterface
-     * @throws ParameterExceptionInterface
-     */
-    protected function resolveValue(mixed $value): array|bool|float|int|string|UnitEnum|null
+    public function resolveValue(mixed $value): array|bool|float|int|string|UnitEnum|null
     {
         if (is_string($value)) {
             return $this->resolveString($value);
@@ -137,14 +131,24 @@ abstract class AbstractSourceParameters implements SourceParametersMutableInterf
 
             foreach ($value as $k => $v) {
                 if (!is_array($v) && !is_scalar($v) && null !== $v && !($v instanceof UnitEnum)) {
-                    throw $this->unsupportedValueType($v);
+                    throw $this->unsupportedValueType($v, $value);
                 }
 
                 $rK = is_string($k) ? $this->resolveString($k) : $k;
 
                 if (!is_int($rK) && !is_string($rK)) {
+                    $suffix = null === array_key_last($this->nameCircularCallWatcher)
+                        ? sprintf(' Raw value passed for resolution: %s', ExceptionValueFormatter::formatValue($value))
+                        : '';
+
                     throw new ParameterException(
-                        sprintf('%s: Resolved array key "%s" got type "%s". Array key must be resolve as integer or string type.', $this->getExceptionPartMessage(), $k, get_debug_type($rK))
+                        sprintf(
+                            '%s: array key "%s" must resolve to an integer or a string, got %s.%s',
+                            $this->getExceptionPartMessage(),
+                            $k,
+                            ExceptionValueFormatter::formatValue($rK),
+                            $suffix
+                        )
                     );
                 }
 
@@ -155,7 +159,7 @@ abstract class AbstractSourceParameters implements SourceParametersMutableInterf
         }
 
         if (!is_scalar($value) && null !== $value && !($value instanceof UnitEnum)) {
-            throw $this->unsupportedValueType($value);
+            throw $this->unsupportedValueType($value, $value);
         }
 
         return $value;
@@ -197,7 +201,13 @@ abstract class AbstractSourceParameters implements SourceParametersMutableInterf
 
             if (!is_numeric($partValue) && !is_string($partValue)) {
                 throw new ParameterException(
-                    sprintf('%s: cannot concatenate value from parameter placeholder "%s" as type "%s" into string. A part value must be presents as number or string types.', $this->getExceptionPartMessage(), $placeHolder, get_debug_type($partValue))
+                    sprintf(
+                        '%s: cannot concatenate the value from parameter placeholder "%s" into a string, got %s. '
+                        .'Each part must be a number or a string.',
+                        $this->getExceptionPartMessage(),
+                        $placeHolder,
+                        ExceptionValueFormatter::formatValue($partValue),
+                    )
                 );
             }
 
@@ -207,20 +217,50 @@ abstract class AbstractSourceParameters implements SourceParametersMutableInterf
         return (string) preg_replace_callback('/{([^{\s]+)}|{{/', $replaceCallback, $value);
     }
 
-    protected function unsupportedValueType(mixed $value): ParameterException
+    protected function unsupportedValueType(mixed $value, mixed $srcValue): ParameterException
     {
         $resolvingName = array_key_last($this->nameCircularCallWatcher);
 
+        if (null === $resolvingName) {
+            if (!is_array($srcValue)) {
+                return new ParameterException(
+                    sprintf(
+                        'Unsupported container parameter type: expected scalar, enum, or null, got %s.',
+                        ExceptionValueFormatter::formatValue($srcValue)
+                    )
+                );
+            }
+
+            return new ParameterException(
+                sprintf(
+                    'The array contains an unsupported value: %s. '
+                    .'It must contain scalar, enum, or null values, got %s.',
+                    ExceptionValueFormatter::formatValue($value),
+                    ExceptionValueFormatter::formatValue($srcValue)
+                )
+            );
+        }
+
         return new ParameterException(
-            sprintf('%s: the parameter "%s" has unsupported value type: "%s". The parameter value can be scalar, enumerated, or null.', $this->getExceptionPartMessage(), $resolvingName, get_debug_type($value))
+            sprintf(
+                '%s: unsupported value type. Expected scalar, an enum, or null, got %s.',
+                $this->getExceptionPartMessage(),
+                ExceptionValueFormatter::formatValue($value),
+            )
         );
     }
 
     protected function getExceptionPartMessage(): string
     {
-        return 1 < count($this->nameCircularCallWatcher)
-            ? sprintf('An error occurred when resolving container parameters "%s"', implode('" -> "', array_keys($this->nameCircularCallWatcher)))
-            : sprintf('An error occurred when resolving the container parameter "%s"', array_key_first($this->nameCircularCallWatcher));
+        if (1 < count($this->nameCircularCallWatcher)) {
+            return sprintf('Failed to resolve container parameters "%s"', implode('" -> "', array_keys($this->nameCircularCallWatcher)));
+        }
+
+        $paramName = array_key_first($this->nameCircularCallWatcher);
+
+        return is_string($paramName)
+            ? sprintf('Failed to resolve container parameter "%s"', $paramName)
+            : 'Failed to resolve value from container parameters';
     }
 
     /**

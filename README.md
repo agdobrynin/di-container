@@ -26,7 +26,7 @@
 
 ## Installation
 
-```shell
+```sh
 composer require kaspi/di-container
 ```
 
@@ -167,6 +167,11 @@ We welcome contributions from the community toward improving the project.
 
 ### Bug Reports
 
+> [!IMPORTANT]
+> If you have discovered a security-related issue, please do not create a GitHub issue; instead, send an email to agdobrynin@gmail.com
+>
+
+#### Create report
 Create a [new bug report](https://github.com/agdobrynin/di-container/issues/new?title=Bug&labels=bug&body=1.%20Operation%20system%3A%0A2.%20PHP%20version%3A%20%0A3.%20kaspi%2Fdi-container%20version%3A%20%0A%0A---%0A%0A**Steps%20to%20reproduce%20the%20error%3A**%20%0A%0A) with description:
 1. PHP version
 2. Kaspi/di-container version
@@ -195,39 +200,70 @@ Requirements:
 - ext-tokenizer
 
 Clone repository:
-```shell
+```sh
 git clone https://github.com/agdobrynin/di-container.git && cd di-container
 ```
 Install dependencies:
-```shell
+```sh
 composer install
 ```
 
 ### Tests
 
 Run tests without calculating code coverage:
-```shell
+```sh
 composer test
 ```
 
 Running tests with code coverage analysis:
-```shell
+```sh
 composer test-cover
 ```
 
 ### Static code analysis
 
 For static analysis, we use the [PHPStan](https://github.com/phpstan/phpstan) package:
-```shell
+```sh
 composer stat
 ```
 
 ### Code style
-To bring the code into compliance with standards, we use **php-cs-fixer**, which is declared in the composer dev dependency:
 
-```shell
-composer fixer
+[PHP CS Fixer](https://packagist.org/packages/friendsofphp/php-cs-fixer) - a tool to automatically fix PHP code style.
+
+Run for checking purposes only:
+```sh
+composer cs
 ``` 
+
+Run to fixing:
+```sh
+composer cs-fix
+```
+
+### Rector
+[Rector](https://packagist.org/packages/rector/rector) instantly upgrades and refactors the PHP code.
+
+Run in check-only mode:
+```sh
+composer rector
+``` 
+
+Run to apply fixes:
+```sh
+composer rector-fix
+```
+
+### Run all stages of code verification
+
+- Run **PHP CS Fixer**
+- Run **PHPStan**
+- Run **Tests**
+- Run **Rector**
+
+```sh
+composer review
+```
 
 ### Using a Docker image with PHP 8.1, 8.2, 8.3, 8.4, 8.5
 
@@ -235,68 +271,145 @@ You can specify the image and PHP version in the `.env` file using the `PHP_IMAG
 By default, the container is built using the `php:8.1-cli-alpine` image.
 
 Build docker image:
-```shell
+```sh
 docker-compose build
 ```
 
 Install PHP composer dependencies:
-```shell
-docker-compose run --rm php composer install
-```
-🔔 If `make` is installed on the system:
-```shell
+```sh
 make install
 ```
+<details>
+<summary>Without the `make` command</summary>
+
+```sh
+docker-compose run --rm --remove-orphans php composer install
+```
+</details>
+
 #### Tests in Docker
 
 Running tests without a code coverage report:
-```shell
-docker-compose run --rm php vendor/bin/phpunit --no-coverage
-```
-🔔 If `make` is installed on the system:
-```shell
+```sh
 make test
 ```
 
 Tests with a code coverage report:
-```shell
-docker-compose run --rm php vendor/bin/phpunit
-```
-🔔 If `make` is installed on the system:
-```shell
+```sh
 make test-cover
 ```
 
-#### PHPStan static code analysis
+<details>
+<summary>Without the `make` command</summary>
 
-```shell
-docker-compose run --rm php vendor/bin/phpstan
+Runs tests only:
+
+```sh
+docker-compose run --rm --remove-orphans php vendor/bin/phpunit --no-coverage
 ```
-🔔 If `make` is installed on the system:
-```shell
+
+Runs tests with coverage report:
+
+```sh
+docker-compose run --rm --remove-orphans php vendor/bin/phpunit
+```
+</details>
+
+#### PHPStan static code analysis in Docker
+
+```sh
 make stat
 ```
+<details>
+<summary>Without the `make` command</summary>
 
-#### Run all stages of code verification
+```sh
+docker-compose run --rm --remove-orphans php vendor/bin/phpstan
+```
+</details>
+
+#### PHP CS Fixer in Docker
+
+Run for checking purposes only:
+```sh
+make cs
+```
+Run to fixing:
+```sh
+make cs-fix
+```
+
+<details>
+
+<summary>Without the `make` command</summary>
+
+Run for checking purposes only:
+```sh
+docker-compose run --rm --remove-orphans php vendor/bin/php-cs-fixer check --diff
+```
+Run to fixing:
+```sh
+docker-compose run --rm --remove-orphans php vendor/bin/php-cs-fixer fix
+```
+</details>
+
+
+#### Rector – automated refactoring and updates of PHP code in Docker
+
+Run in check-only mode:
+```sh
+make rector
+```
+Run to apply fixes:
+```sh
+make rector-fix
+```
+
+<details>
+<summary>Without the `make` command</summary>
+
+Run Rector in check-only mode:
+
+```sh
+docker-compose run --rm --remove-orphans php vendor/bin/rector process --dry-run
+```
+Run Rector to apply fixes:
+```sh
+docker-compose run --rm --remove-orphans php vendor/bin/rector process
+```
+</details>
+
+
+#### Run all stages of code verification in Docker
 
 - Fix code-style
 - Run stat analyzer
 - Run tests
+- Run "Rector"
 
-```shell
-make all
+```sh
+make review
 ```
 
 ### Running tests for all supported PHP versions via Docker images
 
 Before running the tests, the `vendor` directory and the `composer.lock` file are deleted, dependencies are installed, and only then are the tests executed:
-```shell
+```sh
 make test-supports-php
 ```
 
 ### Switch to interactive mode
 
 You can work within a shell in a Docker container:
-```shell
-docker-compose run --rm php sh
+```sh
+make sh
 ```
+
+<details>
+
+<summary>Without the `make` command</summary>
+
+```sh
+docker-compose run --rm --remove-orphans php sh
+```
+</details>

@@ -351,7 +351,7 @@ final class DiContainerBuilder implements DiContainerBuilderInterface
                     $this->definitionsLoader->loadParameters($parameter);
                 } catch (DefinitionsLoaderExceptionInterface $e) {
                     throw new ContainerBuilderException(
-                        sprintf('Cannot build container while load container parameters from file "%s".', $parameter),
+                        sprintf('Cannot build the container while loading parameters from file "%s".', $parameter),
                         previous: $e,
                     );
                 }

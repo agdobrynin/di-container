@@ -28,6 +28,7 @@
     </include>
     <exclude>
       <file>src/DiContainer/Compiler/template.php</file>
+      <file>src/DiContainer/constants.php</file>
     </exclude>
   </source>
 </phpunit>

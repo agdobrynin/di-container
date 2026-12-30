@@ -56,6 +56,7 @@ class DiDefinitionRuntimeTaggedTest extends TestCase
         [
             'tags.service_foo' => [
                 'priority' => 100,
+                'priority.method' => null,
             ],
         ],
     ])]
@@ -68,16 +69,23 @@ class DiDefinitionRuntimeTaggedTest extends TestCase
         'foo.service_two',
         FooSuccess::class,
         [
-            'tags.service_foo_two' => [],
+            'tags.service_foo_two' => [
+                'priority' => null,
+                'priority.method' => null,
+            ],
         ],
     ])]
     #[TestWith([
         'foo.service_three',
         FooSuccess::class,
         [
-            'tags.service_three.one' => [],
+            'tags.service_three.one' => [
+                'priority' => null,
+                'priority.method' => null,
+            ],
             'tags.service_three.two' => [
                 'priority' => 100,
+                'priority.method' => null,
             ],
         ],
     ])]

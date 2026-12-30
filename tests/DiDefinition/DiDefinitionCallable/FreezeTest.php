@@ -29,7 +29,7 @@ class FreezeTest extends TestCase
         $def->bindTag('tags.foo');
         $def->bindArguments('qux');
 
-        self::assertEquals(['tags.foo' => []], $def->getTags());
+        self::assertEquals(['tags.foo' => ['priority' => null]], $def->getTags());
         self::assertEquals([0 => 'qux'], $def->exposeArgumentBuilder($this->createMock(DiContainerInterface::class))->getBindArguments());
 
         $def->freeze();

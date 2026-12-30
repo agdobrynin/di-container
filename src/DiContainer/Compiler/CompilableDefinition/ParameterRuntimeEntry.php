@@ -78,7 +78,8 @@ final class ParameterRuntimeEntry implements CompilableDefinitionInterface
         }
 
         throw new DefinitionCompileException(
-            'Cannot compile container parameter runtime definition. Parameter name must be non-empty string.'
+            'Cannot compile runtime container parameter definition. '
+            .'The parameter name must be a non-empty string.'
         );
     }
 }

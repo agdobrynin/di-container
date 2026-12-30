@@ -43,7 +43,7 @@ class TaggedAsTest extends TestCase
         $this->assertTrue($tag->useKeys);
         $this->assertNull($tag->key);
         $this->assertNull($tag->keyDefaultMethod);
-        $this->assertEquals([], $tag->containerIdExclude);
+        $this->assertEquals('', $tag->containerIdExclude);
         $this->assertTrue($tag->selfExclude);
     }
 

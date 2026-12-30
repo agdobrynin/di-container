@@ -15,7 +15,7 @@ class ParameterDataset
         yield 'empty params' => [
             [],
             'foo',
-            '/^Parameter name "foo" not found\.$/',
+            '/^Parameter name "foo" was not found\.$/',
         ];
 
         yield 'partial value by name' => [
@@ -23,7 +23,7 @@ class ParameterDataset
                 'foo' => 'bar:{baz}',
             ],
             'foo',
-            '/container parameter "foo":.+placeholder "{baz}"\. Parameter name "baz" not found/',
+            '/container parameter "foo":.+placeholder "{baz}"\. Parameter name "baz" was not found\./',
         ];
 
         yield 'partial value in multilevel array' => [
@@ -36,7 +36,7 @@ class ParameterDataset
                 'port' => 25_25,
             ],
             'foo',
-            '/container parameter "foo":.+placeholder "{hash}"\. Parameter name "hash" not found/',
+            '/container parameter "foo":.+placeholder "{hash}"\. Parameter name "hash" was not found\./',
         ];
 
         yield 'chain in resolving not found' => [
@@ -46,7 +46,7 @@ class ParameterDataset
                 'qux' => 'bar:{hash}',
             ],
             'foo',
-            '/parameters "foo" -> "baz" -> "qux".+placeholder "{hash}"\. Parameter name "hash" not found/',
+            '/parameters "foo" -> "baz" -> "qux".+placeholder "{hash}"\. Parameter name "hash" was not found\./',
         ];
     }
 

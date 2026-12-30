@@ -18,7 +18,7 @@ class SourceParameterItemTest extends TestCase
     public function testGetUnresolvedParameter(): void
     {
         $this->expectException(ParameterExceptionInterface::class);
-        $this->expectExceptionMessage('Container parameter "foo" is not resolve yet.');
+        $this->expectExceptionMessage('The container parameter "foo" is not resolved yet.');
 
         $item = new SourceParameterItem('foo', 'bar', false);
         $item->getResolved();

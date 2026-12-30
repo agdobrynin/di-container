@@ -39,7 +39,6 @@ use ReflectionClass;
 use ReflectionException;
 
 use function call_user_func_array;
-use function get_class;
 use function get_debug_type;
 use function is_array;
 use function is_object;
@@ -116,7 +115,7 @@ final class DiDefinitionAutowire implements DiDefinitionAutowireInterface, DiDef
     {
         if ($this->isFrozen) {
             throw new DiDefinitionException(
-                sprintf('Cannot call \%s::setup() on a frozen definition.', __CLASS__)
+                sprintf('Cannot call \%s::setup() on a frozen definition.', self::class)
             );
         }
 
@@ -130,7 +129,7 @@ final class DiDefinitionAutowire implements DiDefinitionAutowireInterface, DiDef
     {
         if ($this->isFrozen) {
             throw new DiDefinitionException(
-                sprintf('Cannot call \%s::setupImmutable() on a frozen definition.', __CLASS__)
+                sprintf('Cannot call \%s::setupImmutable() on a frozen definition.', self::class)
             );
         }
 
@@ -215,7 +214,12 @@ final class DiDefinitionAutowire implements DiDefinitionAutowireInterface, DiDef
 
         if (PHP_VERSION_ID < 80400) {
             throw new DiDefinitionException(
-                sprintf('Lazy object require PHP 8.4 or higher. Current PHP version: %s.', PHP_VERSION_ID)
+                sprintf(
+                    'Using lazy objects requires PHP 8.4 or higher, and the current PHP version is %s. '
+                    .'For PHP versions below 8.4, you can implement lazy objects using the helper function '
+                    .'"\Kaspi\DiContainer\diProxyClosure()" or the "\Kaspi\DiContainer\Attributes\ProxyClosure" attribute.',
+                    PHP_VERSION,
+                )
             );
         }
 
@@ -284,7 +288,7 @@ final class DiDefinitionAutowire implements DiDefinitionAutowireInterface, DiDef
     {
         if ($this->isFrozen) {
             throw new DiDefinitionException(
-                sprintf('Cannot call \%s::setContainerIdentifier() on a frozen definition.', __CLASS__)
+                sprintf('Cannot call \%s::setContainerIdentifier() on a frozen definition.', self::class)
             );
         }
 
@@ -307,7 +311,7 @@ final class DiDefinitionAutowire implements DiDefinitionAutowireInterface, DiDef
     {
         if ($this->isFrozen) {
             throw new DiDefinitionException(
-                sprintf('Cannot call \%s::setResetter() on a frozen definition.', __CLASS__)
+                sprintf('Cannot call \%s::setResetter() on a frozen definition.', self::class)
             );
         }
 
@@ -319,9 +323,7 @@ final class DiDefinitionAutowire implements DiDefinitionAutowireInterface, DiDef
     public function getResetter(): callable|false|string
     {
         try {
-            $priorityResetter = null !== $this->priorityBoundConfiguration
-                ? $this->priorityBoundConfiguration->getResetter()
-                : $this->resetter;
+            $priorityResetter = $this->priorityBoundConfiguration?->getResetter() ?? $this->resetter;
 
             if (false === $priorityResetter && $this->isImplementInterface(ResetInterface::class)) {
                 return 'reset';
@@ -411,7 +413,7 @@ final class DiDefinitionAutowire implements DiDefinitionAutowireInterface, DiDef
 
             $result = call_user_func_array($callable, $resolvedArguments);
 
-            if (is_object($result) && get_class($result) === get_class($object)) {
+            if (is_object($result) && $result::class === $object::class) {
                 /** @var object $object */
                 $object = $result;
                 unset($result);

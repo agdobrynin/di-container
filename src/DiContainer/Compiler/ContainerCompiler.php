@@ -231,14 +231,12 @@ final class ContainerCompiler implements ContainerCompilerInterface
 
         yield from $predefinedCompiledEntry;
 
-        yield from $this->diContainerDefinitions->getDefinitions(static function (string $id, Throwable $e) {
-            return $e instanceof NotFoundExceptionInterface
-                ? $e
-                : new InvalidDefinitionCompileException(
-                    sprintf('Invalid definition getting via container identifier "%s".', $id),
-                    previous: $e,
-                );
-        });
+        yield from $this->diContainerDefinitions->getDefinitions(static fn (string $id, Throwable $e) => $e instanceof NotFoundExceptionInterface
+            ? $e
+            : new InvalidDefinitionCompileException(
+                sprintf('Invalid definition getting via container identifier "%s".', $id),
+                previous: $e,
+            ));
     }
 
     private function compiledExceptionStack(Throwable $e, string $containerIdentifier): CompiledEntryInterface

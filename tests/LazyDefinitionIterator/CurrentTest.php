@@ -17,12 +17,12 @@ class CurrentTest extends TestCase
 {
     private ?object $container;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         $this->container = $this->createMock(ContainerInterface::class);
     }
 
-    public function tearDown(): void
+    protected function tearDown(): void
     {
         $this->container = null;
     }

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Kaspi\DiContainer\DiDefinition;
 
 use Kaspi\DiContainer\Exception\DiDefinitionException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 
-use function get_debug_type;
 use function is_string;
 use function sprintf;
 
@@ -53,7 +53,14 @@ abstract class DiDefinitionParameterWithContextAbstract
         }
 
         throw new DiDefinitionException(
-            sprintf('Parameter name must be non-empty string. Parameter name my be set as $context in DiDefinitionParameter::resolve() or in DiDefinitionParameter::setContext(). Current $context type "%s".', get_debug_type($context))
+            sprintf(
+                'The parameter name must be a non-empty string. '
+                .'It may be set via the $context argument in %s::resolve() or %s::setContext(), '
+                .'got %s for $context.',
+                DiDefinitionParameter::class,
+                DiDefinitionParameter::class,
+                ExceptionValueFormatter::formatValue($context),
+            )
         );
     }
 }

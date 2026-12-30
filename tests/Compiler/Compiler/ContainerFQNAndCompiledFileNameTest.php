@@ -25,14 +25,14 @@ class ContainerFQNAndCompiledFileNameTest extends TestCase
     private DiDefinitionTransformerInterface $mockTransformer;
     private CompiledEntriesInterface $compiledEntries;
 
-    public function setUp(): void
+    protected function setUp(): void
     {
         $this->mockContainerDefinitions = $this->createMock(DiContainerDefinitionsInterface::class);
         $this->mockTransformer = $this->createMock(DiDefinitionTransformerInterface::class);
         $this->compiledEntries = $this->createMock(CompiledEntriesInterface::class);
     }
 
-    public function tearDown(): void
+    protected function tearDown(): void
     {
         unset($this->mockContainerDefinitions, $this->mockTransformer, $this->compiledEntries);
     }

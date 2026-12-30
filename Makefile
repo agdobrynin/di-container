@@ -9,7 +9,7 @@ php85 := php:8.5-cli-alpine
 php_all := $(php81) $(php82) $(php83) $(php84) $(php85)
 
 # run command php for PHP version enabled in `.env`
-docker-run := docker-compose -f docker-compose.yml run -q --rm php
+docker-run := docker-compose -f docker-compose.yml run -q --rm --remove-orphans php
 docker-build := docker-compose build -q
 
 # test command
@@ -21,7 +21,10 @@ phpunit-coverage := ./vendor/bin/phpunit $(phpunit_params)
 php-stan := ./vendor/bin/phpstan
 
 # code style fixer
-php-cs-fixer := ./vendor/bin/php-cs-fixer fix
+php-cs-fixer := ./vendor/bin/php-cs-fixer
+
+# rector
+php-rector := ./vendor/bin/rector
 
 # clean install composer dependencies
 composer-clean-prepare := rm -f composer.lock && rm -rf vendor && composer install -q -n --no-progress
@@ -93,16 +96,31 @@ test-cover-php85:
 stat:
 	$(docker-run) $(php-stan)
 
-.PHONY: fix
-fix:
-	$(docker-run)  $(php-cs-fixer)
+.PHONY: cs
+cs:
+	$(docker-run)  $(php-cs-fixer) check --diff
+
+.PHONY: cs-fix
+cs-fix:
+	$(docker-run)  $(php-cs-fixer) fix
 
 .PHONY: install
 install:
 	$(docker-run) composer i
 
+.PHONY: rector
+rector:
+	$(docker-run) $(php-rector) process --dry-run
+
+.PHONY: rector-fix
+rector-fix:
+	$(docker-run) $(php-rector) process
+
 .PHONY: all
-all: fix stat test
+all: cs-fix stat test rector-fix
+
+.PHONY: review
+review: cs stat test rector
 
 .PHONY: test-supports-php
 test-supports-php:
@@ -114,3 +132,7 @@ test-supports-php:
  	#build container defined in .env file as PHP_IMAGE
 	@$(docker-build); \
 	$(docker-run) sh -c "$(composer-clean-prepare)";
+
+.PHONY: sh
+sh:
+	$(docker-run) sh
