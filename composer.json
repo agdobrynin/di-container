@@ -27,7 +27,8 @@
         },
         "files": [
             "src/DiContainer/function.php",
-            "src/DiContainer/constants.php"
+            "src/DiContainer/constants.php",
+            "src/DiContainer/SensitiveParameter.php"
         ]
     },
     "autoload-dev": {

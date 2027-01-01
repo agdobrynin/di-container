@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Exception;
+namespace Tests\ValueFormatter;
 
 use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -153,6 +153,12 @@ final class ExceptionValueFormatterTest extends TestCase
             false,
             'string "'.str_repeat('б', 100).'"',
         ];
+
+        yield 'multibyte string exceeding byte limit but within char limit does not truncate' => [
+            str_repeat('я', 15), // 30 bytes > 20, but 15 chars <= 20
+            20,
+            'string "'.str_repeat('я', 15).'"',
+        ];
     }
 
     public function testSkipEscapeChar(): void
@@ -177,25 +183,23 @@ final class ExceptionValueFormatterTest extends TestCase
     {
         self::assertSame('[]', ExceptionValueFormatter::formatValue([]));
 
-        // Внутри массива пустые и пробельные строки выводятся компактно в кавычках
         self::assertSame(
             '["", "   ", "foo"]',
             ExceptionValueFormatter::formatValue(['', '   ', 'foo']),
         );
 
-        // Ассоциативный массив
         self::assertSame(
             '["host" => "localhost", "port" => 5432]',
             ExceptionValueFormatter::formatValue(['host' => 'localhost', 'port' => 5432]),
         );
 
-        // Ограничение количества элементов (maxItems)
+        // maxItems
         self::assertSame(
             '[1, 2, ... (2 more)]',
             ExceptionValueFormatter::formatValue([1, 2, 3, 4], maxItems: 2),
         );
 
-        // Ограничение глубины (maxDepth)
+        // maxDepth
         $nested = ['level1' => ['level2' => ['level3' => 'value']]];
         self::assertSame(
             '["level1" => ["level2" => array(1)]]',
@@ -241,28 +245,26 @@ final class ExceptionValueFormatterTest extends TestCase
     public function testFormatObjectMaxDepthAndMaxItems(): void
     {
         $child = new stdClass();
-        $child->name = 'child';
+        $child->name = 'child1';
+
+        $child2 = new stdClass();
+        $child2->name = 'child2';
 
         $parent = new stdClass();
-        $parent->a = 1;
-        $parent->b = 2;
-        $parent->c = $child;
+        $parent->a = $child;
+        $parent->b = 1;
+        $parent->c = 2;
+        $parent->d = $child2;
 
-        // Лимит свойств объекта (maxItems: 2)
-        self::assertSame(
-            sprintf('\%s#%d {a: 1, b: 2, ... (1 more)}', stdClass::class, spl_object_id($parent)),
+        // (maxItems: 2)
+        self::assertEquals(
+            '\stdClass#'.spl_object_id($parent).' {a: \stdClass#'.spl_object_id($child).' {name: "child1"}, b: 1, ... (2 more)}',
             ExceptionValueFormatter::formatValue($parent, maxItems: 2),
         );
 
-        // Лимит глубины объекта (maxDepth: 1)
-        self::assertSame(
-            sprintf(
-                '\%s#%d {a: 1, b: 2, c: \%s#%d {...}}',
-                stdClass::class,
-                spl_object_id($parent),
-                stdClass::class,
-                spl_object_id($child),
-            ),
+        // (maxDepth: 1)
+        self::assertEquals(
+            '\stdClass#'.spl_object_id($parent).' {a: \stdClass#'.spl_object_id($child).' {...}, b: 1, c: 2, d: \stdClass#'.spl_object_id($child2).' {...}}',
             ExceptionValueFormatter::formatValue($parent, maxDepth: 1),
         );
     }
@@ -277,6 +279,22 @@ final class ExceptionValueFormatterTest extends TestCase
         self::assertSame(
             sprintf('\%s#%d {self: \%s#%d (*RECURSION*)}', stdClass::class, $id, stdClass::class, $id),
             ExceptionValueFormatter::formatValue($node, maxDepth: 5),
+        );
+    }
+
+    public function testObjectCircularReferenceOnClasses(): void
+    {
+        $a = new CircularNode('A');
+        $aId = spl_object_id($a);
+        $b = new CircularNode('B');
+        $bId = spl_object_id($b);
+
+        $a->next = $b;
+        $b->next = $a;
+
+        self::assertEquals(
+            '\Tests\ValueFormatter\CircularNode#'.$aId.' {next: \Tests\ValueFormatter\CircularNode#'.$bId.' {next: \Tests\ValueFormatter\CircularNode#'.$aId.' (*RECURSION*), name: "B"}, name: "A"}',
+            ExceptionValueFormatter::formatValue($a, maxDepth: 5)
         );
     }
 
@@ -315,4 +333,11 @@ class TestObjectFixture
     {
         return $this->port;
     }
+}
+
+final class CircularNode
+{
+    public ?self $next = null;
+
+    public function __construct(public string $name) {}
 }
