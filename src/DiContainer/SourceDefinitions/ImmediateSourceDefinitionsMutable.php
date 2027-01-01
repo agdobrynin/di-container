@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Kaspi\DiContainer\SourceDefinitions;
 
 use Kaspi\DiContainer\Exception\ContainerIdentifierAlreadyRegisteredException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Interfaces\Exceptions\ContainerIdentifierAlreadyRegisteredExceptionInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ContainerIdentifierExceptionInterface;
 
-use function get_debug_type;
 use function sprintf;
 
 final class ImmediateSourceDefinitionsMutable extends AbstractSourceDefinitionsMutable
@@ -36,7 +36,7 @@ final class ImmediateSourceDefinitionsMutable extends AbstractSourceDefinitionsM
 
             if (isset($this->definitions[$item->containerIdentifier])) {
                 throw new ContainerIdentifierAlreadyRegisteredException(
-                    sprintf('Definition type: "%s".', get_debug_type($sourceDefinition)),
+                    sprintf('Got definition: %s.', ExceptionValueFormatter::formatValue($sourceDefinition)),
                     id: $item->containerIdentifier,
                 );
             }

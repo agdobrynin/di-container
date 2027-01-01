@@ -6,8 +6,8 @@ namespace Kaspi\DiContainer\SourceDefinitions;
 
 use Closure;
 use Kaspi\DiContainer\Exception\ContainerIdentifierAlreadyRegisteredException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 
-use function get_debug_type;
 use function sprintf;
 
 final class DeferredSourceDefinitionsMutable extends AbstractSourceDefinitionsMutable
@@ -47,7 +47,7 @@ final class DeferredSourceDefinitionsMutable extends AbstractSourceDefinitionsMu
 
                 if (isset($this->definitions[$item->containerIdentifier])) {
                     throw new ContainerIdentifierAlreadyRegisteredException(
-                        sprintf('Definition type: "%s".', get_debug_type($sourceDefinition)),
+                        sprintf('Got definition: %s.', ExceptionValueFormatter::formatValue($sourceDefinition)),
                         id: $item->containerIdentifier,
                     );
                 }
