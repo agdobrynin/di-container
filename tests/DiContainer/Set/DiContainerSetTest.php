@@ -33,6 +33,7 @@ use stdClass;
 #[CoversClass(ImmediateSourceParameters::class)]
 #[CoversClass(ContainerIdentifierAlreadyRegisteredException::class)]
 #[CoversClass(SourceDefinitionItem::class)]
+#[UsesClass(ExceptionValueFormatter::class)]
 class DiContainerSetTest extends TestCase
 {
     #[DataProvider('dataProviderWrongIdentifier')]
