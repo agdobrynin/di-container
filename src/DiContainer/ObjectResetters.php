@@ -11,12 +11,9 @@ use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 
-use function get_debug_type;
 use function is_callable;
 use function is_object;
 use function is_string;
-use function sprintf;
-use function var_export;
 
 final class ObjectResetters implements ObjectResettersInterface
 {
@@ -37,18 +34,11 @@ final class ObjectResetters implements ObjectResettersInterface
 
         foreach ($resetters as $id => $resetter) {
             if (!is_string($id) || '' === $id) {
-                throw new ResetterException(
-                    sprintf('The iterator key must be a non-empty string. Got resetter type "%s" with value %s', get_debug_type($resetter), var_export($resetter, true))
-                );
+                throw ResetterException::invalidId($id, $resetter);
             }
 
             if (!is_callable($resetter) && !is_string($resetter)) {
-                throw new ResetterException(sprintf(
-                    'Resetter with the key %s must be is `callable(object $object): void` or non-empty string. Got %s as type "%s".',
-                    var_export($id, true),
-                    var_export($resetter, true),
-                    get_debug_type($resetter)
-                ));
+                throw ResetterException::invalidResetter($id, $resetter);
             }
 
             $this->resetters[$id] = $resetter;
@@ -80,9 +70,7 @@ final class ObjectResetters implements ObjectResettersInterface
         $object = $this->container->get($id);
 
         if (!is_object($object)) {
-            throw new ResetterException(
-                sprintf('Entry with container identifier %s should return type "object". Got: "%s"', var_export($id, true), get_debug_type($object))
-            );
+            throw ResetterException::invalidGetObject($id, $object);
         }
 
         if (is_string($resetter) && is_callable($callable = [$object, $resetter])) {
@@ -97,8 +85,6 @@ final class ObjectResetters implements ObjectResettersInterface
             return;
         }
 
-        throw new ResetterException(
-            sprintf('Resetter must be is `callable(object $object): void` or existing public method in class "%s" class. Got: %s as type "%s".', $object::class, var_export($resetter, true), get_debug_type($resetter))
-        );
+        throw ResetterException::unknownResetter($id, $object, $resetter);
     }
 }

@@ -6,37 +6,28 @@ namespace Tests\ObjectResetters;
 
 use Closure;
 use Generator;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
+use Kaspi\DiContainer\Exception\ResetterException;
 use Kaspi\DiContainer\Interfaces\Exceptions\ResetterExceptionInterface;
 use Kaspi\DiContainer\ObjectResetters;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\TestWith;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use stdClass;
+
+use function spl_object_id;
 
 /**
  * @internal
  */
 #[CoversClass(ObjectResetters::class)]
+#[CoversClass(ResetterException::class)]
+#[UsesClass(ExceptionValueFormatter::class)]
 class ObjectResettersTest extends TestCase
 {
-    #[TestWith([
-        [0 => 'foo'],
-        'The iterator key must be a non-empty string.',
-    ])]
-    #[TestWith([
-        ['' => 'foo'],
-        'The iterator key must be a non-empty string.',
-    ])]
-    #[TestWith([
-        ['foo' => new stdClass()],
-        'Resetter with the key \'foo\' must be is',
-    ])]
-    #[TestWith([
-        ['foo' => true],
-        'Resetter with the key \'foo\' must be is',
-    ])]
+    #[DataProvider('dataProviderObjectResettersSetupException')]
     public function testObjectResettersSetupException(iterable $setupResetters, string $expectExceptionMessage): void
     {
         $this->expectException(ResetterExceptionInterface::class);
@@ -45,6 +36,32 @@ class ObjectResettersTest extends TestCase
         (new ObjectResetters($this->createMock(ContainerInterface::class)))
             ->setup($setupResetters)
         ;
+    }
+
+    public static function dataProviderObjectResettersSetupException(): Generator
+    {
+        yield 'id as number' => [
+            [0 => 'foo'],
+            'Cannot set up resetters. The resetter identifier must be a non-empty string, 0 given for resetter value: string "foo".',
+        ];
+
+        yield 'id as empty string' => [
+            ['' => 'foo'],
+            'Cannot set up resetters. The resetter identifier must be a non-empty string, empty string given for resetter value: string "foo".',
+        ];
+
+        $std = new stdClass();
+        $objId = spl_object_id($std);
+
+        yield 'resetter as object' => [
+            ['foo' => $std],
+            'Cannot set up resetters. The resetter must be a "callable(object $object): void" or a non-empty string, \stdClass#'.$objId.' {} given. The resetter is defined with identifier "foo".',
+        ];
+
+        yield 'resetter as boolean' => [
+            ['foo' => true],
+            'Cannot set up resetters. The resetter must be a "callable(object $object): void" or a non-empty string, true given. The resetter is defined with identifier "foo".',
+        ];
     }
 
     public function testObjectResettersGetConfiguresResetters(): void
@@ -75,10 +92,10 @@ class ObjectResettersTest extends TestCase
     }
 
     #[DataProvider('dataProviderResetServiceException')]
-    public function testResetServiceException($id, $containerGotResult, iterable $setup, string $expectExceptionMessage): void
+    public function testResetServiceException($id, $containerGotResult, iterable $setup, string $expectMessage): void
     {
         $this->expectException(ResetterExceptionInterface::class);
-        $this->expectExceptionMessageMatches($expectExceptionMessage);
+        $this->expectExceptionMessage($expectMessage);
 
         $containerMock = $this->createMock(ContainerInterface::class);
         $containerMock->method('get')
@@ -97,14 +114,19 @@ class ObjectResettersTest extends TestCase
             'id' => 'foo',
             'containerGotResult' => 'str',
             'setup' => ['foo' => 'doReset'],
-            'expectExceptionMessage' => '/Entry with container identifier \'foo\' should return type "object"/',
+            'expectMessage' => 'The entry retrieved from the container via identifier "foo" must be an object, got string "str".',
         ];
 
+        $std = new stdClass();
+        $std->id = 1000;
+        $std->password = 'qwerty';
+        $splId = spl_object_id($std);
+
         yield 'service has not public reset method' => [
-            'id' => stdClass::class,
-            'containerGotResult' => new stdClass(),
-            'setup' => [stdClass::class => 'doReset'],
-            'expectExceptionMessage' => '/^Resetter must be is.*existing public method in class "stdClass" class.+Got: \'doReset\' as type "string"/',
+            'id' => '"foo"',
+            'containerGotResult' => $std,
+            'setup' => ['"foo"' => 'doReset'],
+            'expectMessage' => 'The resetter must be a "callable(object $object): void" or an existing public method on \stdClass#'.$splId.' {id: 1000, password: "***"}, got string "doReset" for container identifier "\"foo\"".',
         ];
     }
 

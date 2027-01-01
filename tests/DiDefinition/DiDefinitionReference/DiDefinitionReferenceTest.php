@@ -6,10 +6,12 @@ namespace Tests\DiDefinition\DiDefinitionReference;
 
 use Generator;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionGet;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -17,6 +19,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(DiDefinitionGet::class)]
 #[CoversClass(Helper::class)]
+#[UsesClass(ExceptionValueFormatter::class)]
 class DiDefinitionReferenceTest extends TestCase
 {
     public function testDiDefinitionReferenceFail(): void

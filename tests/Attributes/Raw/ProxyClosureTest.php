@@ -7,9 +7,11 @@ namespace Tests\Attributes\Raw;
 use Generator;
 use Kaspi\DiContainer\Attributes\ProxyClosure;
 use Kaspi\DiContainer\Exception\AutowireAttributeException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Helper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -17,6 +19,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ProxyClosure::class)]
 #[CoversClass(Helper::class)]
+#[UsesClass(ExceptionValueFormatter::class)]
 class ProxyClosureTest extends TestCase
 {
     #[DataProvider('successIdsDataProvider')]
