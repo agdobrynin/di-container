@@ -5,24 +5,26 @@ declare(strict_types=1);
 namespace Kaspi\DiContainer\Exception;
 
 use Closure;
+use Kaspi\DiContainer\SensitiveProperty;
+use ReflectionClass;
+use ReflectionObject;
+use ReflectionProperty;
+use SensitiveParameter;
+use stdClass;
 use UnitEnum;
 
 use function addcslashes;
 use function array_diff_key;
 use function array_flip;
 use function array_is_list;
+use function basename;
 use function count;
+use function dechex;
 use function get_debug_type;
+use function get_object_vars;
 use function get_resource_type;
+use function gettype;
 use function implode;
-use function in_array;
-use function is_array;
-use function is_bool;
-use function is_float;
-use function is_int;
-use function is_null;
-use function is_object;
-use function is_resource;
 use function is_string;
 use function mb_ord;
 use function mb_strlen;
@@ -31,12 +33,15 @@ use function ord;
 use function preg_match;
 use function preg_replace_callback;
 use function spl_object_id;
-use function sprintf;
-use function str_starts_with;
-use function strrpos;
+use function str_contains;
+use function str_pad;
+use function strlen;
+use function strtoupper;
 use function strtr;
 use function substr;
 use function trim;
+
+use const STR_PAD_LEFT;
 
 /**
  * @internal
@@ -61,6 +66,27 @@ final class ExceptionValueFormatter
         "\e" => '\e',
     ];
 
+    /** @var array<int, true> */
+    private array $visitedObjects = [];
+
+    /** @var array<string, bool> */
+    private array $sensitiveKeyCache = [];
+
+    /**
+     * @param false|positive-int    $maxStringLength
+     * @param non-negative-int      $maxDepth
+     * @param positive-int          $maxItems
+     * @param array<string, string> $escapeMap
+     * @param array<string, int>    $skipFlipped
+     */
+    private function __construct(
+        private readonly false|int $maxStringLength,
+        private readonly int $maxDepth,
+        private readonly int $maxItems,
+        private readonly array $escapeMap,
+        private readonly array $skipFlipped,
+    ) {}
+
     /**
      * @param false|positive-int $maxStringLength max string length (`false` to not truncate, `<= 0` for default)
      * @param non-negative-int   $maxDepth
@@ -74,241 +100,326 @@ final class ExceptionValueFormatter
         int $maxItems = self::DEFAULT_MAX_ITEMS,
         array $skipEscapeChar = [],
     ): string {
-        $visitedObjects = [];
+        $skipFlipped = [] !== $skipEscapeChar ? array_flip($skipEscapeChar) : [];
+        $escapeMap = [] !== $skipFlipped
+            ? array_diff_key(self::CONTROL_CHAR_MAP, $skipFlipped)
+            : self::CONTROL_CHAR_MAP;
 
-        return self::doFormat($value, 0, $maxStringLength, $maxDepth, $maxItems, $skipEscapeChar, $visitedObjects);
+        $calculatedMaxStringLength = false;
+
+        if (false !== $maxStringLength) {
+            $calculatedMaxStringLength = $maxStringLength <= 0
+                ? self::DEFAULT_MAX_STRING_LENGTH
+                : $maxStringLength;
+        }
+
+        $context = new self($calculatedMaxStringLength, $maxDepth, $maxItems, $escapeMap, $skipFlipped);
+
+        return self::doFormat($value, 0, $context);
+    }
+
+    private function sensitiveKey(string $key): bool
+    {
+        return $this->sensitiveKeyCache[$key] ??= 1 === preg_match(self::SENSITIVE_KEY_PATTERN, $key);
     }
 
     /**
-     * @param non-negative-int   $depth
-     * @param false|positive-int $maxStringLength
-     * @param non-negative-int   $maxDepth
-     * @param positive-int       $maxItems
-     * @param list<string>       $skipEscapeChar
-     * @param array<int, true>   $visitedObjects
+     * @param non-negative-int $depth
      */
-    private static function doFormat(
-        mixed $value,
-        int $depth,
-        false|int $maxStringLength,
-        int $maxDepth,
-        int $maxItems,
-        array $skipEscapeChar,
-        array &$visitedObjects,
-    ): string {
-        return match (true) {
-            is_null($value) => 'null',
-            is_bool($value) => $value ? 'true' : 'false',
-            is_int($value), is_float($value) => (string) $value,
-            is_string($value) => self::formatString($value, $depth, $maxStringLength, $skipEscapeChar),
-            is_resource($value) => sprintf('resource(%s)', get_resource_type($value)),
-            $value instanceof UnitEnum => sprintf('\%s::%s', $value::class, $value->name),
-            $value instanceof Closure => 'Closure()',
-            is_array($value) => self::formatArray($value, $depth, $maxStringLength, $maxDepth, $maxItems, $skipEscapeChar, $visitedObjects),
-            is_object($value) => self::formatObject($value, $depth, $maxStringLength, $maxDepth, $maxItems, $skipEscapeChar, $visitedObjects),
+    private static function doFormat(mixed $value, int $depth, self $context): string
+    {
+        return match (gettype($value)) {
+            'NULL' => 'null',
+            'boolean' => $value ? 'true' : 'false',
+            'integer', 'double' => (string) $value,
+            'string' => self::formatString($value, $depth, $context),
+            'array' => self::formatArray($value, $depth, $context),
+            'object' => self::formatObject($value, $depth, $context),
+            'resource', 'resource (closed)' => 'resource('.get_resource_type($value).')',
             default => get_debug_type($value),
         };
     }
 
     /**
-     * @param non-negative-int   $depth
-     * @param false|positive-int $maxStringLength
-     * @param list<string>       $skipEscapeChar
+     * @param non-negative-int $depth
      */
-    private static function formatString(string $value, int $depth, false|int $maxStringLength, array $skipEscapeChar): string
+    private static function formatString(string $value, int $depth, self $context): string
     {
         if (0 === $depth) {
             if ('' === $value) {
                 return 'empty string';
             }
 
-            $isSpacesOnly = preg_match('/^\p{Zs}+$/u', $value);
+            if ('' === trim($value, ' ')) {
+                return 'whitespace string (length: '.strlen($value).')';
+            }
 
-            if (1 === $isSpacesOnly || (false === $isSpacesOnly && '' === trim($value, ' '))) {
-                return sprintf('whitespace string (length: %d)', mb_strlen($value));
+            if (ord($value[0]) >= 0x80 && 1 === preg_match('/^\p{Zs}+$/u', $value)) {
+                return 'whitespace string (length: '.mb_strlen($value).')';
             }
         }
 
-        if (false === $maxStringLength) {
+        if (false === $context->maxStringLength) {
             $truncated = $value;
         } else {
-            $limit = $maxStringLength <= 0
-                ? self::DEFAULT_MAX_STRING_LENGTH
-                : $maxStringLength;
+            $limit = $context->maxStringLength;
+            $byteLen = strlen($value);
 
-            $truncated = mb_strlen($value) <= $limit
-                ? $value
-                : mb_substr($value, 0, $limit).'...';
+            if ($byteLen <= $limit) {
+                $truncated = $value;
+            } else {
+                $charLen = mb_strlen($value);
+                if ($charLen <= $limit) {
+                    $truncated = $value;
+                } elseif ($byteLen === $charLen) {
+                    $truncated = substr($value, 0, $limit).'...';
+                } else {
+                    $truncated = mb_substr($value, 0, $limit).'...';
+                }
+            }
         }
 
-        $escaped = self::escapeControlCharacters($truncated, $skipEscapeChar);
+        $escaped = self::escapeControlCharacters($truncated, $context);
 
         return 0 === $depth
-            ? sprintf('string "%s"', $escaped)
-            : sprintf('"%s"', $escaped);
+            ? 'string "'.$escaped.'"'
+            : '"'.$escaped.'"';
     }
 
     /**
-     * @param array<mixed>       $array
-     * @param non-negative-int   $depth
-     * @param false|positive-int $maxStringLength
-     * @param non-negative-int   $maxDepth
-     * @param positive-int       $maxItems
-     * @param list<string>       $skipEscapeChar
-     * @param array<int, true>   $visitedObjects
+     * @param array<mixed>     $array
+     * @param non-negative-int $depth
      */
-    private static function formatArray(
-        array $array,
-        int $depth,
-        false|int $maxStringLength,
-        int $maxDepth,
-        int $maxItems,
-        array $skipEscapeChar,
-        array &$visitedObjects,
-    ): string {
+    private static function formatArray(array $array, int $depth, self $context): string
+    {
         if ([] === $array) {
             return '[]';
         }
 
-        if ($depth >= $maxDepth) {
-            return sprintf('array(%d)', count($array));
+        $total = count($array);
+        if ($depth >= $context->maxDepth) {
+            return 'array('.$total.')';
         }
 
         $items = [];
         $isList = array_is_list($array);
         $count = 0;
+        $nextDepth = $depth + 1;
 
         foreach ($array as $key => $item) {
-            if ($count >= $maxItems) {
-                $items[] = sprintf('... (%d more)', count($array) - $maxItems);
+            if ($count >= $context->maxItems) {
+                $items[] = '... ('.($total - $context->maxItems).' more)';
 
                 break;
             }
 
-            $formattedItem = is_string($key) && self::isSensitiveKey($key)
+            $formattedItem = is_string($key) && $context->sensitiveKey($key)
                 ? '"***"'
-                : self::doFormat($item, $depth + 1, $maxStringLength, $maxDepth, $maxItems, $skipEscapeChar, $visitedObjects);
+                : self::doFormat($item, $nextDepth, $context);
 
             $items[] = $isList
                 ? $formattedItem
-                : sprintf(
-                    '%s => %s',
-                    self::doFormat($key, $depth + 1, $maxStringLength, $maxDepth, $maxItems, $skipEscapeChar, $visitedObjects),
-                    $formattedItem,
-                );
+                : self::doFormat($key, $nextDepth, $context).' => '.$formattedItem;
 
             ++$count;
         }
 
-        return sprintf('[%s]', implode(', ', $items));
+        return '['.implode(', ', $items).']';
     }
 
     /**
-     * @param non-negative-int   $depth
-     * @param false|positive-int $maxStringLength
-     * @param non-negative-int   $maxDepth
-     * @param positive-int       $maxItems
-     * @param list<string>       $skipEscapeChar
-     * @param array<int, true>   $visitedObjects
+     * @param non-negative-int $depth
      */
-    private static function formatObject(
-        object $object,
-        int $depth,
-        false|int $maxStringLength,
-        int $maxDepth,
-        int $maxItems,
-        array $skipEscapeChar,
-        array &$visitedObjects,
-    ): string {
-        $className = $object::class;
+    private static function formatObject(object $object, int $depth, self $context): string
+    {
+        if ($object instanceof UnitEnum) {
+            return '\\'.$object::class.'::'.$object->name;
+        }
+
+        if ($object instanceof Closure) {
+            return 'Closure()';
+        }
+
         $objectId = spl_object_id($object);
+        $ownClass = $object::class;
 
-        if (isset($visitedObjects[$objectId])) {
-            return sprintf('\%s#%d (*RECURSION*)', $className, $objectId);
+        if (stdClass::class === $ownClass) {
+            $prefix = '\stdClass#'.$objectId;
+
+            if (isset($context->visitedObjects[$objectId])) {
+                return $prefix.' (*RECURSION*)';
+            }
+
+            if ($depth >= $context->maxDepth) {
+                return $prefix.' {...}';
+            }
+
+            $vars = get_object_vars($object);
+            if ([] === $vars) {
+                return $prefix.' {}';
+            }
+
+            $context->visitedObjects[$objectId] = true;
+            $properties = [];
+            $count = 0;
+            $totalProps = count($vars);
+            $nextDepth = $depth + 1;
+
+            foreach ($vars as $name => $val) {
+                if ($count >= $context->maxItems) {
+                    $properties[] = '... ('.($totalProps - $context->maxItems).' more)';
+
+                    break;
+                }
+
+                $nameStr = (string) $name;
+                $formattedProp = $context->sensitiveKey($nameStr)
+                    ? '"***"'
+                    : self::doFormat($val, $nextDepth, $context);
+
+                $properties[] = $nameStr.': '.$formattedProp;
+                ++$count;
+            }
+
+            unset($context->visitedObjects[$objectId]);
+
+            return $prefix.' {'.implode(', ', $properties).'}';
         }
 
-        if ($depth >= $maxDepth) {
-            return sprintf('\%s#%d {...}', $className, $objectId);
+        $isAnonymous = str_contains($ownClass, "@anonymous\0");
+        $reflection = null;
+
+        if ($isAnonymous) {
+            $reflection = new ReflectionObject($object);
+            $className = self::formatAnonymousClassName($reflection);
+        } else {
+            $className = '\\'.$ownClass;
         }
 
-        $visitedObjects[$objectId] = true;
+        $prefix = $className.'#'.$objectId;
 
-        $rawProperties = (array) $object;
+        if (isset($context->visitedObjects[$objectId])) {
+            return $prefix.' (*RECURSION*)';
+        }
+
+        if ($depth >= $context->maxDepth) {
+            return $prefix.' {...}';
+        }
+
+        $context->visitedObjects[$objectId] = true;
+
+        $reflection ??= new ReflectionObject($object);
+        $ownProperties = self::getOwnProperties($reflection);
+        $totalProps = count($ownProperties);
+
+        if (0 === $totalProps) {
+            unset($context->visitedObjects[$objectId]);
+
+            return $prefix.' {}';
+        }
+
         $properties = [];
         $count = 0;
+        $nextDepth = $depth + 1;
 
-        foreach ($rawProperties as $rawKey => $propValue) {
-            if ($count >= $maxItems) {
-                $properties[] = sprintf('... (%d more)', count($rawProperties) - $maxItems);
+        foreach ($ownProperties as $ownProperty) {
+            if ($count >= $context->maxItems) {
+                $properties[] = '... ('.($totalProps - $context->maxItems).' more)';
 
                 break;
             }
 
-            [$visibility, $cleanName] = self::parsePropertyName((string) $rawKey);
-            $displayName = '' !== $visibility ? $visibility.' '.$cleanName : $cleanName;
+            if (!$ownProperty->isInitialized($object)) {
+                $formattedProp = 'uninitialized';
+            } elseif ($context->sensitiveKey($ownProperty->name) || self::isPropertySensitive($ownProperty)) {
+                $formattedProp = '"***"';
+            } else {
+                $formattedProp = self::doFormat($ownProperty->getValue($object), $nextDepth, $context);
+            }
 
-            $formattedProp = self::isSensitiveKey($cleanName)
-                ? '"***"'
-                : self::doFormat($propValue, $depth + 1, $maxStringLength, $maxDepth, $maxItems, $skipEscapeChar, $visitedObjects);
+            $visibilityPrefix = match (true) {
+                $ownProperty->isPrivate() => 'private ',
+                $ownProperty->isProtected() => 'protected ',
+                default => '',
+            };
 
-            $properties[] = sprintf('%s: %s', $displayName, $formattedProp);
+            $properties[] = $visibilityPrefix.$ownProperty->name.': '.$formattedProp;
             ++$count;
         }
 
-        unset($visitedObjects[$objectId]);
+        unset($context->visitedObjects[$objectId]);
 
-        if ([] === $properties) {
-            return sprintf('\%s#%d {}', $className, $objectId);
-        }
-
-        return sprintf('\%s#%d {%s}', $className, $objectId, implode(', ', $properties));
+        return $prefix.' {'.implode(', ', $properties).'}';
     }
 
     /**
-     * @return array{0: ''|'private'|'protected', 1: string}
+     * @return list<ReflectionProperty>
      */
-    private static function parsePropertyName(string $rawKey): array
+    private static function getOwnProperties(ReflectionObject $reflection): array
     {
-        if (str_starts_with($rawKey, "\0*\0")) {
-            return ['protected', substr($rawKey, 3)];
-        }
+        $result = [];
 
-        if (str_starts_with($rawKey, "\0")) {
-            $lastNullPos = strrpos($rawKey, "\0");
-
-            if (false !== $lastNullPos) {
-                return ['private', substr($rawKey, $lastNullPos + 1)];
+        foreach ($reflection->getProperties() as $prop) {
+            if ($prop->isStatic()) {
+                continue;
             }
+
+            if ($prop->isDefault() && $prop->getDeclaringClass()->getName() !== $reflection->getName()) {
+                continue;
+            }
+
+            $result[] = $prop;
         }
 
-        return ['', $rawKey];
+        return $result;
     }
 
-    /**
-     * @param list<string> $skipEscapeChar
-     */
-    private static function escapeControlCharacters(string $value, array $skipEscapeChar): string
+    private static function formatAnonymousClassName(ReflectionClass $reflection): string
     {
-        $map = [] !== $skipEscapeChar
-            ? array_diff_key(self::CONTROL_CHAR_MAP, array_flip($skipEscapeChar))
-            : self::CONTROL_CHAR_MAP;
+        $parent = $reflection->getParentClass();
 
-        $escaped = [] !== $map ? strtr($value, $map) : $value;
+        if (false !== $parent) {
+            $baseType = '\\'.$parent->getName();
+        } elseif ([] !== ($interfaces = $reflection->getInterfaceNames())) {
+            $prefixed = [];
+            foreach ($interfaces as $name) {
+                $prefixed[] = '\\'.$name;
+            }
+            $baseType = implode('&', $prefixed);
+        } else {
+            $baseType = 'class';
+        }
+
+        $file = false === $reflection->getFileName() ? '?' : basename($reflection->getFileName());
+        $line = false === $reflection->getStartLine() ? '?' : (string) $reflection->getStartLine();
+
+        return $baseType.'@anonymous('.$file.':'.$line.')';
+    }
+
+    private static function escapeControlCharacters(string $value, self $context): string
+    {
+        $escaped = [] !== $context->escapeMap ? strtr($value, $context->escapeMap) : $value;
+
+        if (1 !== preg_match('/[^\x20-\x7E]/', $escaped)) {
+            return $escaped;
+        }
+
+        $skipFlipped = $context->skipFlipped;
 
         $result = preg_replace_callback(
-            '/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]|(?![ ])\p{Zs}/u',
-            static function (array $matches) use ($skipEscapeChar): string {
+            '/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]|(?! )\p{Zs}/u',
+            static function (array $matches) use ($skipFlipped): string {
                 $char = $matches[0];
 
-                if (in_array($char, $skipEscapeChar, true)) {
+                if (isset($skipFlipped[$char])) {
                     return $char;
                 }
 
                 $codePoint = mb_ord($char);
 
                 return false !== $codePoint
-                    ? sprintf('\u{%04X}', $codePoint)
-                    : sprintf('\x%02X', ord($char));
+                    ? '\u{'.strtoupper(str_pad(dechex($codePoint), 4, '0', STR_PAD_LEFT)).'}'
+                    : '\x'.strtoupper(str_pad(dechex(ord($char)), 2, '0', STR_PAD_LEFT));
             },
             $escaped,
         );
@@ -316,8 +427,24 @@ final class ExceptionValueFormatter
         return $result ?? addcslashes($escaped, "\0..\37\177..\377");
     }
 
-    private static function isSensitiveKey(string $key): bool
+    private static function isPropertySensitive(ReflectionProperty $property): bool
     {
-        return 1 === preg_match(self::SENSITIVE_KEY_PATTERN, $key);
+        if ([] !== $property->getAttributes(SensitiveProperty::class)) {
+            return true;
+        }
+
+        if ($property->isPromoted()) {
+            $constructor = $property->getDeclaringClass()->getConstructor();
+
+            if (null !== $constructor) {
+                foreach ($constructor->getParameters() as $parameter) {
+                    if ($parameter->getName() === $property->getName()) {
+                        return [] !== $parameter->getAttributes(SensitiveParameter::class);
+                    }
+                }
+            }
+        }
+
+        return false;
     }
 }
