@@ -8,13 +8,16 @@ use ArrayIterator;
 use Kaspi\DiContainer\DefinitionsConfigurator;
 use Kaspi\DiContainer\EventListener;
 use Kaspi\DiContainer\Exception\DefinitionsLoaderException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * @internal
  */
 #[CoversClass(DefinitionsConfigurator::class)]
 #[CoversClass(EventListener::class)]
+#[UsesClass(ExceptionValueFormatter::class)]
 class DefinitionsConfiguratorContextTest extends DefinitionsConfiguratorAbstract
 {
     protected function setUp(): void
@@ -41,9 +44,9 @@ class DefinitionsConfiguratorContextTest extends DefinitionsConfiguratorAbstract
     public function testGetContextException(): void
     {
         $this->expectException(DefinitionsLoaderException::class);
-        $this->expectExceptionMessage('The context name \'fuz\' does not exist.');
+        $this->expectExceptionMessage('The context name "Tests\DefinitionsLoader\DefinitionsConfigurator\DefinitionsConfiguratorContextTest" does not exist.');
 
-        $this->configurator->getContext('fuz');
+        $this->configurator->getContext(self::class);
     }
 
     public function testGetContextFallBack(): void

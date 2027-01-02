@@ -8,9 +8,11 @@ use Generator;
 use Kaspi\DiContainer\DefinitionsConfigurator;
 use Kaspi\DiContainer\DefinitionsLoader;
 use Kaspi\DiContainer\EventListener;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Interfaces\Exceptions\DefinitionsLoaderExceptionInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -19,6 +21,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(DefinitionsLoader::class)]
 #[CoversClass(EventListener::class)]
 #[CoversClass(DefinitionsConfigurator::class)]
+#[UsesClass(ExceptionValueFormatter::class)]
 class DefinitionsLoaderContextTest extends TestCase
 {
     #[DataProvider('dataSetContext')]
@@ -49,7 +52,7 @@ class DefinitionsLoaderContextTest extends TestCase
     public function testGetContextWithoutFallback(): void
     {
         $this->expectException(DefinitionsLoaderExceptionInterface::class);
-        $this->expectExceptionMessage('The context name \'bar\' does not exist.');
+        $this->expectExceptionMessage('The context name "bar" does not exist.');
 
         $definitionsLoader = (new DefinitionsLoader())
             ->setConfiguratorContexts(['foo' => 'foo value'])

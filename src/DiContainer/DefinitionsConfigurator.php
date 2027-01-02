@@ -8,6 +8,7 @@ use ArrayIterator;
 use Generator;
 use Kaspi\DiContainer\Enum\EventNameEnum;
 use Kaspi\DiContainer\Exception\DefinitionsLoaderException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\NotFoundDefinition;
 use Kaspi\DiContainer\Interfaces\DefinitionsConfiguratorInterface;
 use Kaspi\DiContainer\Interfaces\DefinitionsLoaderInterface;
@@ -19,7 +20,6 @@ use UnitEnum;
 use function array_key_exists;
 use function interface_exists;
 use function sprintf;
-use function var_export;
 
 /**
  * @internal
@@ -175,7 +175,9 @@ final class DefinitionsConfigurator implements DefinitionsConfiguratorInterface
             return ($fallback)($name);
         }
 
-        throw new DefinitionsLoaderException(sprintf('The context name %s does not exist.', var_export($name, true)));
+        throw new DefinitionsLoaderException(
+            sprintf('The context name %s does not exist.', ExceptionValueFormatter::formatStr($name))
+        );
     }
 
     /**
