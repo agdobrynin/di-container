@@ -30,6 +30,7 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionTaggedAs;
 use Kaspi\DiContainer\DiDefinition\Tags\TagDefaultMethodsResolver;
 use Kaspi\DiContainer\DTO\AutowirePriorityBoundConfiguration;
 use Kaspi\DiContainer\DTO\PriorityBoundArguments;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
@@ -100,6 +101,7 @@ use function Kaspi\DiContainer\diTaggedAs;
 #[UsesClass(AutowirePriorityBoundConfiguration::class)]
 #[UsesClass(NotFoundException::class)]
 #[UsesClass(TagDefaultMethodsResolver::class)]
+#[UsesClass(ExceptionValueFormatter::class)]
 class BuildArgumentsByPhpAttributeTest extends TestCase
 {
     use BindArgumentsTrait;

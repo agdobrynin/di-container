@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tests\LazyDefinitionIterator;
 
 use Kaspi\DiContainer\Exception\CallCircularDependencyException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\LazyDefinitionIterator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -18,6 +20,7 @@ use Psr\Container\NotFoundExceptionInterface;
 #[CoversClass(LazyDefinitionIterator::class)]
 #[CoversClass(CallCircularDependencyException::class)]
 #[CoversClass(NotFoundException::class)]
+#[UsesClass(ExceptionValueFormatter::class)]
 class GetTest extends TestCase
 {
     private ?object $container;
@@ -48,7 +51,7 @@ class GetTest extends TestCase
     public function testGetFail(): void
     {
         $this->expectException(NotFoundExceptionInterface::class);
-        $this->expectExceptionMessage('No entry was found for \'foo\' identifier.');
+        $this->expectExceptionMessage('No entry was found for identifier "Tests\LazyDefinitionIterator\Baz".');
 
         $this->container->expects(self::never())
             ->method('get')
@@ -56,7 +59,7 @@ class GetTest extends TestCase
 
         $li = new LazyDefinitionIterator($this->container, []);
 
-        $li->get('foo');
+        $li->get(Baz::class);
     }
 
     public function testArrayAccessSuccess(): void
@@ -75,7 +78,7 @@ class GetTest extends TestCase
     public function testArrayAccessFail(): void
     {
         $this->expectException(NotFoundExceptionInterface::class);
-        $this->expectExceptionMessage('No entry was found for \'foo\' identifier.');
+        $this->expectExceptionMessage('No entry was found for identifier "foo".');
 
         $this->container->expects(self::never())
             ->method('get')
@@ -100,12 +103,12 @@ class GetTest extends TestCase
     public function testByOffsetGetFail(): void
     {
         $this->expectException(NotFoundExceptionInterface::class);
-        $this->expectExceptionMessage('No entry was found for \'foo\' identifier.');
+        $this->expectExceptionMessage('No entry was found for identifier "Tests\LazyDefinitionIterator\Foo".');
 
         $this->container->expects(self::never())
             ->method('get')
         ;
 
-        (new LazyDefinitionIterator($this->container, []))->offsetGet('foo');
+        (new LazyDefinitionIterator($this->container, []))->offsetGet(Foo::class);
     }
 }

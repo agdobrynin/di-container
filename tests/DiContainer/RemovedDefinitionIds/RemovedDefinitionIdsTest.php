@@ -27,6 +27,7 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionGet;
 use Kaspi\DiContainer\DTO\SetupArgumentBuilder;
 use Kaspi\DiContainer\DTO\SetupTypeWithArguments;
 use Kaspi\DiContainer\EventListener;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Finder\FinderClosureCode;
 use Kaspi\DiContainer\Finder\FinderFile;
@@ -93,6 +94,7 @@ use function random_bytes;
 #[CoversClass(DefinitionsConfigurator::class)]
 #[UsesClass(SetupArgumentBuilder::class)]
 #[UsesClass(SetupTypeWithArguments::class)]
+#[UsesClass(ExceptionValueFormatter::class)]
 class RemovedDefinitionIdsTest extends TestCase
 {
     public function testRemovedDefinitionIds(): void

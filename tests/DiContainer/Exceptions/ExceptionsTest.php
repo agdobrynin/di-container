@@ -13,6 +13,7 @@ use Kaspi\DiContainer\DiDefinition\Arguments\ArgumentBuilder;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionAutowire;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionGet;
 use Kaspi\DiContainer\Exception\CallCircularDependencyException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\Exceptions\ArgumentBuilderExceptionInterface;
@@ -24,6 +25,7 @@ use Kaspi\DiContainer\SourceDefinitions\SourceDefinitionItem;
 use Kaspi\DiContainer\Traits\FreezeTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerExceptionInterface;
 use Tests\DiContainer\Exceptions\Fixtures\DependencyClass;
@@ -56,6 +58,7 @@ use function Kaspi\DiContainer\diGet;
 #[CoversClass(ImmediateSourceParameters::class)]
 #[CoversClass(SourceDefinitionItem::class)]
 #[CoversClass(FreezeTrait::class)]
+#[UsesClass(ExceptionValueFormatter::class)]
 class ExceptionsTest extends TestCase
 {
     public function testAutowireDefinitionIsNotClass(): void
@@ -142,7 +145,10 @@ class ExceptionsTest extends TestCase
     public function testRecursiveResolveViaDiDefinitionGet(): void
     {
         $this->expectException(ContainerExceptionInterface::class);
-        $this->expectExceptionMessage('Chain resolving container identifiers: \'foo\' -> \'bar\' -> \'baz\' -> \'foobar\'. No entry was found for \'foobar\' identifier');
+        $this->expectExceptionMessage(
+            'No entry was found for identifier "foobar". '
+            .'Chain resolving container identifiers: \'foo\' -> \'bar\' -> \'baz\' -> \'foobar\'.'
+        );
 
         $def1 = ['foo' => diGet('bar')];
         // ...

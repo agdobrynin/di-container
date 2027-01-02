@@ -15,6 +15,7 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionRuntime;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionValue;
 use Kaspi\DiContainer\DTO\SetupArgumentBuilder;
 use Kaspi\DiContainer\DTO\SetupTypeWithArguments;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\ObjectResetters;
@@ -60,6 +61,7 @@ use function Kaspi\DiContainer\diRuntime;
 #[CoversFunction('Kaspi\DiContainer\diRuntime')]
 #[UsesClass(SetupArgumentBuilder::class)]
 #[UsesClass(SetupTypeWithArguments::class)]
+#[UsesClass(ExceptionValueFormatter::class)]
 class DiContainerAutoconfigureObjectResetterTest extends TestCase
 {
     public function testManuallyConfigure(): void
