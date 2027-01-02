@@ -6,12 +6,13 @@ namespace Kaspi\DiContainer\Attributes;
 
 use Attribute;
 use Kaspi\DiContainer\Exception\AutowireAttributeException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionArgumentsInterface;
 
+use function count;
 use function is_array;
 use function is_string;
 use function sprintf;
-use function var_export;
 
 /**
  * @phpstan-import-type DiDefinitionType from DiDefinitionArgumentsInterface
@@ -28,20 +29,30 @@ final class DiFactory
         public readonly ?bool $isSingleton = null,
         public readonly array $arguments = [],
     ) {
-        if (is_array($this->definition)
-            && (
-                !isset($this->definition[0], $this->definition[1])
-                || !(is_string($this->definition[0]) && is_string($this->definition[1]))
-                || '' === $this->definition[0] || '' === $this->definition[1]
-            )
-        ) {
+        if (is_array($this->definition)) {
+            if (2 !== count($this->definition)
+                || !isset($this->definition[0], $this->definition[1])
+                || !is_string($this->definition[0])
+                || !is_string($this->definition[1])
+                || '' === $this->definition[0]
+                || '' === $this->definition[1]
+            ) {
+                throw new AutowireAttributeException(
+                    sprintf(
+                        'The $definition parameter for attribute #[\%s] is invalid: '
+                        .'the array must contain two non-empty strings at keys 0 and 1, %s given.',
+                        self::class,
+                        ExceptionValueFormatter::formatValue($this->definition, maxDepth: 1, maxItems: 3),
+                    )
+                );
+            }
+        } elseif ('' === $this->definition) {
             throw new AutowireAttributeException(
-                sprintf('Invalid parameter for attribute #[%s]. The array values must be provided as none empty string and numeric index. Got: "%s".', self::class, var_export($this->definition, true))
-            );
-        }
-        if ('' === $this->definition) {
-            throw new AutowireAttributeException(
-                sprintf('Invalid parameter for attribute #[%s]. The definition must be provided as none empty string.', self::class)
+                sprintf(
+                    'The $definition parameter for attribute #[\%s] is invalid: '
+                    .'the string must be non-empty.',
+                    self::class,
+                )
             );
         }
     }
