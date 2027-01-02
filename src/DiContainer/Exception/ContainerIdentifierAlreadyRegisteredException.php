@@ -16,7 +16,7 @@ class ContainerIdentifierAlreadyRegisteredException extends ContainerException i
         if ('' !== $id) {
             $messageWithId = sprintf(
                 'The container identifier %s is already registered in the source.',
-                ExceptionValueFormatter::formatStr($id, skipEscapeChar: ['\\']),
+                ExceptionValueFormatter::formatStr($id),
             );
 
             $message = '' !== $message ? $messageWithId.' '.$message : $messageWithId;

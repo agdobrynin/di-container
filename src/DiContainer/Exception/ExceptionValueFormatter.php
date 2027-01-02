@@ -142,7 +142,7 @@ final class ExceptionValueFormatter
     public static function formatStr(
         string $value,
         false|int $maxStringLength = false,
-        array $skipEscapeChar = [],
+        array $skipEscapeChar = ['\\'],
     ): string {
         return (new self($maxStringLength, skipEscapeChar: $skipEscapeChar))
             ->formatString($value, 0, false)

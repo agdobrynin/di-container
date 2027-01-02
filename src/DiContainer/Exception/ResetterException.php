@@ -28,7 +28,7 @@ final class ResetterException extends ContainerException implements ResetterExce
                 'Cannot set up resetters. The resetter must be a "callable(object $object): void" or a non-empty string, %s given. '
                 .'The resetter is defined with identifier %s.',
                 ExceptionValueFormatter::formatValue($resetter),
-                ExceptionValueFormatter::formatStr($id, skipEscapeChar: ['\\']),
+                ExceptionValueFormatter::formatStr($id),
             )
         );
     }
@@ -38,7 +38,7 @@ final class ResetterException extends ContainerException implements ResetterExce
         return new self(
             sprintf(
                 'The entry retrieved from the container via identifier %s must be an object, got %s.',
-                ExceptionValueFormatter::formatStr($id, skipEscapeChar: ['\\']),
+                ExceptionValueFormatter::formatStr($id),
                 ExceptionValueFormatter::formatValue($object),
             )
         );
@@ -52,7 +52,7 @@ final class ResetterException extends ContainerException implements ResetterExce
                 .'got %s for container identifier %s.',
                 ExceptionValueFormatter::formatValue($object, maxDepth: 1, maxItems: 3),
                 ExceptionValueFormatter::formatValue($resetter),
-                ExceptionValueFormatter::formatStr($id, skipEscapeChar: ['\\']),
+                ExceptionValueFormatter::formatStr($id),
             )
         );
     }
