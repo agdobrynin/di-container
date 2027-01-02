@@ -6,6 +6,7 @@ namespace Kaspi\DiContainer;
 
 use Kaspi\DiContainer\Exception\AutowireParameterTypeException;
 use Kaspi\DiContainer\Exception\ContainerIdentifierException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Exception\NotFoundException;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionIdentifierInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ContainerIdentifierExceptionInterface;
@@ -17,7 +18,6 @@ use ReflectionParameter;
 use ReflectionUnionType;
 
 use function count;
-use function get_debug_type;
 use function is_string;
 use function preg_match;
 use function sprintf;
@@ -81,7 +81,7 @@ final class Helper
     }
 
     /**
-     * @phpstan-return class-string|non-empty-string
+     * @phpstan-return non-empty-string
      *
      * @throws ContainerIdentifierExceptionInterface
      */
@@ -92,12 +92,17 @@ final class Helper
         }
 
         if ($definition instanceof DiDefinitionIdentifierInterface
-            && '' !== $definition->getIdentifier()) {
-            return $definition->getIdentifier();
+            && '' !== ($definitionId = $definition->getIdentifier())) {
+            return $definitionId;
         }
 
         throw new ContainerIdentifierException(
-            sprintf('Definition identifier must be a non-empty string. Definition type "%s".', get_debug_type($definition))
+            sprintf(
+                'Definition identifier must be a non-empty string. '
+                .'Trying to get container identifier from %s for definition: %s.',
+                ExceptionValueFormatter::formatValue($identifier),
+                ExceptionValueFormatter::formatValue($definition)
+            )
         );
     }
 

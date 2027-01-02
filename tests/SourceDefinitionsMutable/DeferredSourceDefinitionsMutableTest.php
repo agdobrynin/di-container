@@ -11,6 +11,7 @@ use Kaspi\DiContainer\DiDefinition\DiDefinitionCallable;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionRuntime;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionValue;
 use Kaspi\DiContainer\Exception\ContainerIdentifierAlreadyRegisteredException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionAutowireInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionValueInterface;
@@ -23,6 +24,7 @@ use Kaspi\DiContainer\SourceDefinitions\SourceDefinitionItem;
 use Kaspi\DiContainer\Traits\FreezeTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -41,6 +43,7 @@ use function array_keys;
 #[CoversClass(ContainerIdentifierAlreadyRegisteredException::class)]
 #[CoversClass(SourceDefinitionItem::class)]
 #[CoversClass(FreezeTrait::class)]
+#[UsesClass(ExceptionValueFormatter::class)]
 class DeferredSourceDefinitionsMutableTest extends TestCase
 {
     #[DataProvider('provideIterableType')]
@@ -125,7 +128,7 @@ class DeferredSourceDefinitionsMutableTest extends TestCase
     public function testSetFail(): void
     {
         $this->expectException(ContainerIdentifierAlreadyRegisteredExceptionInterface::class);
-        $this->expectExceptionMessage('The container identifier \'service.bar\' already registered in the source.');
+        $this->expectExceptionMessage('The container identifier "service.bar" is already registered in the source.');
 
         $s = new DeferredSourceDefinitionsMutable(static fn () => ['service.bar' => 'Service bar']);
         $s->set('service.bar', 'Other value');
@@ -233,7 +236,7 @@ class DeferredSourceDefinitionsMutableTest extends TestCase
     public function testKeyExistThroughConstructor(): void
     {
         $this->expectException(ContainerIdentifierAlreadyRegisteredExceptionInterface::class);
-        $this->expectExceptionMessage('The container identifier \'service.foo\' already registered in the source.');
+        $this->expectExceptionMessage('The container identifier "service.foo" is already registered in the source.');
 
         $defs = static function (): Generator {
             yield 'service.foo' => 'foo value';

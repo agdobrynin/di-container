@@ -33,6 +33,7 @@ use Kaspi\DiContainer\DTO\SetupTypeWithArguments;
 use Kaspi\DiContainer\EventListener;
 use Kaspi\DiContainer\Exception\ContainerIdentifierAlreadyRegisteredException;
 use Kaspi\DiContainer\Exception\DefinitionsLoaderException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Finder\FinderClosureCode;
 use Kaspi\DiContainer\Interfaces\DefinitionsLoaderInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\ContainerBuilderExceptionInterface;
@@ -98,6 +99,7 @@ use function random_bytes;
 #[CoversClass(DefinitionsConfigurator::class)]
 #[UsesClass(SetupArgumentBuilder::class)]
 #[UsesClass(SetupTypeWithArguments::class)]
+#[UsesClass(ExceptionValueFormatter::class)]
 class DiContainerBuilderTest extends TestCase
 {
     public function testDefinitionLoaderImportThrowException(): void
@@ -314,7 +316,7 @@ class DiContainerBuilderTest extends TestCase
         ;
 
         $this->expectException(ContainerIdentifierAlreadyRegisteredExceptionInterface::class);
-        $this->expectExceptionMessage('The container identifier \'Tests\\\ContainerBuilder\\\Fixtures2\\\Bar\' already registered in the source.');
+        $this->expectExceptionMessage('The container identifier "Tests\ContainerBuilder\Fixtures2\Bar" is already registered in the source.');
 
         $container->set(Bar::class, diAutowire(Bar::class));
     }

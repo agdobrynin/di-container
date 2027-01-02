@@ -9,11 +9,13 @@ use Kaspi\DiContainer\Compiler\CompiledEntry;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionGet;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionValue;
 use Kaspi\DiContainer\Exception\DiDefinitionException;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\Compiler\DiContainerDefinitionsInterface;
 use Kaspi\DiContainer\Interfaces\Compiler\Exception\DefinitionCompileExceptionInterface;
 use Kaspi\DiContainer\Interfaces\DiDefinition\DiDefinitionLinkInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Tests\Compiler\CompilableDefinition\GetEntry\Fixtures\Foo;
 
@@ -25,6 +27,7 @@ use Tests\Compiler\CompilableDefinition\GetEntry\Fixtures\Foo;
 #[CoversClass(DiDefinitionGet::class)]
 #[CoversClass(DiDefinitionValue::class)]
 #[CoversClass(Helper::class)]
+#[UsesClass(ExceptionValueFormatter::class)]
 class GetEntryTest extends TestCase
 {
     private DiContainerDefinitionsInterface $mockContainerDefinitions;

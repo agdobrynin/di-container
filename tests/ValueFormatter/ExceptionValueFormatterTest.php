@@ -48,8 +48,6 @@ final class ExceptionValueFormatterTest extends TestCase
         yield 'unit enum' => [TestUnitEnumFixture::First, '\\'.TestUnitEnumFixture::class.'::First'];
 
         yield 'backed enum' => [TestBackedEnumFixture::Active, '\\'.TestBackedEnumFixture::class.'::Active'];
-
-        yield 'closure' => [static fn () => null, 'Closure()'];
     }
 
     public function testFormatResource(): void

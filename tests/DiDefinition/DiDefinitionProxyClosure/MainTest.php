@@ -7,12 +7,14 @@ namespace Tests\DiDefinition\DiDefinitionProxyClosure;
 use Closure;
 use Generator;
 use Kaspi\DiContainer\DiDefinition\DiDefinitionProxyClosure;
+use Kaspi\DiContainer\Exception\ExceptionValueFormatter;
 use Kaspi\DiContainer\Helper;
 use Kaspi\DiContainer\Interfaces\DiContainerInterface;
 use Kaspi\DiContainer\Interfaces\Exceptions\DiDefinitionExceptionInterface;
 use Kaspi\DiContainer\Traits\FreezeTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,6 +23,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(DiDefinitionProxyClosure::class)]
 #[CoversClass(Helper::class)]
 #[CoversClass(FreezeTrait::class)]
+#[UsesClass(ExceptionValueFormatter::class)]
 class MainTest extends TestCase
 {
     #[DataProvider('successDefinitionDataProvider')]
